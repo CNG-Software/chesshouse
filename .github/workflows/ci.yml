@@ -1,0 +1,39 @@
+name: CI
+
+on:
+    push:
+    pull_request:
+
+jobs:
+    checks:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: pnpm/action-setup@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+
+            - run: pnpm format:check
+
+            - run: pnpm typecheck
+
+            # Real Supabase Postgres (auth schema, roles, default grants) so the ledger check
+            # proves what production will do, not what the PGlite stub approximates.
+            - uses: supabase/setup-cli@v1
+              with:
+                  version: latest
+
+            - run: supabase db start
+
+            - run: pnpm check
+              env:
+                  SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+                  REQUIRE_DB: "1"
+
+            - run: pnpm build

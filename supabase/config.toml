@@ -1,0 +1,9 @@
+# Minimal Supabase CLI config. `supabase init` would generate the full file; every omitted key
+# uses the CLI default (API 54321, DB 54322, Studio 54323).
+project_id = "chesshouse"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"

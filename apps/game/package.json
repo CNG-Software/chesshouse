@@ -1,0 +1,25 @@
+{
+    "name": "@chesshouse/game",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+        "build": "tsup",
+        "start": "node dist/server.js",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@chesshouse/shared": "workspace:^",
+        "@supabase/supabase-js": "^2.120.0",
+        "fastify": "^5.12.8",
+        "ws": "^8.23.1"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.11",
+        "@types/ws": "^8.18.2",
+        "tsup": "^9.0.0",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2"
+    }
+}
