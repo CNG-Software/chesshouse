@@ -1,1 +1,6 @@
+if ! command -v pnpm >/dev/null 2>&1; then
+    echo "pre-push: pnpm is not installed. Run 'corepack enable' once (ships with Node), then push again."
+    exit 1
+fi
+
 pnpm format:check && pnpm typecheck && pnpm check
