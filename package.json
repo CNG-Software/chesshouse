@@ -1,6 +1,7 @@
 {
     "name": "chesshouse",
     "private": true,
+    "type": "module",
     "packageManager": "pnpm@9.15.9",
     "engines": {
         "node": ">=22.18"
@@ -11,7 +12,7 @@
         "typecheck": "turbo typecheck",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "check": "node scripts/check-claude-md-size.mjs && node scripts/check-rls.mjs && node scripts/check-service-role-imports.mjs && node scripts/check-ledger-invariants.mjs",
+        "check": "node scripts/check-claude-md-size.mjs && node scripts/check-rls.mjs && node scripts/check-service-role-imports.mjs && node scripts/check-ledger-invariants.mjs && tsx scripts/check-game-room.ts",
         "prepare": "husky"
     },
     "devDependencies": {
@@ -20,6 +21,7 @@
         "husky": "^9.1.7",
         "pg": "^8.23.1",
         "prettier": "^3.10.2",
+        "tsx": "^4.23.15",
         "turbo": "^2.11.13",
         "typescript": "^7.0.2"
     }

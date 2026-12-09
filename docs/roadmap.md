@@ -2,19 +2,28 @@
 
 Update this file when a phase closes. Each phase lists what "done" means.
 
-## Phase 0: Foundation (current)
+## Phase 0: Foundation (done)
 
 - [x] Monorepo: `apps/web`, `apps/game`, `packages/shared`, `supabase/`
 - [x] CLAUDE.md, docs/decisions, this roadmap
 - [x] `0001_core.sql`: profiles, double-entry ledger, matches, moves, money functions
 - [x] Checks: ledger invariants, RLS, service-role imports, CLAUDE.md size
 - [x] CI + pre-push hook
-- [ ] First push with CI passing against real Supabase (`supabase db start`)
-- [ ] Supabase project created; `db.ts` generated
+- [x] First push
+- [ ] CI green against real Supabase (`supabase db start`): check the Actions tab
+- [ ] Supabase project created; `db.ts` generated (moves to Phase 1b)
 
-## Phase 1: Free play
+## Phase 1a: See it (current)
 
-Auth (email + OAuth), lobby, matchmaking, authoritative game server (clocks, disconnect grace, resign), moves persisted, PGN export. No money.
+- [x] Classic Club design system, landing page, lobby, play page (desktop and 375px)
+- [x] Guest identities (`ALLOW_GUESTS=1`), practice games only
+- [x] Authoritative game server: lobby, clocks + increment, flag, resign, first-move abort, disconnect grace
+- [x] `check-game-room` (fake clock), plus a browser playthrough (tap and drag, mate, resign)
+- [ ] Owner review of the look, then adjust tokens and copy
+
+## Phase 1b: Accounts
+
+Supabase auth (email + OAuth) replaces guests for anything beyond practice, games and moves are persisted, PGN export, game history, rematch.
 
 ## Phase 2: Paid matches (sandbox processor)
 

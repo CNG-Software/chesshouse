@@ -18,6 +18,22 @@ export function turnOf(game: Chess): Color {
     return game.turn() === "w" ? "white" : "black";
 }
 
+// Target squares the piece on `from` can legally move to (UI move hints).
+export function legalTargets(game: Chess, from: string): string[] {
+    try {
+        return game.moves({ square: from as never, verbose: true }).map((m) => m.to);
+    } catch {
+        return [];
+    }
+}
+
+// True if moving from -> to is a pawn reaching the last rank (the UI must ask for a piece).
+export function isPromotion(game: Chess, from: string, to: string): boolean {
+    return game
+        .moves({ square: from as never, verbose: true })
+        .some((m) => m.to === to && m.promotion !== undefined);
+}
+
 // Returns null for an illegal move instead of throwing (chess.js throws).
 export function tryMove(game: Chess, input: MoveInput): AppliedMove | null {
     try {

@@ -1,12 +1,117 @@
 @import "tailwindcss";
 
-/* Design tokens are decided in Phase 1 (docs/decisions/design-system-ui.md). */
-:root {
-    --background: oklch(0.985 0 0);
-    --foreground: oklch(0.2 0 0);
+/*
+ * Classic Club design system (docs/decisions/design-system-ui.md).
+ * Dark-only: felt green room, walnut surfaces, cream text, brass for accents and money.
+ * Serif (Cormorant Garamond) is DISPLAY-ONLY: headings, wordmark, big prize figures.
+ * UI text and every number that ticks (clocks, money in tables) use Inter + tabular-nums.
+ */
+
+@theme inline {
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-felt: var(--felt);
+    --color-felt-deep: var(--felt-deep);
+    --color-walnut: var(--walnut);
+    --color-brass: var(--brass);
+    --color-cream: var(--cream);
+    --color-square-light: var(--square-light);
+    --color-square-dark: var(--square-dark);
+
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+
+    --shadow-card: 0 1px 0 oklch(1 0 0 / 4%) inset, 0 10px 30px -12px oklch(0.1 0.02 150 / 70%);
+    --shadow-board:
+        0 0 0 10px var(--walnut), 0 0 0 11px oklch(0.76 0.11 80 / 35%),
+        0 30px 60px -20px oklch(0.08 0.02 150 / 80%);
+
+    --animate-rise-in: rise-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-body {
-    background: var(--background);
-    color: var(--foreground);
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+:root {
+    /* Raw palette */
+    --felt: oklch(0.32 0.065 158);
+    --felt-deep: oklch(0.24 0.05 160);
+    --walnut: oklch(0.29 0.04 52);
+    --brass: oklch(0.78 0.11 80);
+    --cream: oklch(0.94 0.03 88);
+    --square-light: oklch(0.9 0.04 86);
+    --square-dark: oklch(0.55 0.075 58);
+
+    /* Semantic (shadcn) */
+    --radius: 0.625rem;
+    --background: var(--felt-deep);
+    --foreground: var(--cream);
+    --card: oklch(0.27 0.038 55);
+    --card-foreground: var(--cream);
+    --popover: oklch(0.25 0.035 55);
+    --popover-foreground: var(--cream);
+    --primary: var(--brass);
+    --primary-foreground: oklch(0.22 0.04 60);
+    --secondary: oklch(0.36 0.045 55);
+    --secondary-foreground: var(--cream);
+    --muted: oklch(0.33 0.04 55);
+    --muted-foreground: oklch(0.8 0.03 85);
+    --accent: oklch(0.37 0.05 158);
+    --accent-foreground: var(--cream);
+    --destructive: oklch(0.58 0.16 22);
+    --border: oklch(0.94 0.03 88 / 12%);
+    --input: oklch(0.94 0.03 88 / 16%);
+    --ring: var(--brass);
+
+    color-scheme: dark;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground font-sans antialiased;
+        /* Felt: a soft pool of light over the table. */
+        background-image:
+            radial-gradient(ellipse 80% 60% at 50% 0%, oklch(0.38 0.07 158 / 70%), transparent 70%),
+            radial-gradient(ellipse 120% 80% at 50% 120%, oklch(0.18 0.04 160), transparent 60%);
+        background-attachment: fixed;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-rise-in {
+        animation: none;
+    }
 }
