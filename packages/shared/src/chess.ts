@@ -1,5 +1,6 @@
-// The ONE place chess rules are called. The client uses it for optimistic UI;
-// apps/game uses it as the authority. Never import chess.js anywhere else.
+// The ONE place chess rules are called: the content build uses it to prove every authored
+// move is legal, and the web app uses it for hints and to check the learner's drill moves.
+// Never import chess.js anywhere else.
 import { Chess } from "chess.js";
 
 export type Color = "white" | "black";
@@ -61,4 +62,36 @@ export function endState(game: Chess): GameEnd {
     if (game.isThreefoldRepetition()) return { over: true, result: "draw", reason: "threefold" };
     if (game.isDraw()) return { over: true, result: "draw", reason: "fifty_move" };
     return { over: false };
+}
+
+// Plays a move written in SAN ("Nf3", "O-O", "exd5"). Null if illegal in this position.
+export function trySan(game: Chess, san: string): AppliedMove | null {
+    try {
+        const move = game.move(san);
+        return {
+            san: move.san,
+            uci: `${move.from}${move.to}${move.promotion ?? ""}`,
+            fenAfter: game.fen(),
+        };
+    } catch {
+        return null;
+    }
+}
+
+// The position part of a FEN (board, side to move, castling, en passant), without the move
+// counters. Two move orders that reach the same position share an EPD, so it's the key for
+// "which named opening is this?".
+export function epdOf(fen: string): string {
+    return fen.split(" ").slice(0, 4).join(" ");
+}
+
+// Squares of a move given in UCI ("e2e4" -> e2, e4), for highlighting.
+export function uciSquares(uci: string): { from: string; to: string } {
+    return { from: uci.slice(0, 2), to: uci.slice(2, 4) };
+}
+
+export const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+export function isSquare(s: string): boolean {
+    return /^[a-h][1-8]$/.test(s);
 }

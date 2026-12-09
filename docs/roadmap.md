@@ -2,41 +2,27 @@
 
 Update this file when a phase closes. Each phase lists what "done" means.
 
-## Phase 0: Foundation (done)
+History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 and Phase 1a, last commit `9804e55`). The owner pivoted it to an openings trainer, and that work is recoverable from git.
 
-- [x] Monorepo: `apps/web`, `apps/game`, `packages/shared`, `supabase/`
-- [x] CLAUDE.md, docs/decisions, this roadmap
-- [x] `0001_core.sql`: profiles, double-entry ledger, matches, moves, money functions
-- [x] Checks: ledger invariants, RLS, service-role imports, CLAUDE.md size
-- [x] CI + pre-push hook
-- [x] First push
-- [ ] CI green against real Supabase (`supabase db start`): check the Actions tab
-- [ ] Supabase project created; `db.ts` generated (moves to Phase 1b)
+## Phase A: The trainer (current)
 
-## Phase 1a: See it (current)
+- [x] Content pipeline: annotated PGN → typed lessons, Lichess catalog (CC0), `check-openings` with mutation tests
+- [x] 12 openings, 36 lines: 6 for White, 4 against 1.e4, 2 against 1.d4
+- [x] Learn (guided walkthrough), Drill (from memory), Review (FSRS spaced repetition), Explore (catalog + board)
+- [x] Progress in localStorage through `lib/progress.ts`; `check-progress`
+- [x] Browser playthrough at desktop width and 375px
+- [ ] CI green on GitHub (no database step any more)
 
-- [x] Classic Club design system, landing page, lobby, play page (desktop and 375px)
-- [x] Guest identities (`ALLOW_GUESTS=1`), practice games only
-- [x] Authoritative game server: lobby, clocks + increment, flag, resign, first-move abort, disconnect grace
-- [x] `check-game-room` (fake clock), plus a browser playthrough (tap and drag, mate, resign)
-- [ ] Owner review of the look, then adjust tokens and copy
+## Phase B: Owner review and polish
 
-## Phase 1b: Accounts
+Review every explanation (start with the lines flagged in the pivot summary), adjust the look and copy, and add or swap openings.
 
-Supabase auth (email + OAuth) replaces guests for anything beyond practice, games and moves are persisted, PGN export, game history, rematch.
+## Phase C: Accounts
 
-## Phase 2: Paid matches (sandbox processor)
+Supabase auth (email + OAuth), a `progress` table with RLS (one row per user and line), and a one-time import of localStorage progress on first sign-in. Only `lib/progress.ts` changes its storage.
 
-Wallet page, deposits through the processor sandbox and webhook into `record_deposit`, create/join paid matches, settlement from `apps/game/src/settle.ts`, ledger history UI.
+## Phase D: Depth
 
-## Phase 3: Compliance
-
-KYC vendor, age check, geolocation gate inside `create_match`/`join_match`, withdrawals with 2FA.
-
-## Phase 4: Anti-cheat
-
-Stockfish analysis workers, `fair_play_reports`, payout holds (`settle_match` with `p_hold`), review queue and release.
-
-## Phase 5: Launch hardening
-
-Load tests (k6) on the game server, incident runbook, legal sign-off per jurisdiction.
+- More openings and lines, and a "my repertoire" builder (pick your White, your vs 1.e4 and your vs 1.d4)
+- Sidelines: what to do when the opponent leaves the book early
+- Move statistics or engine evaluation. Decide the licence first: Stockfish is GPL-3.0, and the Lichess explorer API has its own terms.

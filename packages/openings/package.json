@@ -1,0 +1,24 @@
+{
+    "name": "@chesshouse/openings",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./catalog": "./src/catalog.ts",
+        "./types": "./src/types.ts",
+        "./keys": "./src/keys.ts"
+    },
+    "scripts": {
+        "build": "tsx src/build.ts",
+        "typecheck": "tsx src/build.ts && tsc --noEmit"
+    },
+    "dependencies": {
+        "@chesshouse/shared": "workspace:^"
+    },
+    "devDependencies": {
+        "@mliebelt/pgn-parser": "^1.5.0",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2"
+    }
+}

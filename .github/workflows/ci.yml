@@ -23,17 +23,6 @@ jobs:
 
             - run: pnpm typecheck
 
-            # Real Supabase Postgres (auth schema, roles, default grants) so the ledger check
-            # proves what production will do, not what the PGlite stub approximates.
-            - uses: supabase/setup-cli@v1
-              with:
-                  version: latest
-
-            - run: supabase db start
-
             - run: pnpm check
-              env:
-                  SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
-                  REQUIRE_DB: "1"
 
             - run: pnpm build

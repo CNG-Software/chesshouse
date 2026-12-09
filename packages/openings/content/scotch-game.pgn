@@ -1,0 +1,30 @@
+[Opening "Scotch Game"]
+[Side "white"]
+[Level "intermediate"]
+[Order "3"]
+[Family "Scotch Game"]
+[Summary "White strikes in the centre at move three with d4, opens the position early and gets free piece play. It avoids the long manoeuvring of the Ruy Lopez and leads to clear, concrete positions."]
+[Ideas "3.d4 opens the centre at once, before Black is fully developed | The knight on d4 is strong but a target, so watch for ...Bc5 and ...Qf6 | Trading on c6 gives Black doubled pawns, but also an open b-file | Pushing e5 gains space and kicks Black's f6 knight"]
+[Line "Mieses Variation"]
+[Plans "Defend the e5 pawn and build with g3, Bg2 or Ba3 against Black's weak c-pawns. Develop the b1 knight to d2 or c3 and castle; Black will try to break with ...d6 or ...f6 to free the position."]
+
+{The most popular reply: Black develops and White answers with a sharp pawn push.}
+1. e4 {Take the centre and free the bishop and queen.} e5 {Black claims the centre too.}
+2. Nf3 {Develop and attack e5. [%cal Gf3e5]} Nc6 {Defends e5.}
+3. d4 {The Scotch. White challenges e5 right away and opens the centre while Black has only one piece out. [%cal Gd4e5]} exd4 {Black has to take; defending e5 with ...d6 leaves Black passive.}
+4. Nxd4 {Recapture with a centralised knight. White now has a free hand in the centre. [%csl Gd4]} Nf6 {Develops and attacks e4.}
+5. Nxc6 {Trade the knight before Black can play ...Bb4 and pile up on e4. This also leaves Black with doubled c-pawns.} bxc6 {Black takes towards the centre, opening the b-file.}
+6. e5 {Gain space and kick the f6 knight off its best square. [%cal Ge4e5,Re5f6]} Qe7 {Black attacks e5 at once, and the queen also pins the pawn to White's king along the e-file.}
+7. Qe2 {Unpin and defend e5. The queens face each other, and White is happy either way. [%csl Ge5]} Nd5 {The knight stands well on d5 for now.}
+8. c4 {Kick the knight away and take more space. [%cal Gc4d5]} Ba6 {Black pins the c4 pawn against the queen, so the knight is not driven off so easily.}
+9. b3 {Defend c4 solidly, so White can unpin with g3 and Bg2, or develop the bishop to b2 or a3 later.} *
+
+[Line "Classical Variation, 5.Nxc6"]
+[Plans "Castle, then chase the c5 bishop with Na4 or simplify with the knight. White's kingside majority and solid centre give a comfortable game, while Black has the bishop pair and quick development to compensate."]
+
+{Black develops the bishop to c5 straight away, hitting the d4 knight.}
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 {The Classical Variation: the bishop hits d4 and looks at f2.}
+5. Nxc6 {The modern main line. Trade first, so Black has to decide how to take back before White's knight is hit again.} Qf6 {An in-between move: the queen threatens mate on f2 and defends c6 at the same time. [%cal Rf6f2]}
+6. Qd2 {Stops the threat on f2. The queen also keeps an eye on d6 and can swing to f4 or g5.} dxc6 {Black takes back towards the open d-file, freeing the c8 bishop.}
+7. Nc3 {Develop and cover d5 and e4. White plans Na4 or Bd3 to target the c5 bishop.} Be6 {Develops and prepares queenside castling.}
+8. Na4 {Attack the c5 bishop. If White trades it off, Black loses the bishop pair and the pressure on f2. [%cal Ga4c5]} *

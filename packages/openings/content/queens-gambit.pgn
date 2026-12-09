@@ -1,0 +1,54 @@
+[Opening "Queen's Gambit"]
+[Side "white"]
+[Level "intermediate"]
+[Order "4"]
+[Family "Queen's Gambit | Slav Defense"]
+[Summary "White offers the c-pawn to pull Black's d-pawn away from the centre. It is not a real gambit, since the pawn is usually won back, and it gives White steady central pressure in almost every line."]
+[Ideas "c4 attacks d5 from the side, so Black can't keep a pawn there for free | If Black takes on c4, play e3 or e4 and win the pawn back with the bishop | Pressure on d5 and the c-file are White's main levers | Develop quietly: knights to c3 and f3, bishops to g5 or d3, castle, then use the extra space"]
+[Line "Queen's Gambit Declined, Orthodox"]
+[Plans "Black has freed the position, so play on the queenside: Rc1 plus a later b4-b5 (the minority attack) can create weaknesses in Black's camp. Keep pieces active and watch for ...e5 trying to equalise in the centre."]
+
+{Black holds d5 with ...e6 and White develops with pressure, pinning the f6 knight.}
+1. d4 {Take the centre and open the c1 bishop.} d5 {Black stops e4 and claims the centre.}
+2. c4 {The Queen's Gambit. White attacks d5 from the side, offering a pawn to deflect Black's centre pawn. [%cal Gc4d5]} e6 {The Queen's Gambit Declined: Black keeps a pawn on d5 at the cost of shutting in the c8 bishop.}
+3. Nc3 {Add pressure to d5 and support a later e4. [%cal Gc3d5]} Nf6 {Develops and defends d5 a second time.}
+4. Bg5 {Pin the f6 knight against the queen. The knight that defends d5 can't move freely. [%cal Gg5f6,Gf6d8]} Be7 {Unpins, so the knight can move again.}
+5. e3 {Opens the f1 bishop and strengthens d4. White keeps the c1 bishop outside the pawn chain first.} O-O {Black castles early.}
+6. Nf3 {Natural development, controlling e5. [%cal Gf3e5]} Nbd7 {The Orthodox set-up: the knight supports a later ...c5 or ...e5.}
+7. Rc1 {The rook goes to the c-file, where it will be useful once the c-pawns are exchanged.} c6 {Solidly defends d5 and prepares to free the game.}
+8. Bd3 {Develop the last minor piece. White waits for Black to take on c4, so the bishop recaptures in one move.} dxc4 {Black gives up the centre to free the position.}
+9. Bxc4 {Win the pawn back with the bishop on an active diagonal. [%cal Gc4f7]} Nd5 {Capablanca's freeing idea: trade pieces to ease Black's cramped position.}
+10. Bxe7 {Take the bishop before it escapes. White keeps a good bishop on c4.} Qxe7 {Black recaptures with the queen.}
+11. O-O {Castle before playing for more.} Nxc3 {Black continues to trade.}
+12. Rxc3 {The rook takes back and stands on an open, active rank. Black will play ...e5 next, so be ready to meet it calmly.} *
+
+[Line "Queen's Gambit Accepted"]
+[Plans "Use the isolated d-pawn as a source of activity: pieces go to e5, c4 or d3, and the d4-d5 break can blow the centre open. If Black trades many pieces, the isolated pawn becomes a target, so play actively."]
+
+{Black takes the pawn and plans to give it back for quick development and counterplay against d4.}
+1. d4 d5 2. c4 dxc4 {The Queen's Gambit Accepted. Black can't really keep the pawn, but gains time.}
+3. Nf3 {Develop first and stop ...e5, Black's easiest freeing move. [%cal Gf3e5]} Nf6 {Develops and keeps ...e5 off for now.}
+4. e3 {Opens the f1 bishop so it can recapture on c4. [%cal Gf1c4]} e6 {Black opens the f8 bishop.}
+5. Bxc4 {Material is level again and White leads in development.} c5 {Black hits d4, the most natural counterplay.}
+6. O-O {Castle before the centre opens.} a6 {Prepares ...b5 to gain space and kick the bishop.}
+7. a4 {Stop ...b5 for good. It costs the b4 square, but the queenside stays quiet. [%csl Rb5]} Nc6 {Develops and adds pressure to d4.}
+8. Qe2 {Connect the rooks and prepare Rd1, so the rook lands on the d-file where the fight will be.} cxd4 {Black opens the d-file.}
+9. Rd1 {Pin the d4 pawn to the queen and prepare to take it back. [%cal Gd1d4]} Be7 {Black develops and gets ready to castle.}
+10. exd4 {Take back with the pawn. White gets an isolated d-pawn: a weakness in endgames, but it gives space and good squares on e5 and c5. [%csl Gd4]} O-O {Black castles.}
+11. Nc3 {Develop the last minor piece and support the d5 break. [%cal Gd4d5]} *
+
+[Line "Slav Defense"]
+[Plans "Play e4-e5 to take space and push the f6 knight away, then aim pieces at the kingside. If Black trades on c3, recapture with the b-pawn and use the bishop pair."]
+
+{Black defends d5 with the c-pawn, so the c8 bishop can still come out.}
+1. d4 d5 2. c4 c6 {The Slav: d5 is held, and the light-squared bishop isn't shut in by ...e6.}
+3. Nf3 {Develop and keep the e5 square under control.} Nf6 {Develops and defends d5 again.}
+4. Nc3 {More pressure on d5.} dxc4 {Now Black takes, intending ...b5 to keep the pawn.}
+5. a4 {Stop ...b5, so Black can't hold on to the extra pawn. [%csl Rb5]} Bf5 {The bishop comes out before ...e6, the point of the Slav.}
+6. e3 {Open the f1 bishop to win back c4. [%cal Gf1c4]} e6 {Black opens the dark-squared bishop.}
+7. Bxc4 {Material is level, and White has a strong pawn centre.} Bb4 {Pins the c3 knight, making e4 harder to achieve.}
+8. O-O {Castle before playing in the centre.} O-O {Black castles too.}
+9. Qe2 {Prepares e4, which also sets up Rd1. [%cal Ge3e4]} Nbd7 {Black prepares ...e5 or ...c5.}
+10. e4 {White grabs the centre, gaining time on the f5 bishop. [%cal Ge4f5]} Bg6 {The bishop steps back and stays on its good diagonal.}
+11. Bd3 {Protects e4 and gets ready for e5.} Bh5 {Black pins the f3 knight against the queen.}
+12. e5 {Gain space and push the f6 knight off its best square. [%cal Ge5f6]} *

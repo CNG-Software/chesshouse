@@ -1,0 +1,56 @@
+[Opening "Sicilian Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "7"]
+[Family "Sicilian Defense"]
+[Summary "Black answers 1.e4 with the c-pawn, trading a wing pawn for White's central d-pawn to get an unbalanced fight. It is the most popular and most combative reply to 1.e4 at every level."]
+[Ideas "...cxd4 trades a wing pawn for a centre pawn, leaving Black with two central pawns | The half-open c-file is Black's main route for counterplay | Queenside pawn storms with ...a6, ...b5 and ...b4 against a castled-long White king | Against anti-Sicilians, develop quickly and strike with ...d5 when it works"]
+[Line "Najdorf: English Attack"]
+[Plans "Race on the queenside: ...a5-a4, ...Qc7 and ...Rfc8 or ...Rb8, using the c-file and the b4 pawn to open lines at White's king. Keep the e6 bishop and the d5 square under control."]
+
+{White goes for a kingside pawn storm with f3, g4 and long castling; Black races on the other wing.}
+1. e4 c5 {Fights for d4 from the side and creates an unbalanced position. [%cal Gc5d4]}
+2. Nf3 d6 {Controls e5 and opens the c8 bishop. It prepares ...Nf6 without allowing e5.}
+3. d4 cxd4 {Trades the c-pawn for White's d-pawn. Black now has two centre pawns against one, and a half-open c-file. [%csl Gc8]}
+4. Nxd4 Nf6 {Develops with an attack on e4, so White must defend it with Nc3.}
+5. Nc3 a6 {The Najdorf move. It keeps White's pieces off b5 and prepares ...e5 and ...b5. [%csl Gb5]}
+6. Be3 {The English Attack: White plans f3, Qd2, long castling and a g4-g5 pawn storm.} e5 {Kicks the d4 knight and claims central space. The d5 square becomes weak, so Black must watch it closely. [%cal Ge5d4]}
+7. Nb3 Be6 {Develops and controls d5, the key square in this structure. [%csl Gd5]}
+8. f3 {Supports e4 and prepares g4.} Be7 {Develops modestly and prepares to castle short.}
+9. Qd2 O-O {King safety comes first. Black's king is not the main target yet because White's pawns still need time to arrive.}
+10. O-O-O {White castles long, so the game becomes a race between attacks on opposite wings.} Nbd7 {Develops and protects the f6 knight, which will soon be hit by g5.}
+11. g4 b5 {Black's counterattack starts: the pawn heads for b4 to chase the c3 knight away from d5. [%cal Gb5b4,Gb4c3]}
+12. g5 b4 {Hits the c3 knight first, before moving the attacked f6 knight. White has to decide where the knight goes.}
+13. Ne2 {The knight leaves, keeping an eye on d4 and f4.} Ne8 {The knight retreats to e8, where it still guards d6 and can reroute to c7. Black is ready to push ...a5-a4.} *
+
+[Line "Moscow Variation, 3.Bb5+"]
+[Plans "Castle short and put a rook on c8 to use the open c-file. ...Qb5 and ...Nb4 add queenside pressure, and the solid d5-e6 chain leaves Black comfortable."]
+
+{White checks on b5 to avoid the main lines and play a quieter game.}
+1. e4 c5 2. Nf3 d6
+3. Bb5+ {White wants to trade the light-squared bishop and develop quickly.} Bd7 {Blocks the check and offers a trade. Black gives up the c8 bishop but gets a simple position.}
+4. Bxd7+ Qxd7 {Recapture with the queen so the b8 knight can still go to c6.}
+5. O-O Nc6 {Develops and controls d4 and e5.}
+6. c3 {White prepares d4 to build a big centre.} Nf6 {Develops and attacks e4.}
+7. Re1 e6 {Opens the f8 bishop and prepares ...d5, a solid French-style setup.}
+8. d4 cxd4 {Trades in the centre before White can push d5.}
+9. cxd4 d5 {Hits e4 at once. Black does not let White keep two pawns side by side in the centre. [%cal Gd5e4]}
+10. e5 Ne4 {The knight jumps into the hole on e4, a strong outpost that White's pawns can't easily challenge. [%csl Ge4]}
+11. Nbd2 Nxd2 {Trades knights. This removes the piece that was challenging e4 and simplifies Black's position.}
+12. Bxd2 Be7 {Develops and prepares to castle. Black is solid and has no bad pieces left.} *
+
+[Line "Alapin, 2...d5"]
+[Plans "Castle short, then put the rooks on c8 and d8 and play against White's isolated d4 pawn. ...Nb4-d5 and ...Rfd8 increase the pressure, and an exchange of pieces makes the pawn weaker."]
+
+{White plays 2.c3 to build a full centre with d4; Black hits back with ...d5 at once.}
+1. e4 c5
+2. c3 {The Alapin: White wants d4 next, so that cxd4 can be answered by cxd4. [%cal Gc3d4]} d5 {Strike before White gets two centre pawns. [%cal Gd5e4]}
+3. exd5 Qxd5 {The queen recaptures. White's c3 pawn means Nc3 is not available to chase it with tempo.}
+4. d4 Nf6 {Develops and adds a defender to d5, so the queen is not easily chased away.}
+5. Nf3 Bg4 {Pins the f3 knight and puts pressure on d4, which the knight defends. [%cal Gg4d1]}
+6. Be2 e6 {Opens the f8 bishop and supports the centre.}
+7. h3 Bh5 {Keeps the pin. Black does not want to give up the bishop for nothing.}
+8. O-O Nc6 {Adds another attacker on d4.}
+9. Be3 cxd4 {Now Black trades, so White ends up with an isolated d-pawn.}
+10. cxd4 Be7 {Develops and prepares to castle. The isolated d4 pawn will be a long-term target.}
+11. Nc3 Qd6 {The queen steps away from the knight's attack. On d6 it stays active and watches b4 and the kingside.} *

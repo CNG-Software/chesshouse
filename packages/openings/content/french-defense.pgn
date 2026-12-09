@@ -1,0 +1,67 @@
+[Opening "French Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "8"]
+[Family "French Defense"]
+[Summary "Black answers 1.e4 with ...e6 and ...d5, building a solid pawn chain and challenging White's centre. Black accepts a cramped position for a while in return for clear plans of counterattack."]
+[Ideas "...c5 is the key break: it attacks the base of White's pawn chain on d4 | ...f6 is the second break against a pawn on e5 | The c8 bishop is often blocked by e6; trade it or free it with ...b6-Ba6 or ...Bd7 | Pressure on d4 with ...Nc6, ...Qb6 and ...Nf5"]
+[Line "Advance Variation"]
+[Plans "Keep piling up on d4 with ...Nf5, the queen on a5 or b6 and the knight on c6. Look for ...b5-b4 to push back White's pieces, and trade the b4 bishop for White's dark-squared bishop."]
+
+{White grabs space with e5; Black attacks the base of the pawn chain on d4.}
+1. e4 e6 {Prepares ...d5 with a solid pawn on e6 to support it. [%cal Ge6d5]}
+2. d4 d5 {Challenges e4. White must decide whether to defend, trade or push it.}
+3. e5 {The Advance: White gains space and cramps Black's kingside.} c5 {Attacks d4, the base of White's pawn chain. This is the standard French break. [%cal Gc5d4]}
+4. c3 Nc6 {Adds a second attacker on d4.}
+5. Nf3 Qb6 {A third attacker on d4, and the queen also hits b2. [%cal Gb6d4,Gb6b2]}
+6. Be2 cxd4 {Trades now to open the c-file and fix White's centre.}
+7. cxd4 Nh6 {The knight heads for f5, where it adds a fourth attacker on d4. [%cal Gh6f5,Gf5d4]}
+8. Nc3 Nf5 {The knight lands on its best square. d4 is under heavy pressure. [%csl Rd4]}
+9. Na4 {White hits the queen and eyes the c5 and b6 squares.} Qa5+ {The queen steps out with check, so White has no time for anything else.}
+10. Bd2 Bb4 {Pins the d2 bishop and develops with tempo. Black's pieces are active and White's centre needs constant care.} *
+
+[Line "Tarrasch Variation, 3...c5"]
+[Plans "Castle short, then play ...b5 and ...Bb7 to put the light-squared bishop on the long diagonal. Black's pieces are free and there are no pawn weaknesses."]
+
+{White plays 3.Nd2 to avoid the ...Bb4 pin; Black answers with an immediate ...c5.}
+1. e4 e6 2. d4 d5
+3. Nd2 {The Tarrasch: the knight defends e4 and can't be pinned by ...Bb4.} c5 {Attacks d4 at once, before White can develop smoothly.}
+4. exd5 Qxd5 {Recapture with the queen to avoid an isolated pawn. Black gets free piece play instead.}
+5. Ngf3 cxd4 {Trades in the centre. White will win the pawn back, but Black's pieces will be active.}
+6. Bc4 {White gains time by hitting the queen.} Qd6 {The queen retreats to a safe square from where it watches d4.}
+7. O-O Nf6 {Develops and keeps the e4 square under control.}
+8. Nb3 Nc6 {Defends d4 one more time while developing.}
+9. Nbxd4 Nxd4 {Trades knights, which eases Black's position.}
+10. Nxd4 a6 {Keeps White's pieces off b5 and prepares ...b5 to gain space and fianchetto the bishop.}
+11. Bb3 Qc7 {The queen leaves the d-file, where it could be hit by a knight or rook, and eyes h2 and the c-file.}
+12. Qf3 Bd6 {Develops toward the kingside. Black is ready to castle with an equal, comfortable position.}
+13. h3 O-O {King safety. Black has finished developing and can now play ...b5 and ...Bb7.} *
+
+[Line "Classical, Steinitz Variation"]
+[Plans "Push ...b4 to chase the c3 knight, then ...Bb7, ...Qa5 and ...Rc8 to attack White's king on the queenside. Swap White's strong d4 bishop when you can."]
+
+{White pushes e5 and backs it up with f4; Black attacks the centre and goes after White's king.}
+1. e4 e6 2. d4 d5
+3. Nc3 Nf6 {The Classical French: develops and puts pressure on e4.}
+4. e5 Nfd7 {The knight must leave, and from d7 it supports ...c5 and ...f6.}
+5. f4 c5 {Attacks d4, the base of the chain, as always in the French.}
+6. Nf3 Nc6 {Adds another attacker on d4.}
+7. Be3 cxd4 {Trades on d4, opening the c-file.}
+8. Nxd4 Bc5 {Develops and challenges the strong d4 knight.}
+9. Qd2 O-O {King to safety. The kingside is solid enough because White's pawns are committed.}
+10. O-O-O a6 {Prepares ...b5 to open lines toward White's king.}
+11. h4 Nxd4 {Trades off the strong knight before White's attack arrives.}
+12. Bxd4 b5 {Starts the queenside attack. Black is racing ...b4 against White's h-pawn push. [%cal Gb5b4]} *
+
+[Line "Exchange Variation"]
+[Plans "Push the kingside pawns with ...f6 or ...h6 and ...g5 toward White's king, and use the half-open e-file with ...Rde8. The opposite-side castling makes it a race."]
+
+{White trades on d5 for a symmetrical position; Black brings life into it with long castling.}
+1. e4 e6 2. d4 d5
+3. exd5 {The Exchange: White wants a quiet, symmetrical game.} exd5 {Recapture. The c8 bishop is no longer blocked by e6, so Black has no bad bishop.}
+4. Bd3 Nc6 {Develops and hits d4, so White must defend it.}
+5. c3 Bd6 {Develops to an active square aimed at h2.}
+6. Nf3 Bg4 {Pins the f3 knight. The light-squared bishop gets a good post outside the pawn chain.}
+7. O-O Nge7 {The knight goes to e7 so it does not block the f-pawn, and it can come to g6 later.}
+8. Re1 Qd7 {Clears d8 for long castling and backs up the g4 bishop. Once Black castles, the e7 knight is no longer pinned on the e-file.}
+9. Nbd2 O-O-O {Castling long makes the position unbalanced. Black can attack on the kingside while White's king sits there. [%cal Gh7h5]} *

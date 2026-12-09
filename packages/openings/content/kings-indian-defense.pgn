@@ -1,0 +1,50 @@
+[Opening "King's Indian Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "11"]
+[Family "King's Indian Defense"]
+[Summary "Black lets White build a big centre, then strikes back with ...e5 and attacks on the kingside. Sharp and fighting, it rewards attacking players."]
+[Ideas "Fianchetto the bishop on g7 so it fights the long diagonal | Castle quickly, then counterattack with ...e5 | After White closes the centre with d5, attack on the kingside with ...f5-f4 and ...g5 | White's attack comes on the queenside, so speed matters"]
+[Line "Classical Main Line"]
+[Plans "Play ...Ng6, ...Rf7 and ...h5 then ...g4 to break open the white king. The f4 pawn cramps White, and Black's pieces flood the kingside."]
+
+{The classical KID: Black closes the centre and races to attack on the kingside.}
+1. d4 Nf6 {Develops and controls e4 and d5.}
+2. c4 g6 {Prepares the fianchetto, the bishop goes to g7 behind the pawn.}
+3. Nc3 Bg7 {The bishop on g7 points down the long diagonal. [%cal Gg7a1]}
+4. e4 {White takes the big centre.} d6 {Stops e5 and prepares ...e5.}
+5. Nf3 O-O {King to safety first, before the fight starts.}
+6. Be2 e5 {Black strikes at the centre. White must decide whether to keep the tension, trade or close it. [%cal Ge5d4]}
+7. O-O Nc6 {Increases the pressure on d4.}
+8. d5 {White closes the centre and gains space.} Ne7 {The knight moves out of the way and heads for g6 or supports ...f5.}
+9. Ne1 {The knight heads to d3 to support c5.} Nd7 {Clears the way for the f-pawn and keeps an eye on c5. [%cal Gf7f5]}
+10. Be3 f5 {The key pawn break: Black attacks e4 and starts the kingside push. [%cal Gf7f5]}
+11. f3 f4 {Gains space and attacks the e3 bishop.}
+12. Bf2 g5 {The pawns advance toward the White king. [%cal Gg5g4]} *
+
+[Line "Saemisch Variation"]
+[Plans "Use ...b5 and ...Qa5 to open lines against the white king on the queenside. If White closes the centre with d5, play ...cxd5 and use the open c-file."]
+
+{White plays f3 to support e4 and prepare a kingside pawn storm.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6
+5. f3 {The Sämisch: f3 makes e4 rock solid and prepares Be3, Qd2 and maybe g4-h4 against Black's king.} O-O {Castle before choosing a plan.}
+6. Be3 e5 {Black hits the centre again.}
+7. Nge2 {White develops the knight to e2 because f3 is taken.} c6 {Prepares ...b5 and gives the queen access to b6 and a5. It also keeps an eye on d5.}
+8. Qd2 Nbd7 {Develops and supports e5, keeping the centre tense.}
+9. O-O-O {White castles long, so the race is on.} a6 {Prepares ...b5 to open lines against the king.}
+10. Kb1 b5 {Black's attack begins on the queenside, where White's king lives. ...b5 hits c4 and aims to open the b-file. [%cal Gb5c4]} *
+
+[Line "Fianchetto Variation"]
+[Plans "Open the b-file with ...b5, put a rook on b8 and pressure the long a1-h8 diagonal. If White pushes e4, play ...e5 to gain space."]
+
+{White also fianchettoes and plays slowly. Black uses the Panno set-up with ...Nc6 and ...a6.}
+1. d4 Nf6 2. c4 g6
+3. Nf3 Bg7 {The bishop goes to g7 as usual, aiming down the long diagonal.}
+4. g3 {White mirrors Black's bishop.} O-O {Castle first. The KID player chooses a central plan only once White's set-up is clear.}
+5. Bg2 d6 {Flexible: Black prepares ...e5 or ...c5.}
+6. O-O Nc6 {Develops and gets ready for ...a6 and ...Rb8.}
+7. Nc3 a6 {Prepares ...b5, attacking c4.}
+8. d5 {White kicks the knight.} Na5 {The knight goes to a5, where it attacks c4.}
+9. Nd2 c5 {Grabs space on the queenside and gives Black a pawn to support ...b5 later. White's d5 pawn is now fixed in place.}
+10. Qc2 Rb8 {The rook supports ...b5.}
+11. b3 b5 {Black opens the b-file. [%cal Gb5c4]} *

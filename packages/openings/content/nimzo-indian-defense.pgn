@@ -1,0 +1,49 @@
+[Opening "Nimzo-Indian Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "12"]
+[Family "Nimzo-Indian Defense"]
+[Summary "Black pins the c3 knight with ...Bb4, fighting for e4 with pieces instead of pawns. A deep, respected defence: Black often gives the bishop for the knight to damage White's pawns."]
+[Ideas "Pin the c3 knight to stop e4 | Give up the bishop pair to double White's c-pawns | Control e4 with ...Ne4, ...b6 and ...Bb7 | Counterattack with ...c5 and ...d5"]
+[Line "Rubinstein Variation"]
+[Plans "Prepare ...e5 to free the position. Pressure the doubled c-pawns, and play ...Rd8 and ...e5."]
+
+{White plays the solid 4.e3 and develops simply.}
+1. d4 Nf6 {Develops and keeps an eye on e4, the square the whole opening is about. [%csl Ge4]}
+2. c4 e6 {Opens the f8 bishop for ...Bb4 and prepares ...d5.}
+3. Nc3 Bb4 {The Nimzo pin. The c3 knight can't help push e4. [%cal Gb4c3]}
+4. e3 O-O {King safe first.}
+5. Bd3 d5 {Black fights for the centre with a pawn.}
+6. Nf3 c5 {Hits d4 to challenge White's centre.}
+7. O-O Nc6 {Develops and adds pressure to d4.}
+8. a3 {White asks the bishop.} Bxc3 {Black gives up the bishop pair to double White's c-pawns.}
+9. bxc3 dxc4 {Takes on c4, making White spend a move recapturing.}
+10. Bxc4 Qc7 {The queen covers e5 and prepares ...e5, freeing Black's game and asking White about the d4 pawn. [%cal Ge6e5]} *
+
+[Line "Classical Variation"]
+[Plans "Use the knight on d5 and the bishop on b7 to hold the centre. Then expand with ...c5 or ...f5."]
+
+{White plays Qc2 to avoid doubled pawns.}
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4
+4. Qc2 {White protects c3 with the queen.} O-O {Castle first.}
+5. a3 Bxc3+ {Takes. White keeps the bishop pair, but Black gains time and the queen ends up on c3.}
+6. Qxc3 b6 {Prepares ...Bb7, controlling e4.}
+7. Bg5 Bb7 {The bishop aims at e4 and g2.}
+8. f3 h6 {Asks the bishop.}
+9. Bh4 d5 {Hits the centre.}
+10. e3 Nbd7 {Develops and supports the f6 knight.}
+11. cxd5 Nxd5 {Attacks the queen on c3. White's bishop is attacking Black's queen too, so the queens come off.}
+12. Bxd8 Nxc3 {Black takes back the queen. The material stays level.}
+13. Bh4 Nd5 {The knight escapes the b2 pawn. The queens are gone and Black has a comfortable, equal endgame.} *
+
+[Line "Saemisch Variation"]
+[Plans "Pressure c4 with ...Ba6 and ...Na5, and play ...f5 to stop e4."]
+
+{White plays a3 to force the bishop to decide at once.}
+1. d4 Nf6 2. c4 e6 3. Nc3 Bb4
+4. a3 {The Sämisch.} Bxc3+ {Takes, doubling the pawns.}
+5. bxc3 c5 {Hits d4 and fixes the doubled pawns, especially c4. [%cal Gc5d4]}
+6. e3 Nc6 {Develops and hits d4.}
+7. Bd3 O-O {Castle.}
+8. Ne2 b6 {Prepares ...Ba6, attacking c4.}
+9. e4 Ne8 {Steps out of the way of e5 and Bg5 ideas, and prepares ...f5 to stop White's kingside pawns.} *

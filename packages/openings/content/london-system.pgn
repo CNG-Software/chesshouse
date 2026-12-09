@@ -1,0 +1,48 @@
+[Opening "London System"]
+[Side "white"]
+[Level "beginner"]
+[Order "5"]
+[Family "London System | Queen's Pawn Game: London System | Queen's Pawn Game: Accelerated London System | Indian Defense: London System | Indian Defense: Accelerated London System"]
+[Summary "White sets up the same solid pawn triangle on d4, e3 and c3 against almost anything, with the bishop out on f4 before e3 shuts it in. It is easy to learn, hard to break, and gives a safe middlegame full of plans."]
+[Ideas "Bishop to f4 first, then e3: the dark-squared bishop stays outside the pawn chain | Pawns on c3, d4 and e3 form a solid triangle | Knights to f3 and d2, bishop to d3, castle short | Ne5 and sometimes f4 give a kingside attack | Watch b2 when Black's queen comes to b6"]
+[Line "Main line vs ...d5 and ...e6"]
+[Plans "Put a knight on e5, then choose between f4 for a kingside attack or Qf3 and Qh3. If Black plays ...cxd4, take back with the e-pawn to open the e-file."]
+
+{The classic London set-up against Black's most natural reply.}
+1. d4 {Take the centre and open the c1 bishop.} d5 {Black claims the centre.}
+2. Bf4 {The London bishop goes out at once, before e3 can block it. [%cal Gc1f4]} Nf6 {Black develops and controls e4.}
+3. e3 {Support d4 and open the f1 bishop. [%csl Gd4]} e6 {Black opens the f8 bishop.}
+4. Nf3 {Develop and watch e5, a key square for White later. [%cal Gf3e5]} c5 {Black hits d4, the most active plan.}
+5. c3 {Complete the pawn triangle, so d4 stays firmly protected. [%csl Gc3,Gd4,Ge3]} Nc6 {Black adds pressure on d4.}
+6. Nbd2 {The knight backs up e4 and f3. It keeps c3 free for the pawn and can go to e5 later.} Bd6 {Black offers to trade the strong London bishop.}
+7. Bg3 {Keep the bishop. If Black takes on g3, White recaptures hxg3 and gets an open h-file for the rook. [%cal Gh1h5]} O-O {Black castles.}
+8. Bd3 {The bishop aims at h7, the target of many London attacks. [%cal Gd3h7]} b6 {Black prepares ...Bb7.}
+9. O-O {King to safety first.} Bb7 {The bishop eyes the long diagonal.}
+10. Ne5 {A powerful outpost. The knight eyes f7 and c6, and f4 can follow to support it. [%csl Ge5]} *
+
+[Line "Against a King's Indian set-up"]
+[Plans "Keep the bishops and play for a queenside push with Qc2, b4 and c5. Black will try ...Nf8 and a kingside push, so keep a piece near the king."]
+
+{Black fianchettoes the bishop and aims for ...e5, the typical King's Indian break.}
+1. d4 Nf6
+2. Nf3 {Develop and stop ...e5 for now. [%cal Gf3e5]} g6 {Black prepares a fianchetto, with the bishop on g7.}
+3. Bf4 {The London bishop, out before e3. [%cal Gc1f4]} Bg7 {The bishop on the long diagonal aims at d4 and b2.}
+4. e3 {Support d4 and free the f1 bishop.} d6 {Prepares ...e5 to challenge the bishop.}
+5. h3 {Gives the bishop a retreat on h2, so it won't be harassed by ...Nh5. [%cal Gf4h2]} O-O {Black castles.}
+6. Be2 {A modest square. Against the g7 bishop, White keeps it solid rather than aiming at a well-defended kingside.} Nbd7 {Black prepares ...e5.}
+7. O-O {Castle before the centre opens.} e5 {Black strikes at the centre.}
+8. Bh2 {Keep the bishop on the diagonal, pressing on e5 and keeping it from trading. [%cal Gh2e5]} Qe7 {Black supports e5 and prepares ...e4.}
+9. c4 {Take space on the queenside. White switches to a King's Indian structure with the bishop already outside. [%cal Gc4c5]} e4 {Black gains space and kicks the knight.}
+10. Nfd2 {The knight steps back and gets ready to hit e4 and jump to b3 or c4 later.} Re8 {Black adds another defender to e4.}
+11. Nc3 {Develop and attack e4 again. White plans Qc2, b4 and c5 on the queenside. [%cal Gc3e4]} *
+
+[Line "Against ...c5 and ...Qb6"]
+[Plans "Develop with Ngf3, then Be2 and castle. Play b3 to break up Black's c4 pawn chain, or e4 to open the centre."]
+
+{Black attacks b2, which the bishop on f4 no longer defends.}
+1. d4 d5 2. Bf4 Nf6 3. e3 c5 {Black hits d4 straight away.}
+4. c3 {Hold d4 with a pawn. The triangle is complete. [%csl Gd4]} Nc6 {Black develops with more pressure on d4.}
+5. Nd2 {Develop the knight to d2, where it supports e4 and keeps the c3 pawn protected.} Qb6 {The queen hits b2. The bishop on f4 can't defend it. [%cal Rb6b2]}
+6. Qb3 {Defend b2 and offer a queen trade. If Black takes, White recaptures towards the centre with the a-pawn. [%cal Gb3b6]} c4 {Black avoids the trade and grabs space with tempo.}
+7. Qc2 {The queen keeps an eye on e4 and stays away from the c4 pawn. [%cal Gc2e4]} Bf5 {Black hits the queen again.}
+8. Qc1 {Step back. White will play b3 to break the c4 pawn chain, and e4 later. [%cal Gb2b3]} *

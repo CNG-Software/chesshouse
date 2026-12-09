@@ -3,6 +3,6 @@ node_modules
 dist
 .turbo
 pnpm-lock.yaml
-packages/shared/src/db.ts
-supabase/.temp
 apps/web/next-env.d.ts
+packages/openings/generated
+packages/openings/data

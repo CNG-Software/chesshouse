@@ -1,0 +1,50 @@
+[Opening "Ruy Lopez"]
+[Side "white"]
+[Level "intermediate"]
+[Order "2"]
+[Family "Ruy Lopez"]
+[Summary "White develops the bishop to b5 to pressure the knight that defends e5, then builds a big centre with c3 and d4. It is one of the oldest openings in chess and still a top choice at every level, because White keeps a small, lasting edge with little risk."]
+[Ideas "Bb5 attacks the defender of e5, so Black's centre is always under strain | c3 and d4 build an ideal pawn centre, prepared by Re1 and h3 | The bishop drops back to a4 and b3, where it keeps pointing at f7 | The queen's knight often travels d2-f1-g3 to join the kingside play | Know when to trade on c6: it gives Black doubled pawns but hands over the bishop pair"]
+[Line "Closed main line"]
+[Plans "Follow up with d4 to claim the centre, then bring the queen's knight round via d2 and f1 to g3. The bishop on b3 or c2 supports a kingside attack later, while Black usually fights back on the queenside with ...c5 or ...Na5."]
+
+{The classical heart of the Ruy Lopez: both sides develop fully before the centre is opened.}
+1. e4 {Take the centre and open lines for the queen and the light-squared bishop.} e5 {Black claims an equal share of the centre.}
+2. Nf3 {Develop with tempo: the knight attacks e5 at once. [%cal Gf3e5]} Nc6 {Defends the pawn and develops.}
+3. Bb5 {The Spanish bishop. It attacks the knight that guards e5, so Black can never fully relax about that pawn. [%cal Gb5c6,Gc6e5]} a6 {The Morphy Defence: Black asks the bishop what it wants right away.}
+4. Ba4 {Keep the bishop and the pin. Taking on c6 now doesn't win e5 yet, because after ...dxc6 and Nxe5 Black has ...Qd4 and gets the pawn back.} Nf6 {Develops and counterattacks e4.}
+5. O-O {Castle first. e4 looks loose, but if Black grabs it White wins it back with Re1 or d4, and Black's king is still in the centre.} Be7 {The calm, classical choice: Black gets ready to castle.}
+6. Re1 {Now e4 is really defended, and White threatens Bxc6 followed by Nxe5, winning a pawn. [%cal Ge1e4]} b5 {Black stops the threat by driving the bishop off the a4-e8 diagonal.}
+7. Bb3 {On b3 the bishop is safe and points straight at f7. [%cal Gb3f7]} d6 {Supports e5 and opens the c8 bishop.}
+8. c3 {Prepares d4 and gives the bishop a retreat to c2 if Black plays ...Na5. [%cal Gc3d4]} O-O {Black's king is safe too. Now the strategic battle begins.}
+9. h3 {A key little move. It stops ...Bg4, which would pin the f3 knight and add pressure to d4, so White can push d4 next without trouble. [%csl Gg4]} *
+
+[Line "Berlin Defense, 4.d3"]
+[Plans "Finish the classic regrouping: Nf1-g3 to cover f5 and support a kingside push, then Bc2 and a later d4 or f4. Play slowly; the Berlin is solid, and White's chances come from a long middlegame."]
+
+{Black counterattacks e4 at once. White avoids the famous endgame lines with a quiet d3.}
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 {The Berlin Defence: Black ignores the bishop and attacks e4.}
+4. d3 {Simply defend e4. White steers away from the sharp exchanges after 4.O-O Nxe4 and keeps a rich middlegame with many pieces on the board. [%csl Ge4]} Bc5 {The most active square for the bishop, aiming at f2.}
+5. c3 {Prepares d4 to hit the bishop, and also prepares a retreat square on c2 for the b5 bishop. [%cal Gc3d4]} O-O {Black castles quickly.}
+6. O-O {King to safety before anything opens up.} d6 {Supports e5 and frees the c8 bishop.}
+7. h3 {Takes g4 away from Black's bishop, so the f3 knight can't be pinned.} a6 {Black asks the bishop to decide.}
+8. Ba4 {Keep the bishop. It will drop back to c2 later, where it aims at the kingside. [%cal Ga4c2]} Ba7 {Steps out of range of a future d4 or b4.}
+9. Re1 {The rook backs up e4 and frees f1 for the knight.} Ne7 {Black reroutes the knight to g6, the same idea White has with Nf1-g3.}
+10. Nbd2 {The knight heads for f1 and g3, the standard regrouping in these slow Ruy Lopez lines. [%cal Gd2f1,Gf1g3]} Ng6 {Black's knight lands on g6.}
+11. Nf1 {On to g3 next, where the knight covers f5 and supports a later d4 or a kingside push.} *
+
+[Line "Exchange Variation"]
+[Plans "Aim for an endgame. White's healthy 4-against-3 kingside majority can make a passed pawn, while Black's doubled c-pawns can't. Push a4-a5 to fix Black's queenside, then bring the king towards the centre."]
+
+{White gives up the bishop at once to spoil Black's pawns and play for a long, small edge.}
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6
+4. Bxc6 {The Exchange Variation. White hands over the bishop pair to give Black doubled c-pawns, a lasting weakness in an endgame. [%csl Rc6]} dxc6 {Recapturing towards the centre opens lines for Black's bishop and queen.}
+5. O-O {Castle first. Taking on e5 now is a mistake: ...Qd4 forks e4 and the knight and wins the pawn back.} f6 {The most solid way to protect e5.}
+6. d4 {Open the centre while White is ahead in development. [%cal Gd4e5]} exd4 {Black takes, since keeping the pawn on e5 would cost time.}
+7. Nxd4 {Now White has four pawns against three on the kingside, while Black's extra queenside pawn is doubled and can't make a passed pawn. [%csl Ge4,Gf2,Gg2,Gh2]} c5 {Kicks the knight and claims space.}
+8. Nb3 {The knight drops back and offers a queen trade, which suits White: the pawn structure matters more with queens off.} Qxd1 {Black takes so White can't keep queens on with tempo.}
+9. Rxd1 {The rook lands on the open d-file straight away. [%cal Gd1d8]} Bg4 {Black develops with a threat to the d1 rook.}
+10. f3 {Blocks the bishop and supports e4 with a pawn.} Be6 {The bishop finds a good square, eyeing c4 and the b3 knight.}
+11. Nc3 {Develop the last minor piece and cover d5. [%cal Gc3d5]} Bd6 {Black develops and keeps an eye on the kingside.}
+12. Be3 {Finish development and hit c5. [%cal Ge3c5]} b6 {Black protects c5 with a pawn.}
+13. a4 {Threatens a5 to undermine b6 and fix Black's queenside pawns. [%cal Ga4a5]} *

@@ -3,12 +3,14 @@
     "tasks": {
         "build": {
             "dependsOn": ["^build"],
-            "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+            "inputs": ["$TURBO_DEFAULT$", "content/**", "data/**"],
+            "outputs": [".next/**", "!.next/cache/**", "dist/**", "generated/**"]
         },
         "typecheck": {
-            "dependsOn": ["^typecheck"]
+            "dependsOn": ["^build"]
         },
         "dev": {
+            "dependsOn": ["^build"],
             "cache": false,
             "persistent": true
         }

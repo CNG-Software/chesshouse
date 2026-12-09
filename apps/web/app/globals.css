@@ -1,15 +1,20 @@
 @import "tailwindcss";
 
 /*
- * Classic Club design system (docs/decisions/design-system-ui.md).
- * Dark-only: felt green room, walnut surfaces, cream text, brass for accents and money.
- * Serif (Cormorant Garamond) is DISPLAY-ONLY: headings, wordmark, big prize figures.
- * UI text and every number that ticks (clocks, money in tables) use Inter + tabular-nums.
+ * Themes (docs/decisions/design-system-ui.md). Forest is the default (:root); every other
+ * theme is a [data-theme="<id>"] block overriding the SAME variables, listed in lib/theme.ts.
+ * Components use semantic utilities only (bg-card, text-primary, text-foreground, ...), never
+ * a theme's own colour names, so they work in every theme. scripts/check-themes.ts checks
+ * each theme's contrast and that the CSS blocks and lib/theme.ts agree.
+ * Type: Newsreader (font-display / font-serif) for headings and the move explanations, which
+ * read like an annotated chess book; Inter (font-sans) for UI. Moves use figurine notation
+ * (components/figurine.tsx). Flat colour only: check-themes rejects any CSS gradient.
  */
 
 @theme inline {
     --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-    --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+    --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+    --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -30,11 +35,7 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
 
-    --color-felt: var(--felt);
-    --color-felt-deep: var(--felt-deep);
-    --color-walnut: var(--walnut);
-    --color-brass: var(--brass);
-    --color-cream: var(--cream);
+    --color-success: var(--success);
     --color-square-light: var(--square-light);
     --color-square-dark: var(--square-dark);
 
@@ -43,12 +44,47 @@
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
 
-    --shadow-card: 0 1px 0 oklch(1 0 0 / 4%) inset, 0 10px 30px -12px oklch(0.1 0.02 150 / 70%);
+    /* Flat surfaces: cards are separated by a hairline border, not a shadow. Only the board
+       casts a shadow (it's the one physical object on the page). No gradients anywhere. */
+    --shadow-card: none;
+    /* The board's wooden frame: optional inner inlay, the frame wood, then a thin outer edge. */
     --shadow-board:
-        0 0 0 10px var(--walnut), 0 0 0 11px oklch(0.76 0.11 80 / 35%),
-        0 30px 60px -20px oklch(0.08 0.02 150 / 80%);
+        0 0 0 2px var(--frame-inlay), 0 0 0 11px var(--frame), 0 0 0 12px var(--frame-edge),
+        0 30px 60px -20px var(--shadow-tint);
 
     --animate-rise-in: rise-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    --animate-fade-in: fade-in 260ms ease-out both;
+    --animate-shake: shake 160ms ease-in-out;
+    --animate-inlay: inlay 900ms ease-out;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes shake {
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+
+/* A perfect drill: the board's frame lights up in the theme accent once. */
+@keyframes inlay {
+    30% {
+        box-shadow:
+            0 0 0 3px var(--primary),
+            0 0 0 11px var(--frame),
+            0 0 0 14px var(--primary),
+            0 30px 60px -20px var(--shadow-tint);
+    }
 }
 
 @keyframes rise-in {
@@ -63,37 +99,140 @@
 }
 
 :root {
-    /* Raw palette */
-    --felt: oklch(0.32 0.065 158);
-    --felt-deep: oklch(0.24 0.05 160);
-    --walnut: oklch(0.29 0.04 52);
-    --brass: oklch(0.78 0.11 80);
-    --cream: oklch(0.94 0.03 88);
-    --square-light: oklch(0.9 0.04 86);
-    --square-dark: oklch(0.55 0.075 58);
-
-    /* Semantic (shadcn) */
+    /* Forest (default): green felt room, walnut surfaces, cream text, brass accents. */
     --radius: 0.625rem;
-    --background: var(--felt-deep);
-    --foreground: var(--cream);
+    --background: oklch(0.24 0.05 160);
+    --foreground: oklch(0.94 0.03 88);
     --card: oklch(0.27 0.038 55);
-    --card-foreground: var(--cream);
+    --card-foreground: var(--foreground);
     --popover: oklch(0.25 0.035 55);
-    --popover-foreground: var(--cream);
-    --primary: var(--brass);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(0.78 0.11 80);
     --primary-foreground: oklch(0.22 0.04 60);
     --secondary: oklch(0.36 0.045 55);
-    --secondary-foreground: var(--cream);
+    --secondary-foreground: var(--foreground);
     --muted: oklch(0.33 0.04 55);
     --muted-foreground: oklch(0.8 0.03 85);
     --accent: oklch(0.37 0.05 158);
-    --accent-foreground: var(--cream);
-    --destructive: oklch(0.58 0.16 22);
+    --accent-foreground: var(--foreground);
+    --destructive: oklch(0.62 0.2 25);
+    --success: oklch(0.78 0.15 155);
     --border: oklch(0.94 0.03 88 / 12%);
     --input: oklch(0.94 0.03 88 / 16%);
-    --ring: var(--brass);
+    --ring: var(--primary);
 
+    --square-light: oklch(0.9 0.04 86);
+    --square-dark: oklch(0.55 0.075 58);
+    --frame: oklch(0.29 0.04 52);
+    --frame-inlay: transparent;
+    --frame-edge: oklch(0.78 0.11 80 / 35%);
+    --board-ink: oklch(0.2 0.03 60 / 42%);
+
+    --shadow-tint: oklch(0.1 0.02 150 / 70%);
     color-scheme: dark;
+}
+
+[data-theme="purpleheart"] {
+    /* Purpleheart & Boxwood: purpleheart wood, ivory text, boxwood squares, gilded gold. */
+    --background: oklch(0.2 0.045 345);
+    --foreground: oklch(0.98 0.008 90);
+    --card: oklch(0.28 0.06 345);
+    --popover: oklch(0.25 0.055 345);
+    --primary: oklch(0.79 0.12 85);
+    --primary-foreground: oklch(0.22 0.05 345);
+    --secondary: oklch(0.36 0.07 345);
+    --muted: oklch(0.33 0.065 345);
+    --muted-foreground: oklch(0.84 0.045 88);
+    --accent: oklch(0.36 0.07 345);
+    --border: oklch(0.98 0.008 90 / 12%);
+    --input: oklch(0.98 0.008 90 / 16%);
+
+    --square-light: oklch(0.89 0.06 88);
+    --square-dark: oklch(0.46 0.1 348);
+    --frame: oklch(0.28 0.06 345);
+    --frame-inlay: oklch(0.79 0.12 85);
+    --frame-edge: oklch(0.79 0.12 85 / 45%);
+    --board-ink: oklch(0.18 0.05 345 / 48%);
+
+    --shadow-tint: oklch(0.08 0.03 345 / 80%);
+}
+
+[data-theme="tournament"] {
+    /* Tournament (light): warm white paper, dark brown text, a classic tan and brown board. */
+    --background: oklch(0.97 0.01 85);
+    --foreground: oklch(0.25 0.025 55);
+    --card: oklch(0.995 0.003 85);
+    --popover: oklch(0.995 0.003 85);
+    --primary: oklch(0.48 0.11 60);
+    --primary-foreground: oklch(0.99 0.003 85);
+    --secondary: oklch(0.92 0.02 80);
+    --muted: oklch(0.93 0.015 80);
+    --muted-foreground: oklch(0.45 0.025 55);
+    --accent: oklch(0.92 0.025 80);
+    --destructive: oklch(0.55 0.2 25);
+    --success: oklch(0.5 0.13 155);
+    --border: oklch(0.25 0.025 55 / 14%);
+    --input: oklch(0.25 0.025 55 / 20%);
+
+    --square-light: oklch(0.88 0.06 80);
+    --square-dark: oklch(0.62 0.08 60);
+    --frame: oklch(0.45 0.06 55);
+    --frame-inlay: transparent;
+    --frame-edge: oklch(0.3 0.04 55 / 40%);
+    --board-ink: oklch(0.2 0.03 60 / 35%);
+
+    --shadow-tint: oklch(0.3 0.03 60 / 22%);
+    color-scheme: light;
+}
+
+[data-theme="ebony"] {
+    /* Ebony & Maple: near-neutral charcoal, silver accents, a maple and ebony-brown board. */
+    --background: oklch(0.18 0.006 260);
+    --foreground: oklch(0.96 0.004 90);
+    --card: oklch(0.235 0.008 260);
+    --popover: oklch(0.22 0.008 260);
+    --primary: oklch(0.86 0.015 250);
+    --primary-foreground: oklch(0.2 0.01 260);
+    --secondary: oklch(0.31 0.01 260);
+    --muted: oklch(0.28 0.01 260);
+    --muted-foreground: oklch(0.78 0.012 250);
+    --accent: oklch(0.31 0.01 260);
+    --border: oklch(0.96 0.004 90 / 12%);
+    --input: oklch(0.96 0.004 90 / 16%);
+
+    --square-light: oklch(0.89 0.05 85);
+    --square-dark: oklch(0.5 0.04 55);
+    --frame: oklch(0.2 0.01 60);
+    --frame-inlay: transparent;
+    --frame-edge: oklch(0.86 0.015 250 / 40%);
+    --board-ink: oklch(0.15 0.01 60 / 42%);
+
+    --shadow-tint: oklch(0.05 0 0 / 80%);
+}
+
+[data-theme="rosewood"] {
+    /* Rosewood: warm red-brown wood, cream text and squares, copper accents. */
+    --background: oklch(0.2 0.04 30);
+    --foreground: oklch(0.95 0.025 80);
+    --card: oklch(0.27 0.05 30);
+    --popover: oklch(0.25 0.045 30);
+    --primary: oklch(0.76 0.12 55);
+    --primary-foreground: oklch(0.2 0.04 30);
+    --secondary: oklch(0.35 0.055 30);
+    --muted: oklch(0.32 0.05 30);
+    --muted-foreground: oklch(0.83 0.035 70);
+    --accent: oklch(0.35 0.055 30);
+    --border: oklch(0.95 0.025 80 / 12%);
+    --input: oklch(0.95 0.025 80 / 16%);
+
+    --square-light: oklch(0.91 0.04 80);
+    --square-dark: oklch(0.5 0.1 30);
+    --frame: oklch(0.3 0.06 30);
+    --frame-inlay: transparent;
+    --frame-edge: oklch(0.76 0.12 55 / 45%);
+    --board-ink: oklch(0.2 0.04 30 / 42%);
+
+    --shadow-tint: oklch(0.08 0.03 30 / 80%);
 }
 
 @layer base {
@@ -102,16 +241,25 @@
     }
     body {
         @apply bg-background text-foreground font-sans antialiased;
-        /* Felt: a soft pool of light over the table. */
-        background-image:
-            radial-gradient(ellipse 80% 60% at 50% 0%, oklch(0.38 0.07 158 / 70%), transparent 70%),
-            radial-gradient(ellipse 120% 80% at 50% 120%, oklch(0.18 0.04 160), transparent 60%);
-        background-attachment: fixed;
+    }
+}
+
+@layer base {
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+    p {
+        text-wrap: pretty;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .animate-rise-in {
+    .animate-rise-in,
+    .animate-fade-in,
+    .animate-shake,
+    .animate-inlay {
         animation: none;
     }
 }

@@ -1,7 +1,6 @@
 # Auth & accounts
 
-Scope: `apps/web/app/(auth)/**`, `apps/web/lib/supabase/**`, profiles.
+Scope: future `apps/web/app/(auth)/**`, `apps/web/lib/supabase/**`.
 
-- **A new auth user gets a profile and an empty wallet from a trigger** (`_on_auth_user_created`), so a wallet can never be missing. (initial commit)
-- **Clients may update only their own `username`.** It's a column-level grant on top of RLS. (initial commit)
-- **The service-role client (`lib/supabase/admin.ts`) is `server-only`**, and `check-service-role-imports` keeps it out of `"use client"` files. (initial commit)
+- **No accounts yet (owner's choice).** Progress lives in the browser through `apps/web/lib/progress.ts`. Supabase auth and a `progress` table with RLS arrive in Phase C, and only that module's storage changes. (pivot commit)
+- **The earlier money-era auth (profiles plus a wallet trigger, the service-role client) was removed in the pivot.** It's recoverable from commit `9804e55` if it's ever needed. (pivot commit)

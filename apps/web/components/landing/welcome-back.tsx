@@ -1,0 +1,44 @@
+"use client";
+
+// For returning visitors only: what's due and where they left off. Renders nothing on the
+// server and on a first visit, so it never shifts the page for new visitors.
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { dueKeys, useProgress } from "@/lib/progress";
+import { useNow } from "@/lib/use-now";
+
+export function WelcomeBack({ names }: { names: Record<string, string> }) {
+    const progress = useProgress();
+    const now = useNow();
+    if (!now || (Object.keys(progress.lines).length === 0 && !progress.lastOpened)) return null;
+
+    const due = dueKeys(progress, now).length;
+    const last = progress.lastOpened;
+    const lastName = last ? names[last.slug] : undefined;
+
+    return (
+        <section className="animate-fade-in border-b border-border bg-card">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
+                <p className="font-serif text-lg">
+                    {due > 0
+                        ? `Welcome back. ${due} ${due === 1 ? "line is" : "lines are"} due for review.`
+                        : "Welcome back. Nothing is due right now."}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                    {due > 0 && (
+                        <Button asChild size="sm">
+                            <Link href="/review">
+                                Review {due} {due === 1 ? "line" : "lines"}
+                            </Link>
+                        </Button>
+                    )}
+                    {last && lastName && (
+                        <Button asChild size="sm" variant={due > 0 ? "ghost" : "default"}>
+                            <Link href={`/openings/${last.slug}`}>Continue the {lastName}</Link>
+                        </Button>
+                    )}
+                </div>
+            </div>
+        </section>
+    );
+}

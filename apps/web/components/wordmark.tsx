@@ -6,16 +6,16 @@ export function Wordmark({ className }: { className?: string }) {
     return (
         <Link
             href="/"
-            className={cn("group inline-flex items-center gap-2 text-cream", className)}
+            className={cn("group inline-flex items-center gap-2 text-foreground", className)}
             aria-label="Chesshouse home"
         >
-            <span className="grid size-8 place-items-center rounded-md bg-brass/15 ring-1 ring-brass/40">
+            <span className="grid size-8 place-items-center rounded-md bg-primary/15 ring-1 ring-primary/40">
                 <ChessKnight
-                    className="size-5 text-brass transition-transform duration-300 group-hover:-rotate-12 motion-reduce:transition-none"
+                    className="size-5 text-primary transition-transform duration-300 group-hover:-rotate-12 motion-reduce:transition-none"
                     aria-hidden
                 />
             </span>
-            <span className="font-display text-2xl font-semibold tracking-wide">Chesshouse</span>
+            <span className="hidden font-display text-2xl sm:inline">Chesshouse</span>
         </Link>
     );
 }

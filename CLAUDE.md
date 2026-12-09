@@ -1,34 +1,40 @@
 # Chesshouse
 
-**Head-to-head, real-money online chess.** Two players each pay an entry fee, the prize is announced **before** the game starts, the winner takes the prize, and the house keeps the difference (the rake). Example: $20 + $20 in, $35 prize, $5 to the house. **No spectator ever stakes anything.** There is no betting on other people's games, no odds and no pools. A feature that lets a non-player put money on a result is out of scope, and it needs a decision entry and legal review before anyone prototypes it.
+**Learn modern chess openings one move at a time.** Each opening is a set of lines.
 
-Online only. The product name is **Chesshouse** (one word, capital C).
+- **Learn:** a guided walkthrough explains **why** each move is played.
+- **Drill:** the learner plays their side from memory while the app answers.
+- **Review:** spaced repetition (FSRS) brings each line back just before it would be forgotten.
+- **Explore:** names any position from the Lichess openings catalog.
+
+Web only. The product name is **Chesshouse** for now; a rename is an open question. Until December 2026 this repo was a real-money head-to-head chess platform. That code is recoverable from commit `9804e55`, and none of it is live.
 
 This file is the **single source of truth** for what Chesshouse is, its stack, and how we work on it. Read it top to bottom before doing anything.
 
 ---
 
-## Non-negotiables (money + fairness)
+## Non-negotiables
 
-1. **The server decides.** Clients send move _intents_. `apps/game` validates every move through `packages/shared/src/chess.ts`, owns both clocks, and declares the result. Nothing a client sends is trusted for legality, time or outcome.
-2. **Money moves only through Postgres functions:** `record_deposit`, `create_match`, `join_match`, `settle_match`, `refund_match`, and later withdrawals. Each one is `SECURITY DEFINER`, executable by `service_role` only, locks the match or wallet row first, and is **idempotent on a caller key**. No TypeScript ever inserts or updates a ledger or balance row directly. `_ledger_post` is the only writer of ledger rows.
-3. **Double-entry, append-only ledger.** Every transaction's entries sum to 0 (a deferred trigger checks it). `balance_cents` is a cache only `_ledger_post` writes. Corrections are new reversing transactions, never edits or deletes, and triggers reject updates and deletes.
-4. **Integer cents everywhere** (`*_cents`, `bigint` in SQL). No floats. Amounts become display strings only through `packages/shared/src/money.ts`.
-5. **The prize is fixed when the match is created.** `prize_cents <= 2 * entry_fee_cents` is a DB check. The rake is `2 * fee - prize`, computed in `settle_match` and never passed in.
-6. **Payout holds.** A match flagged by anti-cheat settles with `p_hold := true`: the result is recorded and the money stays in escrow (status `held`) until review.
-7. **Compliance gates run on the server,** inside the create, join and withdraw functions, never just in the UI (`TODO(Phase 3)` markers in `0001_core.sql`).
+1. **Every move in every lesson is legal, and the build proves it.** Lesson content is annotated PGN, checked move by move with chess.js at build time. `check-openings` fails on any illegal move, missing explanation, bad tag or bad arrow, and on any line that never passes through its claimed opening in the Lichess catalog.
+2. **Every move the learner plays is explained.** If an explanation is missing, the build fails, not the lesson.
+3. **The content is ours or public domain.** Opening names and ECO codes come from `lichess-org/chess-openings` (CC0). Explanations are our own writing. Never paste annotations from books, courses or other sites.
+4. **No GPL code in the shipped app.** That rules out `chessground` and Stockfish/WASM in the client. Check the licence before adding any dependency (`pnpm licenses list`).
+5. **Progress goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. When accounts arrive, only that module's storage changes.
+6. **Chess rules are called only from `packages/shared/src/chess.ts`.** Never import chess.js anywhere else.
 
 ## Stack (authoritative — update here when it changes)
 
-- **Monorepo**: pnpm workspaces + Turborepo: `apps/web`, `apps/game`, `packages/shared`, `supabase/`.
-- **Web**: Next.js (App Router) + React 19 + TypeScript (strict) + Tailwind v4 + shadcn/ui (`apps/web/components.json`). Board: `react-chessboard` (MIT; `chessground` is GPL-3.0, which a closed product can't ship). Hosted on Vercel.
-- **Game server**: Node + Fastify + `ws`, long-lived with sticky WebSockets, hosted on Fly.io. Bundled by tsup. It holds live games in memory (persisting moves to `moves` arrives with accounts in Phase 1b) and settles real-money games through `apps/game/src/settle.ts`.
-- **Rules engine**: `chess.js`, called only from `packages/shared/src/chess.ts` (the client uses it for optimistic UI, the server as the authority).
-- **Backend / DB / Auth**: Supabase: Postgres, Auth (email + OAuth, 2FA required for withdrawals), RLS, `pg_cron` for sweeps. Realtime is for lobby and presence only, **never** for moves.
-- **Payments**: a processor that approves skill gaming (Paysafe / Nuvei / Worldpay, still to decide). Processor webhooks are the source of truth for deposits.
-- **KYC**: Persona or Veriff (to decide). **Geolocation**: IP + device checks at MVP, GeoComply later.
-- **Anti-cheat**: Stockfish workers analyse finished paid games (Phase 4).
-- **Observability**: Sentry (web + game), PII-scrubbed (Phase 1).
+- **Monorepo**: pnpm workspaces + Turborepo:
+    - `apps/web`: the site.
+    - `packages/openings`: content, the content build and the Lichess catalog.
+    - `packages/shared`: the chess.js wrapper.
+- **Web**: Next.js (App Router) + React 19 + TypeScript (strict) + Tailwind v4 + shadcn/ui (`apps/web/components.json`). Every opening and line page is **statically generated** at build time. Hosted on Vercel.
+- **Board**: `react-chessboard` (MIT), loaded client-only. Supports tap or drag, legal-move hints, the promotion picker, lesson arrows and highlights, and drill feedback flashes.
+- **Rules engine**: `chess.js` (BSD-2) through `packages/shared/src/chess.ts`.
+- **Lesson format**: one annotated PGN file per opening, parsed by `@mliebelt/pgn-parser` (Apache-2.0) at build time into typed JSON. Comments carry the explanations, and `[%cal]`/`[%csl]` carry the arrows and highlights.
+- **Spaced repetition**: `ts-fsrs` (MIT), one card per line.
+- **Progress**: browser localStorage behind `lib/progress.ts`. There are no accounts yet.
+- **Later**: Supabase (auth + a `progress` table with RLS) in Phase C. Move statistics or an engine in Phase D, after a licence decision.
 
 ## Repository conventions
 
@@ -36,45 +42,108 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 
 - **Package manager**: `pnpm` (pinned in `packageManager`; `corepack enable` installs it). Reject other lockfiles.
 - **Formatting**: 4 spaces, print width 100, Prettier (`.prettierrc.json`) + `.editorconfig`. `pnpm format` / `pnpm format:check`.
-- **TypeScript**: strict plus `noUncheckedIndexedAccess`, from `tsconfig.base.json`. `packages/shared` ships TS source: `apps/web` transpiles it (`transpilePackages`), and `apps/game` bundles it (tsup `noExternal`).
-- **DB types**: generated with `supabase gen types typescript --local > packages/shared/src/db.ts`. Never hand-edit it. Until it is generated, Supabase clients stay untyped.
-- **WebSocket protocol**: every message is a zod schema in `packages/shared/src/protocol.ts`, validated on BOTH ends. Add the message type there first. Moves carry the client's `ply`, so a stale send is rejected instead of misapplied. Every change goes out as one full `state` snapshot, so a client that reconnects only has to watch the game again.
-- **Guest mode (Phase 1a)**: with `ALLOW_GUESTS=1` (on in `apps/game`'s `dev` script, OFF for `start`), a socket may identify as `?guest=<uuid>&name=` instead of a Supabase token. The browser keeps the guest id and name in localStorage (`apps/web/lib/guest.ts`). Guest games are **always practice**: entry fee and prize are display-only, `Lobby` never calls `settle` for a practice room (`check-game-room` proves it), and nothing touches the database. Guest ids are prefixed `guest:` so they can never collide with a real user id.
-- **Design system ("Classic Club")**: dark-only. Tokens live in `apps/web/app/globals.css`: felt green background, walnut surfaces (`card`), cream text, **brass** (`primary`) for accents, focus rings and prize amounts, and wine red for errors. **Cormorant Garamond (`font-display`) is for display only**: headings, the wordmark and big prize figures. UI text, clocks and money in rows use Inter with `tabular-nums`. Show whole-dollar amounts without cents through `lib/format.ts` `money()`. The shadcn primitives in `components/ui/` are generated. `sonner.tsx` is hand-edited (no next-themes), and `cn` comes from `@/lib/utils`: the shadcn CLI once resolved it to an unrelated npm package called `cn`, so check its output.
+- **TypeScript**: strict plus `noUncheckedIndexedAccess`, from `tsconfig.base.json`. `scripts/tsconfig.json` covers the check scripts (Node types), and `pnpm typecheck` checks them too, so editor errors there fail CI. The packages ship TS source, and `apps/web` transpiles them (`transpilePackages`).
+- **Content** (full rules in `docs/decisions/content.md`):
+    - **Files.** `packages/openings/content/<slug>.pgn`, one game per line. The first game carries the opening's tags: `Opening`, `Side`, `Level`, `Order`, `Family`, `Summary`, `Ideas`. Every game carries `Line` and `Plans`.
+    - **Moves.** Main line only, with no variations. A line ends on the learner's move.
+    - **Comments.** Every learner move has a `{comment}` of 1-3 sentences that says _why_. A repeated move from the same position may inherit its comment from an earlier line.
+    - **Derived data.** ECO codes and full Lichess names are derived, never typed in.
+    - **Building.** `pnpm content` rebuilds `packages/openings/generated/*.json` (gitignored). `dev`, `build` and `typecheck` run it first through Turbo.
+- **Keep lesson data out of client bundles.** `"use client"` files import only `@chesshouse/openings/keys` (`lineKey`), `import type` from `@chesshouse/openings`. Importing `@chesshouse/openings` or `@/lib/summaries` pulls in every lesson. Server pages pass a component exactly the line or summaries it needs. Only `/explore` imports `@chesshouse/openings/catalog`.
+- **Hydration**: progress (`useProgress`) and time (`useNow`) are empty or null on the server and on the first client render. Anything due-dependent renders after mount.
+- **Themes**: users pick one in the header (palette button). **Forest** is the default (green felt, walnut, brass). The others are Purpleheart (purpleheart, boxwood, gold), Tournament (the only light theme), Ebony & Maple, and Rosewood.
+    - **Where they live.** Forest is `:root` in `apps/web/app/globals.css`; each other theme is a `[data-theme="<id>"]` block overriding the **same** variables: the shadcn semantic set plus `success`, `square-light`/`square-dark`, `frame`/`frame-inlay`/`frame-edge`, `board-ink`, `glow-top`/`glow-bottom` and `shadow-tint`.
+    - **Components use semantic utilities only** (`bg-card`, `text-primary`, `text-foreground`, `text-success`, …), never a theme's colour names. The learner's own moves are `text-primary`.
+    - **State.** `lib/theme-config.ts` holds `THEMES` (with picker swatches) and the pre-paint boot script, with no React, so the root layout can import it. `lib/theme.ts` is the only runtime module (`setTheme`, `useTheme`, `useThemeColor`), and it saves the choice to localStorage `chesshouse.theme`.
+    - **No flash on load.** The boot script in `<head>` sets `data-theme` before paint. `<html suppressHydrationWarning>`.
+    - **Adding a theme** = a CSS block + a `THEMES` entry + passing `check-themes`.
+    - **Concept: an annotated chess book that plays itself.** The landing page's teaching board is the one memorable moment; everything else is quiet, typographic and flat.
+    - **Fonts.** **Newsreader** (`font-display` and `font-serif`, optical sizes) is used for headings and for every move explanation (about 20px, 1.6 line height, at most 60ch). **Inter** (`font-sans`) is for UI, with `tabular-nums` for counts.
+    - **Figurine notation.** Moves are shown as ♘f3, not Nf3: `<Move>` and `<MoveLine>` in `components/figurine.tsx` draw the board's own piece set as a solid silhouette in the text colour, with plain SAN for screen readers.
+    - **Flat only: no CSS gradients anywhere** (owner's rule; `check-themes` enforces it). Cards have a hairline border, not a shadow; only the board casts a shadow. Board hint dots and rings are elements (`squareRenderer`), not gradients.
+    - **No template chrome:** no all-caps or tracked labels, no middle-dot meta strings, no monospace, no "→" on buttons, no single accented word in headlines, numbering only for real sequences, lists as rows rather than identical cards. Copy is sentence case, with plain verbs that stay the same through a flow ("Drill again", "Back to the Italian Game").
+    - **Motion:** one orchestrated moment (the teaching board's self-play). Every other animation answers the user: `animate-fade-in` when an explanation changes, `animate-shake` plus `navigator.vibrate` on a wrong drill move, `animate-inlay` (a single frame flash) on a perfect drill. `prefers-reduced-motion` turns all of them off, and the teaching board then waits for "Next move".
+    - **Sound:** `lib/sound.ts` is the only sound module. WebAudio synthesises a wooden "tock" (a capture sounds fuller, a wrong move gives a low thud), so there are no audio files. It's on by default, toggled in the header and saved to localStorage `chesshouse.sound`. The `AudioContext` starts only after a user gesture. The board plays a sound on every position change.
+    - **Board colours** in `components/board/board.tsx` follow the theme through CSS variables. Arrows are SVG attributes, where `var()` doesn't resolve, so the Y (hint) arrow reads the computed accent through `useThemeColor`. G (our idea, green) and R (danger, red) stay fixed in every theme because their colour carries meaning.
+    - **shadcn.** The primitives in `components/ui/` are generated, and `cn` comes from `@/lib/utils`. The shadcn CLI once resolved `cn` to an unrelated npm package, so check its output.
 - **Directory shape**:
-    - `apps/web/app/`: routes. `/` (landing), `lobby/`, `play/[id]/`. Planned: `(auth)/`, `wallet/`, `api/payments/webhook` (raw-body signature verification).
-    - `apps/web/components/`: `lobby/lobby-view.tsx`, `play/play-view.tsx` + `play/board.tsx` (the board loads with `ssr: false`; tap or drag, hints, promotion picker), `site-header.tsx`, `wordmark.tsx`, `ui/` (shadcn).
-    - `apps/web/lib/game/`: `socket.ts` (the ONE reconnecting WebSocket; `keep()` re-sends standing subscriptions after a reconnect, and incoming messages are checked with zod), `use-lobby.ts`, `use-game.ts` (optimistic moves, local clock ticking between snapshots), `use-connection.ts`. `lib/format.ts`: money, clocks, result reasons.
-    - `apps/web/lib/supabase/`: `client.ts` (browser), `server.ts` (RSC and actions, cookie session), `admin.ts` (service role, `server-only`, webhooks only), `unwrap.ts`.
-    - `apps/game/src/`: `server.ts` (Fastify + ws, auth on upgrade), `lobby.ts` (open games, one per user, join starts a Room; ended rooms kept 10 min), `room.ts` (one live game: seats, ply, legality, clocks, resign, first-move abort, disconnect grace; timers are injected so the checks can fake time), `settle.ts` (the ONE caller of `settle_match` / `refund_match`), `auth.ts` (`identify`: Supabase token or guest), `supabase.ts` (service-role client, created lazily so guest mode starts without Supabase).
-    - `packages/shared/src/`: `chess.ts`, `protocol.ts`, `money.ts`, `db.ts`.
-    - `supabase/migrations/`: SQL. **RLS and its policies ship in the migration that creates the table; no table ships without them.** Money tables are also revoked from `anon` and `authenticated`. The index is in `supabase/migrations/README.md`, and the reasons are in each file's header.
-    - `scripts/check-*.mjs`: the gates (see Checks). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
-- **Idempotency keys**: derived from the thing being done, never random per attempt. Examples: `settle:<matchId>:pay`, `refund:<matchId>`, the processor event id for deposits. Then a retry is safe.
-- **Clocks**: server time only (`performance.now()` in the room). Nothing runs until White's first move (30s to make it, or the game is aborted). Increment is added after each move. A timeout is decided by the server timer, and a move that arrives after zero loses on time even if the timer hasn't fired yet. Clients only tick the display between snapshots.
-- **Disconnects / draws / aborts**: a player with no open socket for `DISCONNECT_GRACE_MS` (30s) forfeits (`abandoned`). A second open tab counts as still connected. Details in `room.ts` and `docs/decisions/game-server.md`. Refund behavior lives in SQL (`settle_match` draw branch, `refund_match`). Never improvise a refund in TS.
-- **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). Add a key there in the same commit that reads it. Secrets never go in client bundles, and webhook secrets go in headers, never URLs.
-- **Supabase reads**: never `data ?? []`. supabase-js _resolves_ on a failed query, so use `unwrap()` and the error reaches the error boundary and Sentry.
-- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs `check-claude-md-size`, `check-rls` (static: every table has RLS and a policy), `check-service-role-imports`, `check-ledger-invariants`, and `check-game-room` (tsx, fake clock: legality, turn, stale ply, mate, clocks, increment, flag, abort, resign, disconnect grace, and that practice rooms never settle). That last one replays deposits, wins, draws, aborts, holds and idempotency, checks that balances sum to zero and that each cached balance matches its entries, and checks that clients can't write money. It uses `SUPABASE_DB_URL` when set (CI runs real `supabase db start`) and otherwise falls back to in-memory PGlite with Supabase's auth schema and roles stubbed. **"Done" means these passed, not that the code looks right.**
+    - `apps/web/app/` routes:
+        - `/` (landing)
+        - `openings/` (catalog with filters)
+        - `openings/[slug]/` (overview + lines)
+        - `openings/[slug]/[line]/learn/`
+        - `openings/[slug]/[line]/drill/`
+        - `review/` (due queue)
+        - `explore/`
+    - `apps/web/components/`:
+        - `board/`: `board.tsx`, plus `lazy-board.tsx`, which wraps it with `ssr: false` and adds the wooden `BoardFrame`, and `mini-board.tsx` (static SVG thumbnails).
+        - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
+        - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx`, `move-list.tsx`, `ply-ticks.tsx`.
+        - `openings/`: `repertoire.tsx` (three shelves), `opening-row.tsx`, `line-list.tsx`.
+        - `review/`, `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
+    - `apps/web/lib/`:
+        - `progress.ts`: THE progress module. FSRS, storage, `useProgress`.
+        - `status.ts`: status wording, per-opening progress.
+        - `summaries.ts`: server only, light lesson summaries.
+        - `sound.ts`: THE sound module.
+        - `theme-config.ts` (theme list, boot script) and `theme.ts` (runtime theme switching).
+        - `use-now.ts`.
+    - `packages/openings/`:
+        - `content/*.pgn`
+        - `data/lichess/*.tsv` (CC0, vendored)
+        - `src/build.ts`: parse, validate, derive names; the CLI writes `generated/`.
+        - `src/types.ts`
+        - `src/index.ts`: the lessons.
+        - `src/catalog.ts`: the Lichess catalog, `nameOf(epd)`.
+        - `src/keys.ts`: data-free.
+    - `packages/shared/src/chess.ts`
+    - `scripts/check-*`: the gates (see Checks). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
+- **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None are needed today. Add a key there in the same commit that reads it.
+- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs four checks:
+    - **`check-claude-md-size`**
+    - **`check-openings`**:
+        - all content builds cleanly
+        - every learner move is explained
+        - the Lichess catalog loads
+        - it then breaks a copy of the content on purpose (an illegal move, a missing comment, a bad arrow, a missing tag, a wrong family) and confirms each is caught
+    - **`check-progress`** (fake clock):
+        - grading
+        - FSRS spacing grows on clean reviews and resets on a lapse
+        - due ordering
+        - the storage round trip
+        - junk or unknown-version storage starts fresh
+    - **`check-themes`**:
+        - the CSS blocks match `THEMES`
+        - WCAG AA text contrast for every theme
+        - the board's square contrast
+        - the swatches haven't drifted from the CSS
+        - no CSS gradients anywhere in `apps/web`
+        - it breaks a copy of the CSS on purpose and confirms each breakage is caught
+
+    **"Done" means these passed, not that the code looks right.**
+
 - **Commits**: a one-line lowercase subject. Reasoning for non-obvious choices goes in the commit body.
-- **Agents**: when you don't know what a change will affect, audit first with up to 3 `Explore` agents, each with a narrow scope, each told to quote `file:line`. Implement in parallel only when the work splits by FILE: migrations, `protocol.ts` and `db.ts` each get a single owner. An agent's report is evidence, not truth, so verify any claim you would act on, and run the checks yourself.
+- **Agents**:
+    - **Auditing.** When you don't know what a change will affect, audit first with up to 3 `Explore` agents, each with a narrow scope, each told to quote `file:line`.
+    - **Parallel work.** Implement in parallel only when the work splits by FILE. Content splits naturally, one PGN per agent.
+    - **Verification.** An agent's report is evidence, not truth, so verify any claim you would act on, and run the checks yourself.
 
 ## Self-heal / self-improve rules
 
-1. **Living-doc rule.** A change that alters the stack, a convention, an env var, the directory layout or a money/fairness rule updates `CLAUDE.md` in the **same commit**. Without that, the change is incomplete.
+1. **Living-doc rule.** A change that alters the stack, a convention, an env var, the directory layout or a non-negotiable updates `CLAUDE.md` in the **same commit**. Without that, the change is incomplete.
 2. **No silent drift.** If the code disagrees with this file, stop and resolve it by fixing one or the other, then carry on.
 3. **Decision log.** For a non-obvious choice, put the reasoning in the **commit body**, then add a terse 1-3 line entry to the matching `docs/decisions/*.md` that names the rule and the commit. **Nothing gets appended to this file.**
 4. **Keep it loadable.** `wc -c CLAUDE.md` must stay ≤ 35KB (`check-claude-md-size` enforces it). Measure bytes, not lines. Area detail belongs in `docs/decisions/` or next to the code.
 5. **Capture surprises.** Vendor quirks and gotchas that apply project-wide go here or in `docs/decisions/`. Personal preferences go to Claude memory.
-6. **Money changes are never "small".** Any edit to the ledger, settlement, refunds or money privileges needs new or updated `check-ledger-invariants` cases, a decision entry, and a clear note to the owner in your summary. When you add a check, break the rule on purpose once to prove the check catches it.
+6. **Content correctness is never "small".** A new or edited line must pass `check-openings`. Any theory you're unsure of gets flagged to the owner in your summary instead of guessed. When you add a check, break the rule on purpose once to prove the check catches it.
 
 ## Open questions (intentionally undecided)
 
-- Payment processor (Paysafe / Nuvei / Worldpay) and KYC vendor (Persona / Veriff)
-- Launch jurisdictions: the legal review of paid-entry skill contests is pending, and the geo-block list follows from it
-- Draw policy: full refund (current, provisional) vs. a reduced rake
-- Rake schedule (flat vs. % by stake tier) and which time controls are offered for paid games
-- Rating system (Glicko-2?) and matchmaking bands for fair pairing
+- Product name: keep "Chesshouse" or rename for a learning product
+- Monetization: free, freemium (some openings free), or subscription
+- When accounts arrive (Phase C), and whether progress sync is the only reason for them
+- Move statistics or engine evaluation: the Lichess explorer API terms vs. server-side Stockfish (GPL-3.0)
+- Which openings come next, and whether to add a "my repertoire" builder
 
 ## Roadmap
 
@@ -84,11 +153,8 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 
 The decision log lives in `docs/decisions/`. Before you change an area, read its file:
 
-- [Money & ledger](docs/decisions/money-ledger.md): `supabase/migrations/*`, `packages/shared/src/money.ts`, `apps/game/src/settle.ts`
-- [Game server](docs/decisions/game-server.md): `apps/game/**`, `packages/shared/src/{chess,protocol}.ts`
-- [Anti-cheat](docs/decisions/anti-cheat.md): Stockfish workers, payout holds
-- [Compliance & KYC](docs/decisions/compliance-kyc.md): age, KYC and geolocation gates
-- [Payments](docs/decisions/payments.md): deposits, withdrawals, processor webhooks
-- [Auth & accounts](docs/decisions/auth-accounts.md): `apps/web/lib/supabase/**`, profiles, 2FA
+- [Content](docs/decisions/content.md): `packages/openings/**`, PGN format, writing style, sources and licences
+- [Learning](docs/decisions/learning.md): learn, drill and review behavior, FSRS, `lib/progress.ts`
 - [Design system & UI](docs/decisions/design-system-ui.md): `apps/web/components/**`, `globals.css`
-- [Infra, CI & observability](docs/decisions/infra-tooling.md): `.github/**`, `.husky/**`, `scripts/**`, hosting
+- [Auth & accounts](docs/decisions/auth-accounts.md): future Supabase auth and progress sync
+- [Infra, CI & tooling](docs/decisions/infra-tooling.md): `.github/**`, `.husky/**`, `scripts/**`, `turbo.json`, hosting

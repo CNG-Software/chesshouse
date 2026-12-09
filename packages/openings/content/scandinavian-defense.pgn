@@ -1,0 +1,45 @@
+[Opening "Scandinavian Defense"]
+[Side "black"]
+[Level "beginner"]
+[Order "10"]
+[Family "Scandinavian Defense"]
+[Summary "Black attacks e4 on move one and recaptures with the queen. The queen comes out early, but Black gets a clear, easy-to-learn set-up with quick development."]
+[Ideas "Recapture on d5 with the queen and move it to a safe square | Develop the light-squared bishop to f5 or g4 before ...e6 | Use ...c6 to give the queen a retreat and support the centre | Simple structure: c6 and e6 pawns, solid and hard to break"]
+[Line "Main Line with ...Qa5"]
+[Plans "Castle, play ...Nbd7 and keep the queen safe. Watch for Nd5 and d5 tactics, and challenge White's centre later with ...c5 or ...e5."]
+
+{The classic main line: the queen goes to a5, where it pins the c3 knight and stays out of reach.}
+1. e4 d5 {Attacks e4 immediately. White has to take or push past it. [%cal Gd5e4]}
+2. exd5 Qxd5 {Black wins the pawn back at once. The queen is exposed, but it is centralized.}
+3. Nc3 {White develops with tempo, attacking the queen.} Qa5 {The queen steps aside to a5, where it pins the c3 knight to the e1 king. [%cal Ga5e1]}
+4. d4 Nf6 {Develops and controls e4 and d5.}
+5. Nf3 c6 {Gives the queen a retreat on c7 or d8 and takes the b5 and d5 squares from White's pieces, so Nb5 or Nd5 tricks lose their sting.}
+6. Bc4 Bf5 {The bishop goes outside before ...e6.}
+7. Bd2 {Breaks the pin and threatens Nd5 tricks.} e6 {Builds the solid chain and opens the f8 bishop.}
+8. Qe2 Bb4 {Adds pressure on the c3 knight, the piece holding White's position together. [%cal Gb4c3]}
+9. O-O-O Nbd7 {Completes development and gives the f6 knight extra support.} *
+
+[Line "Modern Line with ...Qd6"]
+[Plans "Develop with ...Bf5, ...e6, ...Nbd7 and ...Be7, then castle. From d6 the queen controls e5 and stays safe."]
+
+{A modern way: the queen goes to d6, where it covers e5 and can't be harassed easily.}
+1. e4 d5 2. exd5 Qxd5 3. Nc3
+3... Qd6 {The queen retreats to d6, covering e5 and the b8-h2 diagonal. [%cal Gd6e5]}
+4. d4 Nf6 {Develops and controls e4.}
+5. Nf3 c6 {Takes b5 away from White's knight, which would otherwise hit the queen and c7. [%cal Rc3b5]}
+6. Bc4 Bf5 {The bishop goes out to f5 before ...e6, as in the Caro-Kann.}
+7. O-O e6 {Opens the f8 bishop and supports the structure.}
+8. Re1 Nbd7 {Develops and prepares ...Be7 and castling.}
+9. Bg5 Be7 {Develops, adds a defender to the f6 knight and lets Black castle next move.} *
+
+[Line "White plays 3.Nf3"]
+[Plans "Develop with ...Nbd7, castle short and play ...c5 or ...Bd6 to fight back in the centre."]
+
+{When White plays Nf3 instead of Nc3, the queen is not attacked, and Black develops calmly.}
+1. e4 d5 2. exd5 Qxd5
+3. Nf3 {White develops without attacking the queen.} Nf6 {Develops and prepares ...Bf5 or ...Bg4.}
+4. d4 c6 {Gives the queen a safe retreat on d8 for later.}
+5. Be2 Bf5 {The bishop takes its active post.}
+6. O-O e6 {Opens the f8 bishop and builds the solid c6-e6 structure.}
+7. c4 {White kicks the queen.} Qd8 {The queen retreats home. It lost some time, but Black is solid and White's centre has no real targets.}
+8. Nc3 Be7 {Develops and prepares to castle.} *

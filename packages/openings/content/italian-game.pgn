@@ -1,0 +1,45 @@
+[Opening "Italian Game"]
+[Side "white"]
+[Level "beginner"]
+[Order "1"]
+[Family "Italian Game"]
+[Summary "White develops fast, aims the bishop at f7, and builds a slow, flexible centre with c3 and d3. The opening top players return to again and again because it is easy to learn and hard to crack."]
+[Ideas "Bishop on c4 eyes f7, the weakest square in Black's camp | c3 and d3 build a solid centre and prepare a later d4 | Castle early, then reroute the queen's knight via d2 and f1 to g3 | Keep the tension: there is no rush to open the position"]
+[Line "Giuoco Pianissimo"]
+[Plans "Finish the knight tour Nd2-f1-g3, then choose between a later d4 break in the centre and a kingside push with Nh4 and Qf3. Keep the bishop on b3 or a2 aimed at f7."]
+
+{The modern main line: both sides develop calmly and the real fight starts around move 10.}
+1. e4 {Grab the centre and open lines for the queen and the light-squared bishop. [%cal Ge2e4,Gf1c4,Gd1h5]} e5 {Black stakes an equal claim to the centre.}
+2. Nf3 {Develop with a threat: the knight attacks e5, so Black must spend the next move defending it. [%cal Gf3e5]} Nc6 {Defends e5 and develops at the same time.}
+3. Bc4 {The Italian bishop. It aims straight at f7, which only Black's king defends. [%cal Gc4f7] [%csl Rf7]} Bc5 {The Giuoco Piano: Black mirrors White and aims at f2.}
+4. c3 {Prepares d4, which would kick the c5 bishop and take the whole centre. It also takes the d4 and b4 squares away from Black's knight. [%cal Gc3d4]} Nf6 {Counterattacks e4 at once, so White can't calmly play d4.}
+5. d3 {The quiet modern choice. It defends e4 solidly and keeps every option open. White will play d4 later, when it is better prepared. [%csl Ge4]} d6 {Black also keeps things solid and supports e5.}
+6. O-O {King to safety before anything opens up, and the rook gets closer to the centre.} O-O
+7. Re1 {The rook supports e4 and prepares Nbd2-f1, a common regrouping in this line.} a6 {Prepares ...Ba7, so the bishop can't be hit by d4 or b4 with tempo.}
+8. Bb3 {Steps back before Black can play ...b5 or ...Na5 with gain of time. On b3 it still points at f7. [%cal Gb3f7]} Ba7 {Black copies the idea.}
+9. h3 {Stops ...Bg4, which would pin the f3 knight against the queen, and gives the king a little air.} h6 {The same idea for Black: no Bg5 pin.}
+10. Nbd2 {The knight heads for f1 and then g3, where it supports a kingside attack. This is why White played Re1: so f1 is free for the knight. [%cal Gd2f1,Gf1g3]} *
+
+[Line "Central break with d4"]
+[Plans "Use the big pawn centre: push d5 when it gains space, or keep the tension and develop with Rfe1 and Rac1. Watch the isolated d-pawn if the centre opens up."]
+
+{The older, sharper approach: White plays d4 at once and Black hits back in the centre.}
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6
+5. d4 {The direct way: take the centre now and hit the bishop. Black has to react. [%cal Gd4e5,Gd4c5]} exd4 {Black takes, so the bishop isn't simply kicked away.}
+6. cxd4 {Now White has the ideal pawn centre on e4 and d4. [%csl Ge4,Gd4]} Bb4+ {The bishop checks from b4 rather than retreat.}
+7. Bd2 {Blocks the check and offers a bishop trade, keeping the centre intact.} Bxd2+ {Black trades off the pieces.}
+8. Nbxd2 {Recaptures with development. The knight on d2 also protects e4.} d5 {The key move for Black: it strikes at the centre before White can consolidate. [%cal Gd5e4]}
+9. exd5 {Take it. Allowing ...dxe4 would break up White's centre.} Nxd5 {Black wins the pawn back with a strong central knight.}
+10. Qb3 {Pressure on d5 and on b7. The queen and bishop now work together on the a2-g8 diagonal. [%cal Gb3d5,Gc4d5]} Nce7 {Black reinforces the d5 knight.}
+11. O-O {Castle before going further. The c4 bishop and queen keep up the pressure.} O-O
+12. Rfe1 {The rook takes the open e-file and stops ...Nf5 ideas from becoming annoying. White has a lively, active position. [%cal Ge1e7]} *
+
+[Line "Two Knights, 4.d3"]
+[Plans "Castle, then c3, Re1 and Nbd2-f1-g3 as in the Pianissimo. Play a4 to gain space on the queenside and keep the c4 bishop safe from ...b5."]
+
+{Black skips ...Bc5 and develops the other knight, hitting e4 straight away.}
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 {The Two Knights Defence: attacks e4 at once.}
+4. d3 {Calmly defends e4. White avoids the sharp 4.Ng5 and keeps a slow, solid game, the choice of most strong players today. [%csl Ge4]} Be7 {Black develops modestly and gets ready to castle.}
+5. O-O {Castle first, then decide where everything else goes.} O-O
+6. Re1 {Supports e4 and clears f1 for the knight, the same regrouping as in the main line.} d6 {Supports e5 and opens the c8 bishop.}
+7. c3 {Gives the bishop a retreat on c2 later and prepares d4 when the moment is right.} *

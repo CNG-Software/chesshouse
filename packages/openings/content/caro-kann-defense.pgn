@@ -1,0 +1,50 @@
+[Opening "Caro-Kann Defense"]
+[Side "black"]
+[Level "beginner"]
+[Order "9"]
+[Family "Caro-Kann Defense"]
+[Summary "Black prepares ...d5 with the little c-pawn, so the centre is challenged without blocking in the light-squared bishop. A solid, sound defence that gives Black a healthy pawn structure and a safe king."]
+[Ideas "...c6 supports ...d5, so Black can fight for the centre at once | Get the light-squared bishop out to f5 or g4 before playing ...e6 | Build a sturdy pawn chain on c6, d5 and e6 and develop calmly behind it | Counterattack White's centre with ...c5 when White overextends"]
+[Line "Classical Variation"]
+[Plans "Castle short (or long if White's queen and kingside pawns look aggressive), play ...Qc7 or ...Qa5, and free the position with ...c5 at the right moment. The h5 pawn is a long-term target for Black in the endgame."]
+
+{The main line: Black trades in the centre and develops the bishop to f5 with tempo.}
+1. e4 c6 {Prepares ...d5 next move. The c-pawn supports it, so Black can recapture on d5 with a pawn and keep a solid centre. [%cal Gc6d5]}
+2. d4 {White takes the full centre.} d5 {Strikes at e4 straight away. White has to decide how to deal with the attack. [%cal Gd5e4]}
+3. Nc3 {Defends e4 with a developing move.} dxe4 {Black gives up the centre pawn to get open lines for the pieces.}
+4. Nxe4 Bf5 {The point of the Caro-Kann: the bishop gets outside the pawn chain before ...e6, and it hits the e4 knight with tempo. [%cal Gf5e4]}
+5. Ng3 {White keeps the knight active and attacks the bishop.} Bg6 {The bishop stays on its best diagonal, aimed at the kingside and the b1-h7 line.}
+6. h4 {White threatens h5, which would trap or chase the bishop. [%cal Rh4h5]} h6 {Gives the bishop a safe retreat on h7, so h5 doesn't win anything. [%csl Gh7]}
+7. Nf3 Nd7 {Develops and covers e5, so White's knight can't jump there and hit the g6 bishop. Black keeps ...Ngf6 for later. [%cal Gd7e5]}
+8. h5 {Gains space and fixes the black pawns.} Bh7 {The bishop steps back but keeps its diagonal.}
+9. Bd3 {White offers a trade of the light-squared bishops.} Bxd3 {Trading is fine: it removes White's most dangerous attacking piece.}
+10. Qxd3 e6 {Now the bishop is outside, so ...e6 locks in nothing. It opens the f8 bishop and builds the solid pawn chain. [%csl Gc6,Gd5,Ge6]}
+11. Bd2 {White prepares to castle long.} Ngf6 {Develops and controls e4, so White's knights can't settle there. The f6 knight also guards the king after castling.}
+12. O-O-O Be7 {Completes the kingside development so Black can castle next. A calm and solid set-up with no weaknesses.} *
+
+[Line "Advance Variation"]
+[Plans "Develop with ...Nbc6, ...Ng6 and ...Be7, then castle. Keep pressing on White's centre: the e5 pawn and the queenside are your targets."]
+
+{White grabs space with e5. Black develops the bishop first, then attacks the base of White's pawn chain.}
+1. e4 c6 2. d4 d5
+3. e5 {White closes the centre and gains space on the kingside.} Bf5 {The usual idea: get the light-squared bishop out before ...e6 shuts it in. [%cal Gc8f5]}
+4. Nf3 {The quiet Short Variation: White develops simply.} e6 {Opens the f8 bishop and supports d5. The bishop on f5 is already outside the chain.}
+5. Be2 c5 {The key counterattack: hit d4, the base of White's pawn chain. Black spends a second move on the c-pawn, but it is the right one: ...c6 has done its job of supporting d5. [%cal Gc5d4]}
+6. Be3 {Defends d4 and develops.} cxd4 {Releases the tension, so White must recapture with a piece.}
+7. Nxd4 Ne7 {The knight heads for c6 or g6, where it attacks e5 or d4. It doesn't block the f-pawn.}
+8. c4 {White hits d5 to open the position.} Nbc6 {Develops with a threat: the knight hits the d4 knight and adds pressure on e5. [%cal Gc6d4,Gc6e5]} *
+
+[Line "Exchange Variation"]
+[Plans "Use the half-open c-file and the queen on d6 or c7. Play the minority attack ...b5-b4 if White plays c3, or put a knight on e4. Keep an eye on the light squares White has weakened."]
+
+{White swaps pawns to get a quieter, symmetrical structure.}
+1. e4 c6 2. d4 d5
+3. exd5 {White trades in the centre.} cxd5 {Recapture with the pawn to keep a pawn on d5. Black gets the half-open c-file.}
+4. Bd3 {The bishop aims at h7 and stops ...Bf5.} Nc6 {Develops and puts pressure on d4.}
+5. c3 {White supports d4.} Nf6 {Develops and covers h7 and e4.}
+6. Bf4 {White develops to a good square.} Bg4 {Develops with a hit on the d1 queen. White must move it, and the knight can no longer come to f3 without being pinned. [%cal Gg4d1]}
+7. Qb3 {White attacks b7.} Qd7 {Defends b7 and connects to the rest of the position.}
+8. Nd2 e6 {Opens the f8 bishop and supports d5.}
+9. Ngf3 Bd6 {Offers a trade of dark-squared bishops. White's f4 bishop is one of its best pieces, and swapping it eases Black's game.}
+10. Bxd6 Qxd6 {The queen recaptures and takes a central post.}
+11. O-O O-O {King safe. Black is fully developed and equal, with play on the queenside.} *

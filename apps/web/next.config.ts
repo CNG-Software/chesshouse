@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    // packages/shared ships TypeScript source.
-    transpilePackages: ["@chesshouse/shared"],
+    // packages/shared and packages/openings ship TypeScript source.
+    transpilePackages: ["@chesshouse/shared", "@chesshouse/openings"],
     async headers() {
         return [
             {
