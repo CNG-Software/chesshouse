@@ -19,7 +19,11 @@ Review every explanation (start with the lines flagged in the pivot summary), ad
 
 ## Phase C: Accounts
 
-Supabase auth (email + OAuth), a `progress` table with RLS (one row per user and line), and a one-time import of localStorage progress on first sign-in. Only `lib/progress.ts` changes its storage.
+- [x] Optional email-link sign-in (Supabase Auth, PKCE, client-side; pages stay static)
+- [x] `line_progress` + `learner` tables with RLS; `check-rls` proves own-rows-only on PGlite
+- [x] Local-first sync with a per-line merge on sign-in
+- [ ] Hosted project created, migration pushed, two-device test passed
+- [ ] Google sign-in (open question)
 
 ## Phase D: Depth
 

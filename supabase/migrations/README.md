@@ -1,0 +1,11 @@
+# Migrations
+
+One line per migration. The full reasoning lives in each file's header comment. Apply to the
+linked hosted project with `pnpm dlx supabase db push`.
+
+| File                          | What                                                                          |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `20261210000000_progress.sql` | `line_progress` (one row per user and line) and `learner`; RLS: own rows only |
+
+Rules: RLS and its policies ship in the migration that creates the table. `pnpm check` runs
+`check-rls`, which applies every migration to an in-memory Postgres and proves the policies.

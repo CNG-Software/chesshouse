@@ -19,8 +19,9 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 2. **Every move the learner plays is explained.** If an explanation is missing, the build fails, not the lesson.
 3. **The content is ours or public domain.** Opening names and ECO codes come from `lichess-org/chess-openings` (CC0). Explanations are our own writing. Never paste annotations from books, courses or other sites.
 4. **No GPL code in the shipped app.** That rules out `chessground` and Stockfish/WASM in the client. Check the licence before adding any dependency (`pnpm licenses list`).
-5. **Progress goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. When accounts arrive, only that module's storage changes.
+5. **Progress goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. Its account sync lives in `lib/progress-sync.ts`, which only `progress.ts` imports.
 6. **Chess rules are called only from `packages/shared/src/chess.ts`.** Never import chess.js anywhere else.
+7. **Every table has row-level security, and the app never uses the service-role key.** A user reads and writes only their own rows; `check-rls` proves it on every `pnpm check`.
 
 ## Stack (authoritative — update here when it changes)
 
@@ -33,8 +34,9 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - **Rules engine**: `chess.js` (BSD-2) through `packages/shared/src/chess.ts`.
 - **Lesson format**: one annotated PGN file per opening, parsed by `@mliebelt/pgn-parser` (Apache-2.0) at build time into typed JSON. Comments carry the explanations, and `[%cal]`/`[%csl]` carry the arrows and highlights.
 - **Spaced repetition**: `ts-fsrs` (MIT), one card per line.
-- **Progress**: browser localStorage behind `lib/progress.ts`. There are no accounts yet.
-- **Later**: Supabase (auth + a `progress` table with RLS) in Phase C. Move statistics or an engine in Phase D, after a licence decision.
+- **Progress**: browser localStorage behind `lib/progress.ts`, always. When signed in, it is also synced to Supabase (local-first; merged line by line on sign-in).
+- **Accounts** (optional): Supabase Auth, email magic link (PKCE), entirely in the browser so every page stays static. Tables `line_progress` and `learner` in `supabase/migrations/`, RLS own-rows-only. Without the two `NEXT_PUBLIC_SUPABASE_*` env vars the site is guest-only and works exactly the same.
+- **Later**: move statistics or an engine in Phase D, after a licence decision.
 
 ## Repository conventions
 
@@ -48,6 +50,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - **Moves.** Main line only, with no variations. A line ends on the learner's move.
     - **Comments.** Every learner move has a `{comment}` of 1-3 sentences that says _why_. A repeated move from the same position may inherit its comment from an earlier line.
     - **Derived data.** ECO codes and full Lichess names are derived, never typed in.
+    - **Theory.** Moves are checked against the Lichess Masters database with `pnpm audit:theory` (manual, needs network), which writes `docs/content-audit.md`. A flagged move is fixed, or kept with a second reputable source recorded there.
     - **Building.** `pnpm content` rebuilds `packages/openings/generated/*.json` (gitignored). `dev`, `build` and `typecheck` run it first through Turbo.
 - **Keep lesson data out of client bundles.** `"use client"` files import only `@chesshouse/openings/keys` (`lineKey`), `import type` from `@chesshouse/openings`. Importing `@chesshouse/openings` or `@/lib/summaries` pulls in every lesson. Server pages pass a component exactly the line or summaries it needs. Only `/explore` imports `@chesshouse/openings/catalog`.
 - **Hydration**: progress (`useProgress`) and time (`useNow`) are empty or null on the server and on the first client render. Anything due-dependent renders after mount.
@@ -75,6 +78,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `openings/[slug]/[line]/drill/`
         - `review/` (due queue)
         - `explore/`
+        - `sign-in/` and `auth/callback/` (email-link sign-in, client-side)
     - `apps/web/components/`:
         - `board/`: `board.tsx`, plus `lazy-board.tsx`, which wraps it with `ssr: false` and adds the wooden `BoardFrame`, and `mini-board.tsx` (static SVG thumbnails).
         - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
@@ -82,7 +86,8 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `openings/`: `repertoire.tsx` (three shelves), `opening-row.tsx`, `line-list.tsx`.
         - `review/`, `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
     - `apps/web/lib/`:
-        - `progress.ts`: THE progress module. FSRS, storage, `useProgress`.
+        - `progress.ts`: THE progress module. FSRS, storage, `useProgress`, merge rules. `progress-sync.ts`: its private Supabase mirror.
+        - `account.ts`: THE auth module (`useAccount`, sign-in link, sign-out). `supabase/client.ts`: the lazy browser client (null when unconfigured).
         - `status.ts`: status wording, per-opening progress.
         - `summaries.ts`: server only, light lesson summaries.
         - `sound.ts`: THE sound module.
@@ -99,7 +104,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - `packages/shared/src/chess.ts`
     - `scripts/check-*`: the gates (see Checks). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
 - **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None are needed today. Add a key there in the same commit that reads it.
-- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs four checks:
+- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs five checks:
     - **`check-claude-md-size`**
     - **`check-openings`**:
         - all content builds cleanly
@@ -119,6 +124,10 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - the swatches haven't drifted from the CSS
         - no CSS gradients anywhere in `apps/web`
         - it breaks a copy of the CSS on purpose and confirms each breakage is caught
+    - **`check-rls`** (in-memory Postgres via PGlite, no Docker):
+        - every public table enables RLS and has a policy
+        - a user reads and writes only their own rows; anonymous visitors get nothing
+        - it breaks a copy of the migrations on purpose (RLS off, an open read policy, a write without an owner check, anon access) and confirms each is caught
 
     **"Done" means these passed, not that the code looks right.**
 
@@ -141,7 +150,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 
 - Product name: keep "Chesshouse" or rename for a learning product
 - Monetization: free, freemium (some openings free), or subscription
-- When accounts arrive (Phase C), and whether progress sync is the only reason for them
+- Whether to add Google sign-in next to the email link (needs a Google Cloud OAuth client)
 - Move statistics or engine evaluation: the Lichess explorer API terms vs. server-side Stockfish (GPL-3.0)
 - Which openings come next, and whether to add a "my repertoire" builder
 
@@ -156,5 +165,5 @@ The decision log lives in `docs/decisions/`. Before you change an area, read its
 - [Content](docs/decisions/content.md): `packages/openings/**`, PGN format, writing style, sources and licences
 - [Learning](docs/decisions/learning.md): learn, drill and review behavior, FSRS, `lib/progress.ts`
 - [Design system & UI](docs/decisions/design-system-ui.md): `apps/web/components/**`, `globals.css`
-- [Auth & accounts](docs/decisions/auth-accounts.md): future Supabase auth and progress sync
+- [Auth & accounts](docs/decisions/auth-accounts.md): Supabase auth, progress sync, `supabase/migrations/**`
 - [Infra, CI & tooling](docs/decisions/infra-tooling.md): `.github/**`, `.husky/**`, `scripts/**`, `turbo.json`, hosting

@@ -12,11 +12,13 @@
         "typecheck": "turbo typecheck && tsc -p scripts",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "check": "node scripts/check-claude-md-size.mjs && tsx scripts/check-openings.ts && tsx scripts/check-progress.ts && tsx scripts/check-themes.ts",
+        "check": "node scripts/check-claude-md-size.mjs && tsx scripts/check-openings.ts && tsx scripts/check-progress.ts && tsx scripts/check-themes.ts && tsx scripts/check-rls.ts",
         "prepare": "husky",
-        "content": "pnpm --filter @chesshouse/openings build"
+        "content": "pnpm --filter @chesshouse/openings build",
+        "audit:theory": "tsx scripts/audit-theory.ts"
     },
     "devDependencies": {
+        "@electric-sql/pglite": "^0.6.3",
         "@types/node": "^26.6.11",
         "husky": "^9.1.7",
         "prettier": "^3.10.2",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AccountButton } from "@/components/account-button";
 import { SoundToggle } from "@/components/sound-toggle";
 import { ThemePicker } from "@/components/theme-picker";
 import { Wordmark } from "@/components/wordmark";
@@ -53,6 +54,7 @@ export function SiteHeader() {
                     <span className="ml-1 flex items-center">
                         <SoundToggle />
                         <ThemePicker />
+                        <AccountButton />
                     </span>
                 </nav>
             </div>

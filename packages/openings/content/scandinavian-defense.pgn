@@ -20,17 +20,19 @@
 9. O-O-O Nbd7 {Completes development and gives the f6 knight extra support.} *
 
 [Line "Modern Line with ...Qd6"]
-[Plans "Develop with ...Bf5, ...e6, ...Nbd7 and ...Be7, then castle. From d6 the queen controls e5 and stays safe."]
+[Plans "Play ...Bd6 or ...Be7 and castle, often short. The open a-file and the b6 pawn give Black play on the queenside, and White's d4 pawn needs constant guarding."]
 
 {A modern way: the queen goes to d6, where it covers e5 and can't be harassed easily.}
 1. e4 d5 2. exd5 Qxd5 3. Nc3
 3... Qd6 {The queen retreats to d6, covering e5 and the b8-h2 diagonal. [%cal Gd6e5]}
 4. d4 Nf6 {Develops and controls e4.}
 5. Nf3 c6 {Takes b5 away from White's knight, which would otherwise hit the queen and c7. [%cal Rc3b5]}
-6. Bc4 Bf5 {The bishop goes out to f5 before ...e6, as in the Caro-Kann.}
-7. O-O e6 {Opens the f8 bishop and supports the structure.}
-8. Re1 Nbd7 {Develops and prepares ...Be7 and castling.}
-9. Bg5 Be7 {Develops, adds a defender to the f6 knight and lets Black castle next move.} *
+6. Ne5 {White's most popular try: the knight jumps forward and eyes f7 and c6.} Nbd7 {Challenges the strong knight at once. If it stays, Black can take it and keep a healthy position. [%cal Gd7e5]}
+7. Nc4 {The knight avoids the trade and hits the queen.} Qc7 {The queen steps to c7, where it still watches e5 and the long diagonal towards h2.}
+8. Qf3 {White prepares Bf4 and castling long.} Nb6 {Attacks the c4 knight again, so it can never settle there, and keeps an eye on d5. [%cal Gb6c4]}
+9. Bf4 {Develops with tempo against the queen.} Qd7 {On d7 the queen is safe from the bishop and stares down the d-file at the d4 pawn. [%cal Gd7d4]}
+10. Nxb6 axb6 {Recapture towards the centre, the standard rule. The a-file opens for the a8 rook, and the b6 pawn guards c5.}
+11. O-O-O {White castles long, and the rook now protects d4.} e6 {Opens the f8 bishop and gets Black ready to castle. The c6-e6 pawns keep d5 under firm control.} *
 
 [Line "White plays 3.Nf3"]
 [Plans "Develop with ...Nbd7, castle short and play ...c5 or ...Bd6 to fight back in the centre."]

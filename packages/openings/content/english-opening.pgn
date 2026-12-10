@@ -21,22 +21,21 @@
 10. b4 {The point of a3: White gains queenside space and threatens b5, which would chase the c6 knight away from e5. [%cal Gb4b5,Rb5c6]} *
 
 [Line "Symmetrical Variation"]
-[Plans "Play Bd2 and then Qc1 or Qa4, and keep using the open a- and b-files. The g2 bishop pressures c6 and b7, so trades on the queenside tend to favour White's long-range pieces."]
+[Plans "Meet ...b5 with cxb5 and keep the c-file for the rook, or answer ...Bf5 with e4 to gain time on the bishop. White eyes the d5 square and the half-open d-file against d6, while the g2 bishop keeps watch on the long diagonal."]
 
-{Black copies White move for move, so the fight is about who uses the queenside better.}
+{Black copies White move for move, so White breaks the symmetry with an early d4 and opens the centre first.}
 1. c4 c5 {The Symmetrical English: Black copies White.}
 2. Nc3 {Controls d5 and develops.} Nc6
 3. g3 {Prepares the fianchetto again, aiming the bishop at the long diagonal.} g6 {Black mirrors this too.}
 4. Bg2 {The bishop now pressures c6 and b7 down the long diagonal. [%cal Gg2b7]} Bg7
 5. Nf3 {Develops the last minor piece and prepares to castle.} Nf6
 6. O-O {King to safety before any action starts.} O-O
-7. d3 {Opens the c1 bishop and controls e4, a key square in this structure.} a6 {Black prepares ...Rb8 and ...b5 to gain queenside space.}
-8. a3 {White has the same plan: a3, Rb1 and b4. [%cal Gb2b4]} Rb8
-9. Rb1 {The rook supports the b-pawn so b4 can come with force.} b5 {Black goes first on the queenside.}
-10. cxb5 {Trades before Black can play ...bxc4 or ...b4. After ...axb5 the a-file opens and b4 comes next.} axb5 {Black recaptures toward the centre.}
-11. b4 {Strikes at c5 at once so Black can't play ...b4 and kick the c3 knight. [%cal Gb4c5]} cxb4 {Black trades.}
-12. axb4 {Now both sides have open files on the queenside, and White's b4 pawn holds back Black's b5.} d6 {Black opens the c8 bishop.}
-13. Bd2 {Develops the last minor piece and protects b4 and c3, connecting the rooks.} *
+7. d4 {Strikes in the centre now that both kings are safe. The d-file will open and White's pieces become active before Black's. [%cal Gd2d4]} cxd4 {Black trades the c-pawn for White's centre pawn.}
+8. Nxd4 {Recaptures toward the centre. The knight hits c6 and eyes b5 and d5.} Nxd4 {Black trades knights to ease the pressure.}
+9. Qxd4 {The queen recaptures and sits in the centre. White has a small lead in space thanks to the c4 pawn.} d6 {Black opens the c8 bishop and covers e5 and c5.}
+10. Qd3 {The queen steps off the long diagonal before a knight move like ...Ng4 uncovers the g7 bishop against it. On d3 it also guards c4. [%cal Rg7d4]} a6 {Black prepares ...Rb8 and ...b5 to attack the c4 pawn.}
+11. Bd2 {Develops quietly. On e3 the bishop could be hit by ...Ng4, while on d2 it stays safe and connects the rooks so one can come to c1.} Rb8 {The rook backs up the ...b5 break.}
+12. Rac1 {The rook stands behind the c4 pawn and supports it, so ...b5 does not simply win space. If the c-file opens later, the rook is already in place. [%cal Gc1c4]} *
 
 [Line "Against ...Nf6 and ...d5"]
 [Plans "Continue with Qe2 and Rfd1, then choose between cxd5 and d4 to open the centre for the two bishops. If Black plays ...d4, answer with Na4 or Ne2 and pressure the pawn."]

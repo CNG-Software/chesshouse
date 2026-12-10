@@ -1,9 +1,11 @@
 // The ONE place learner progress is read and written (docs/decisions/learning.md).
-// Today it lives in localStorage; when accounts arrive, only the Store below changes.
+// It lives in localStorage, always. When the learner is signed in, ./progress-sync (imported
+// only from here) also saves each change to Supabase and merges account progress in on sign-in.
 // Each line is one FSRS card. A drill grades the card: no mistakes = Good, one = Hard,
 // two or more (or the answer was revealed) = Again.
 import { useSyncExternalStore } from "react";
 import { createEmptyCard, fsrs, Rating, State, type Card, type Grade } from "ts-fsrs";
+import { clearRemote, connectSync, queuePush } from "./progress-sync";
 
 export { Rating };
 
@@ -115,6 +117,80 @@ export function dueKeys(state: ProgressState, now: Date): string[] {
         .map(([k]) => k);
 }
 
+// --- Account sync (pure; ./progress-sync does the I/O) ---------------------------------------
+
+// One database row per line (supabase/migrations: public.line_progress).
+export type LineRow = {
+    line_key: string;
+    learned_at: string | null;
+    card: StoredCard | null;
+    last_drill: LineProgress["lastDrill"];
+};
+
+const isIso = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
+
+// Rows from the network are untrusted: anything malformed is dropped, not crashed on.
+export function fromRows(rows: unknown[], lastOpened: unknown): ProgressState {
+    const lines: Record<string, LineProgress> = {};
+    for (const r of rows) {
+        if (!r || typeof r !== "object") continue;
+        const row = r as Partial<LineRow>;
+        if (typeof row.line_key !== "string" || !row.line_key) continue;
+        const card =
+            row.card && typeof row.card === "object" && isIso(row.card.due) ? row.card : null;
+        const drill =
+            row.last_drill && typeof row.last_drill === "object" && isIso(row.last_drill.at)
+                ? row.last_drill
+                : null;
+        lines[row.line_key] = {
+            learnedAt: isIso(row.learned_at) ? row.learned_at : null,
+            card: card && drill ? card : null,
+            lastDrill: card && drill ? drill : null,
+        };
+    }
+    const last = lastOpened as ProgressState["lastOpened"] | null;
+    return last && typeof last.slug === "string" && isIso(last.at)
+        ? { version: 1, lines, lastOpened: { slug: last.slug, at: last.at } }
+        : { version: 1, lines };
+}
+
+export function toRow(key: string, p: LineProgress): LineRow {
+    return { line_key: key, learned_at: p.learnedAt, card: p.card, last_drill: p.lastDrill };
+}
+
+const later = (a: string | null | undefined, b: string | null | undefined) =>
+    (a ?? "") >= (b ?? "") ? a : b;
+const earlier = (a: string | null, b: string | null) => (!a ? b : !b ? a : a <= b ? a : b);
+
+// Browser progress + account progress, line by line. The review schedule (card + last drill)
+// comes from whichever side drilled the line most recently; a line learned on either side stays
+// learned (the earliest date wins); lines on only one side are kept.
+export function mergeProgress(local: ProgressState, remote: ProgressState): ProgressState {
+    const lines: Record<string, LineProgress> = { ...remote.lines };
+    for (const [key, mine] of Object.entries(local.lines)) {
+        const theirs = lines[key];
+        if (!theirs) {
+            lines[key] = mine;
+            continue;
+        }
+        const drilled = (mine.lastDrill?.at ?? "") >= (theirs.lastDrill?.at ?? "") ? mine : theirs;
+        lines[key] = {
+            learnedAt: earlier(mine.learnedAt, theirs.learnedAt),
+            card: drilled.card,
+            lastDrill: drilled.lastDrill,
+        };
+    }
+    const a = local.lastOpened;
+    const b = remote.lastOpened;
+    const lastOpened = a && b ? (later(a.at, b.at) === a.at ? a : b) : (a ?? b);
+    return lastOpened ? { version: 1, lines, lastOpened } : { version: 1, lines };
+}
+
+// Keys whose progress changed between two states (for pushing only what changed).
+export function changedKeys(prev: ProgressState, next: ProgressState): string[] {
+    return Object.keys(next.lines).filter((k) => next.lines[k] !== prev.lines[k]);
+}
+
 function toCard(c: StoredCard): Card {
     return {
         ...c,
@@ -147,15 +223,21 @@ export function readProgress(store: Store | null = browserStore()): ProgressStat
     return cache.state;
 }
 
-function write(update: (s: ProgressState) => ProgressState, store = browserStore()): void {
-    if (!store) return;
-    const next = update(readProgress(store));
+function save(next: ProgressState, store: Store): void {
     try {
         store.set(STORAGE_KEY, JSON.stringify(next));
     } catch {
         // Storage full or blocked (private mode): progress just isn't saved this time.
     }
     for (const l of listeners) l();
+}
+
+function write(update: (s: ProgressState) => ProgressState, store = browserStore()): void {
+    if (!store) return;
+    const prev = readProgress(store);
+    const next = update(prev);
+    save(next, store);
+    queuePush(changedKeys(prev, next), prev.lastOpened !== next.lastOpened);
 }
 
 export function markLearned(key: string): void {
@@ -170,12 +252,29 @@ export function recordDrill(key: string, result: { mistakes: number; revealed: n
     write((s) => withDrill(s, key, result, new Date()));
 }
 
+// Starts over everywhere: this browser and, when signed in, the account.
 export function resetProgress(): void {
     write(() => EMPTY);
+    clearRemote();
+}
+
+let syncing = false;
+function startSync(): void {
+    const store = browserStore();
+    if (syncing || !store) return;
+    syncing = true;
+    connectSync({
+        read: () => readProgress(store),
+        replace: (next) => save(next, store),
+        merge: mergeProgress,
+        fromRows,
+        toRow,
+    });
 }
 
 function subscribe(listener: () => void): () => void {
     listeners.add(listener);
+    startSync();
     const onStorage = (e: StorageEvent) => e.key === STORAGE_KEY && listener();
     window.addEventListener("storage", onStorage); // other tabs
     return () => {

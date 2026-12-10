@@ -10,6 +10,10 @@ import {
     withDrill,
     withLearned,
     withOpened,
+    changedKeys,
+    fromRows,
+    mergeProgress,
+    toRow,
     Rating,
     type ProgressState,
 } from "../apps/web/lib/progress";
@@ -105,6 +109,60 @@ say(
     Object.keys(opened.lines).length === Object.keys(s.lines).length,
     "remembering it keeps line progress",
 );
+
+// Account sync: browser and account progress merge line by line (docs/decisions/auth-accounts.md).
+{
+    const empty: ProgressState = { version: 1, lines: {} };
+    const early = withDrill(withLearned(empty, "a/x", t0), "a/x", { mistakes: 0, revealed: 0 }, t0);
+    const lateDrill = withDrill(early, "a/x", { mistakes: 2, revealed: 0 }, at(3 * day));
+
+    const m1 = mergeProgress(early, lateDrill);
+    say(m1.lines["a/x"]?.lastDrill?.mistakes === 2, "merge: the account's newer drill wins");
+    const m2 = mergeProgress(lateDrill, early);
+    say(m2.lines["a/x"]?.lastDrill?.mistakes === 2, "merge: the browser's newer drill wins");
+
+    const learnedLater = withLearned(empty, "a/x", at(5 * day));
+    const m3 = mergeProgress(learnedLater, early);
+    say(
+        m3.lines["a/x"]?.learnedAt === t0.toISOString() && m3.lines["a/x"]?.card !== null,
+        "merge: learned on either side stays learned, and the drill schedule is kept",
+    );
+
+    const other = withLearned(empty, "b/y", t0);
+    const m4 = mergeProgress(other, early);
+    say(Boolean(m4.lines["a/x"] && m4.lines["b/y"]), "merge: lines on only one side are kept");
+
+    const o1 = withOpened(empty, "ruy-lopez", t0);
+    const o2 = withOpened(empty, "caro-kann-defense", at(day));
+    say(
+        mergeProgress(o1, o2).lastOpened?.slug === "caro-kann-defense" &&
+            mergeProgress(o2, o1).lastOpened?.slug === "caro-kann-defense",
+        "merge: the most recent opening studied wins",
+    );
+
+    const rows = Object.entries(lateDrill.lines).map(([k, p]) => toRow(k, p));
+    const round = fromRows(rows, { slug: "ruy-lopez", at: t0.toISOString() });
+    say(
+        JSON.stringify(round.lines) === JSON.stringify(lateDrill.lines) &&
+            round.lastOpened?.slug === "ruy-lopez",
+        "progress round-trips through database rows",
+    );
+    const junk = fromRows(
+        [null, 7, { line_key: 3 }, { line_key: "c/z", card: { due: "never" }, last_drill: {} }],
+        { slug: 1 },
+    );
+    say(
+        Object.keys(junk.lines).length === 1 &&
+            junk.lines["c/z"]?.card === null &&
+            junk.lastOpened === undefined,
+        "junk rows from the database are ignored",
+    );
+
+    say(
+        changedKeys(early, mergeProgress(early, other)).join() === "b/y",
+        "only changed lines are pushed",
+    );
+}
 
 if (failed) {
     console.error("check-progress: FAILED");
