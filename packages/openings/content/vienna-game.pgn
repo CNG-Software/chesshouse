@@ -1,0 +1,46 @@
+[Opening "Vienna Game"]
+[Side "white"]
+[Level "beginner"]
+[Order "4"]
+[Family "Vienna Game"]
+[Summary "White develops the queen's knight first and keeps the f-pawn free, so f4 can hit Black's centre early, like a King's Gambit with better preparation. It gives White quick, active play on the kingside without the risks of a pure gambit."]
+[Ideas "2.Nc3 guards e4 and keeps the f-pawn free to advance | f4 attacks e5 and opens the f-file for the rook after castling | Against ...d5, push e5 and use the space to attack on the kingside | Against quieter play, a slow build with g3, Bg2, Nge2 and then f4 keeps every option open"]
+[Line "Vienna Gambit, 3...d5"]
+[Plans "Bring the f1 bishop out, then push h5 or play Ng5 to hit the bishop on e6 and press on the kingside. Black's king will usually go long or stay in the centre, so open lines and use White's lead in development."]
+
+{Black meets the gambit the principled way, striking back in the centre at once.}
+1. e4 {Take the centre and open lines for the queen and the f1 bishop. [%cal Ge2e4]} e5 {Black claims an equal share of the centre.}
+2. Nc3 {The Vienna. The knight guards e4 and, unlike Nf3, does not block the f-pawn, which wants to go to f4. [%cal Gf2f4]} Nf6 {Black develops and hits e4.}
+3. f4 {The Vienna Gambit. White attacks e5 at once, hoping to push it off or open the f-file. [%cal Gf4e5]} d5 {The most respected reply: Black hits back in the centre instead of grabbing the pawn.}
+4. fxe5 {Take on e5 and gain space. The pawn now kicks Black's f6 knight away from its best square. [%cal Re5f6]} Nxe4 {The knight jumps into the centre, where it looks strong for now.}
+5. Nf3 {Develop and protect e5. White's plan is to chase or trade the e4 knight and use the extra space. [%csl Ge5]} Be7 {Black's most common choice: develop quietly and get ready to castle.}
+6. Qe2 {The modern move. The queen hits the e4 knight, and after a trade on c3 White recaptures with the d-pawn, which frees the c1 bishop. [%cal Ge2e4]} Nxc3 {Black removes the knight before it is pinned or chased away.}
+7. dxc3 {Take back towards the centre. The c1 bishop and the queen both open up, and White's queenside castling comes quickly. [%cal Gc1f4]} c5 {Black gains queenside space and keeps White's pieces out of d4.}
+8. Bf4 {Develop with a purpose: the bishop guards the e5 pawn, White's spearhead. [%cal Gf4e5]} Nc6 {Black develops and adds pressure on e5.}
+9. O-O-O {Castle long. The rook lands on d1 and stares straight at Black's d5 pawn. [%cal Gd1d5]} Be6 {Defends d5 and prepares to castle.}
+10. h4 {With White's king safe on the queenside, the h-pawn can march. It gains space and prepares Ng5 to hit the e6 bishop. [%cal Gh4h5,Gf3g5]} *
+
+[Line "Vienna Gambit, 3...exf4"]
+[Plans "Develop the f1 bishop to d3 or c4 and castle, usually long so the rook lands behind the d4 pawn. If Black chases the queen with ...Nc6 or ...Bd6, step aside to e2 or g3 and keep the lead in development."]
+
+{Black grabs the pawn, but this lets White gain time with a central push.}
+1. e4 e5 2. Nc3 Nf6 3. f4 exf4 {Black takes the gambit pawn. It looks natural, but it leaves e4 free to advance.}
+4. e5 {Push with tempo: the f6 knight has no good square, so it must go home. [%cal Ge4e5,Re5f6]} Ng8 {Black's only sensible retreat. Black has spent two moves to get the knight back where it started.}
+5. Nf3 {Develop and stop ...Qh4+, which would harass White's king. It also adds a guard to the e5 pawn. [%cal Rd8h4]} d6 {Black attacks the e5 pawn to free the position.}
+6. d4 {Support e5 and open the c1 bishop, which will soon win back the pawn on f4. [%cal Gc1f4]} dxe5 {Black breaks up White's centre.}
+7. Qe2 {Recapture with the queen instead of trading queens, so White keeps the initiative. The e-file also points at Black's king. [%cal Ge2e5]} Be7 {Black blocks the e-file and gets ready to castle.}
+8. Qxe5 {Win back the pawn with a strong, central queen that pins Black's pieces to the defence of g7 and c7. [%cal Ge5g7]} Nf6 {Black finally develops the knight again and guards g7.}
+9. Bxf4 {Win back the second pawn with development. Material is level, White is well ahead in development, and the queen and bishop now both hit c7, so Black must take care. [%cal Gf4c7,Ge5c7]} *
+
+[Line "Paulsen against 2...Nc6"]
+[Plans "Prepare to open the f-file: take on f5 or push f5 yourself, then bring the rooks to the f-file. Develop the c1 bishop to e3 or d2 and keep the knight on e2 ready for g3 or d5."]
+
+{Black avoids the gambit with 2...Nc6, so White builds a quiet, flexible setup and plays f4 later.}
+1. e4 e5 2. Nc3 Nc6 {Black develops and guards e5, so an early f4 is less effective.}
+3. g3 {Prepare a fianchetto: the bishop goes to g2 behind its pawn, where it backs up e4 and looks down the long diagonal. [%cal Gf1g2]} Bc5 {Black's most active setup: the bishop aims at f2 and g1.}
+4. Bg2 {Complete the fianchetto. The bishop guards e4 and will be strong if the centre ever opens. [%cal Gg2d5]} d6 {Black supports e5 and opens the c8 bishop.}
+5. Nge2 {The knight goes to e2, not f3, so the f-pawn stays free to advance to f4. [%cal Gf2f4]} a6 {Black prepares ...Ba7, so the bishop has a safe retreat if White plays Na4 or d4.}
+6. d3 {Opens the c1 bishop and makes e4 rock-solid. White keeps the centre closed until the kingside is ready.} Nge7 {Black copies the idea: the knight goes to e7, keeping the f-pawn free.}
+7. O-O {Get the king safe before any pawns move in front of it.} O-O
+8. Kh1 {Step off the g1-a7 diagonal. With the king on g1, f4 would open the c5 bishop's line straight at it. [%cal Rc5g1]} f5 {Black strikes first on the kingside, hitting e4.}
+9. f4 {White's key break. It challenges e5 and opens the f-file for the rook, with a balanced and rich middlegame ahead. [%cal Gf4e5,Gf1f8]} *

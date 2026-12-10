@@ -3,7 +3,7 @@
 // a bad arrow, a duplicate line, or a line that never passes through its claimed opening in
 // the Lichess catalog. It then breaks a copy of the content on purpose and confirms each kind
 // of breakage is caught, so the check can't quietly go blind.
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildAll } from "../packages/openings/src/build";
@@ -35,7 +35,8 @@ say(
 
 // --- Mutation tests: each breakage below must be reported. -----------------------------------
 const CONTENT = join(import.meta.dirname, "../packages/openings/content");
-const sample = readdirSync(CONTENT).find((f) => f.endsWith(".pgn"));
+// Pinned, so a new file sorting first can't silently change what the mutations hit.
+const sample = "italian-game.pgn";
 
 function mutated(edit: (pgn: string) => string): string[] {
     const dir = mkdtempSync(join(tmpdir(), "check-openings-"));
@@ -73,7 +74,7 @@ if (sample) {
     caught("a missing tag", (p) => p.replace(/\[Summary "[^"]*"\]\n/, ""), /\[Summary/);
     caught(
         "a line outside its opening",
-        (p) => p.replace(/\[Family "[^"]*"\]/, '[Family "Sicilian Defense"]'),
+        (p) => p.replace(/\[Family "[^"]*"\]/, '[Family "Grob Opening"]'),
         /never passes through/,
     );
 }

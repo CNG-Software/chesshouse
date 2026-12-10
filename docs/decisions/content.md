@@ -52,3 +52,4 @@ Scope: `packages/openings/**`, `scripts/check-openings.ts`.
     - each line stays inside its `[Family]`
 - It also breaks a copy of the content on purpose, once for each rule, and confirms each breakage is reported. (pivot commit)
 - **The parser drops a malformed `[%cal ...]` into a raw key** instead of failing. The build rejects any unknown annotation key, so a typo can't silently lose an arrow. (pivot commit)
+- **The mutation tests always break `italian-game.pgn`.** They used to break whichever file sorted first, and once `alapin-sicilian.pgn` sorted first, the "wrong family" test stopped catching anything. The wrong family is now "Grob Opening", which no lesson can pass through. (vienna/alapin commit)

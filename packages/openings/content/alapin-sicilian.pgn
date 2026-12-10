@@ -1,0 +1,56 @@
+[Opening "Alapin Sicilian"]
+[Side "white"]
+[Level "intermediate"]
+[Order "5"]
+[Family "Sicilian Defense: Alapin Variation"]
+[Summary "White meets the Sicilian with 2.c3 and builds a pawn centre with d4, so that ...cxd4 can always be answered by cxd4. It skips the huge body of Open Sicilian theory and leads to clear positions where White's plans are easy to find."]
+[Ideas "c3 prepares d4, so ...cxd4 is met by cxd4 and White keeps a pawn in the centre | You sidestep the Najdorf, Dragon and the rest of Open Sicilian theory | Isolated d-pawn positions are common: use the space and open lines to attack, and avoid trading too many pieces | Against ...Nf6, the push e5 kicks the knight and gains space with tempo"]
+[Line "2...d5"]
+[Plans "Develop the rooks to d1 and c1 and keep the pieces active around the isolated d4 pawn. Look for the d4-d5 break or a knight jump to e5 or b5; avoid trading pieces into an endgame where d4 is just weak."]
+
+{Black's most direct answer: hit the centre at once and recapture with the queen.}
+1. e4 {Take the centre and open lines for the queen and the light-squared bishop. [%cal Ge2e4]} c5 {The Sicilian: Black fights for d4 from the side.}
+2. c3 {The Alapin. White prepares d4, and if Black takes with ...cxd4, the c3 pawn recaptures and White keeps a pawn on d4. [%cal Gc3d4,Gd2d4]} d5 {Black strikes before White can set up two pawns in the centre. [%cal Gd5e4]}
+3. exd5 {Take it. Defending e4 would cost time, and the trade pulls Black's queen out early.} Qxd5 {The queen recaptures. Because c3 is taken by a pawn, White cannot gain time with Nc3 yet.}
+4. d4 {Builds the centre and opens the c1 bishop. The pawn on c3 stands ready to recapture if Black takes on d4. [%cal Gc3d4]} Nf6 {Develops and adds a defender to d5.}
+5. Nf3 {Develops and defends d4 a second time. The knight is the natural partner of the d4 pawn.} Bg4 {Pins the knight against the queen and increases the pressure on d4. [%cal Rg4d1]}
+6. Be2 {Breaks the pin calmly and prepares to castle. Now ...Bxf3 can be met by Bxf3, gaining a tempo on the d5 queen.} e6 {Opens the f8 bishop and supports the centre.}
+7. h3 {Asks the bishop a question: give up the bishop pair with ...Bxf3, or keep it on the h5-d1 diagonal.} Bh5 {Black keeps the bishop and the pin.}
+8. O-O {Castle before the centre opens. The king is safe and the rook can join the game.} Nc6 {Another attacker on d4. Black is now ready to release the tension.}
+9. Be3 {Defends d4 a third time and develops the last minor piece. [%csl Gd4]} cxd4 {Black trades, leaving White with an isolated d-pawn.}
+10. cxd4 {Recapture with the pawn, the whole point of 2.c3. The d4 pawn has no neighbours on the c- and e-files, but it gives White space and the e5 and c5 squares. [%csl Gd4] [%cal Gd4e5,Gd4c5]} Be7 {Develops and prepares to castle.}
+11. Nc3 {Develops with tempo: the knight hits the queen on d5 and controls b5, d5 and e4.} Qd6 {The queen steps back but stays active, eyeing b4 and the kingside.}
+12. Qb3 {The queen leaves the h5-d1 diagonal, so the pin on f3 is gone, and it attacks b7. Black usually ignores b7 and castles; taking it later is possible but lets Black open the b-file, so judge it carefully. [%cal Gb3b7]} *
+
+[Line "2...Nf6"]
+[Plans "Black has not castled yet, so keep the pressure on g7 and the kingside: Bxc6 and Bh6 are common follow-ups. Put the rooks on d1 and c1, and use the isolated d4 pawn to support a knight on e5 or c5."]
+
+{Black attacks e4 straight away and invites White to push past the knight.}
+1. e4 c5 2. c3 Nf6 {Black hits e4 at once, so White must decide what to do with the pawn.}
+3. e5 {Kick the knight and gain space. Defending e4 with d3 would be too passive. [%cal Ge4e5,Rf6d5]} Nd5 {The knight finds a good central square.}
+4. d4 {Builds the centre. If Black now takes on d4, the c3 pawn can recapture.} cxd4 {Black releases the tension.}
+5. Nf3 {Develop first. White can recapture on d4 next move, and the knight also guards e5.} Nc6 {Black develops and adds pressure on d4 and e5.}
+6. cxd4 {Takes back and keeps two strong pawns on d4 and e5. [%csl Gd4,Ge5]} d6 {Black chips at the e5 pawn, the spearhead of White's centre. [%cal Rd6e5]}
+7. Bc4 {Develops and puts the question to the d5 knight. Black usually retreats it to b6, hitting the bishop back. [%cal Gc4d5]} Nb6 {The knight retreats and attacks the c4 bishop.}
+8. Bb5 {The modern choice. The bishop pins the c6 knight to the king, so for now its pressure on d4 and e5 counts for little. [%cal Gb5c6,Gb5e8]} dxe5 {Black removes the e5 pawn.}
+9. Nxe5 {Recapture with the knight, which now hits c6 twice. The pin makes the knight on c6 a real target. [%cal Ge5c6]} Bd7 {Black defends c6 and offers to break the pin.}
+10. Nxd7 {Trade the knight for the bishop. White gets the bishop pair, and Black loses the bishop that defended the light squares.} Qxd7 {The queen recaptures and defends c6 again.}
+11. Nc3 {Develops the last knight toward the centre. White's d4 pawn is isolated, but White's pieces are much freer.} e6 {Black opens the f8 bishop and gets ready to castle.}
+12. O-O {King to safety. White is ahead in development and wants to use it before Black is fully organised.} Be7 {Black prepares to castle short.}
+13. Qg4 {The queen threatens Qxg7 and points at Black's kingside. After ...O-O, ideas like Bxc6 and Bh6 put real pressure on the black king. [%cal Gg4g7]} *
+
+[Line "2...e6"]
+[Plans "Keep the d4 square under control with both knights and the e3 bishop, and trade pieces: the more pieces come off, the weaker Black's isolated d5 pawn becomes. Rooks go to the c- and d-files to attack it."]
+
+{Black prepares ...d5 so that a recapture with the e-pawn is possible, reaching a French-like structure.}
+1. e4 c5 2. c3 e6 {Black prepares ...d5 with pawn support. [%cal Ge6d5]}
+3. d4 {Take the centre while it is free. Black has spent a move on ...e6, so White grabs space at once.} d5 {Black challenges the e4 pawn, as in the French Defence.}
+4. exd5 {Clear the centre. Pushing e5 would give Black a comfortable French-style game; White prefers open lines and quick development.} exd5 {Black recaptures with the pawn, opening the c8 bishop.}
+5. Nf3 {Develop and guard d4. White is happy to keep the position open.} Nc6 {Adds pressure on d4.}
+6. Bb5 {Pins the c6 knight, so it does not attack d4 with full force. The bishop is also ready to take on c6 and damage Black's pawns. [%cal Gb5c6]} Bd6 {Black develops and points the bishop at the kingside.}
+7. dxc5 {Release the tension on White's terms. After ...Bxc5, Black's d5 pawn is isolated and White can blockade it on d4. [%csl Rd5]} Bxc5 {Black recaptures and gets active development in return.}
+8. O-O {King to safety, and the rook can come to e1 to use the open e-file. [%cal Gf1e1]} Ne7 {The knight goes to e7 rather than f6, where Bg5 could pin it. From e7 it guards d5 and can jump to f5.}
+9. Nbd2 {The knight heads for b3, where it hits the c5 bishop and then lands on d4. [%cal Gd2b3,Gb3d4]} O-O {Black castles.}
+10. Nb3 {Kicks the bishop and eyes the d4 square, the perfect blockade square in front of the isolated pawn. [%csl Gd4]} Bb6 {The bishop keeps its diagonal toward f2.}
+11. Re1 {The rook takes the open e-file and hits the e7 knight. [%cal Ge1e7]} Bg4 {Black develops with a pin on the f3 knight.}
+12. Be3 {Offers to trade the active b6 bishop and adds another guard of d4. Each trade makes the d5 pawn a weaker, more lonely target. [%cal Ge3b6]} *

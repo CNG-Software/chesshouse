@@ -7,7 +7,7 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 ## Phase A: The trainer (current)
 
 - [x] Content pipeline: annotated PGN → typed lessons, Lichess catalog (CC0), `check-openings` with mutation tests
-- [x] 12 openings, 36 lines: 6 for White, 4 against 1.e4, 2 against 1.d4
+- [x] 14 openings, 42 lines: 8 for White (incl. Vienna Game, Alapin Sicilian), 4 against 1.e4, 2 against 1.d4
 - [x] Learn (guided walkthrough), Drill (from memory), Review (FSRS spaced repetition), Explore (catalog + board)
 - [x] Progress in localStorage through `lib/progress.ts`; `check-progress`
 - [x] Browser playthrough at desktop width and 375px
