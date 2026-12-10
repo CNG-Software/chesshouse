@@ -8,3 +8,5 @@ dist
 !.env.example
 generated
 .cache
+supabase/.temp
+supabase/.branches

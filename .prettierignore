@@ -8,3 +8,4 @@ packages/openings/generated
 packages/openings/data
 .cache
 docs/content-audit.md
+supabase/.temp
