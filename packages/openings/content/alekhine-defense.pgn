@@ -1,0 +1,54 @@
+[Opening "Alekhine Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "23"]
+[Family "Alekhine Defense"]
+[Summary "Black's knight attacks e4 at once and invites White's pawns to chase it forward. The idea is provocative: let White build a big centre, then attack it with pawns and pieces before it can be supported."]
+[Ideas "Tempt White's pawns forward, then hit them with ...d6, ...c5 or ...f6 | The knight usually settles on b6, where it eyes c4 and d5 | Undermine the e5 pawn first: it is the spearhead of White's centre | Develop quickly behind your pawns; a lead in development is your payment for the space you give up"]
+[Line "Modern Variation"]
+[Plans "Play ...b6 to break up White's c5 pawn and open the queenside, and bring the c8 knight back via b6 or d6. White's kingside pawns are split after gxf3, so the white king is less safe than it looks."]
+
+{White's most popular choice: a calm knight move that defends e5 instead of chasing the knight with more pawns.}
+1. e4 Nf6 {Attacks the e4 pawn straight away. Black dares White to push it forward and gain space with tempo. [%cal Gf6e4]}
+2. e5 {White accepts the challenge and kicks the knight.} Nd5 {The best square: the knight sits in the centre, and White needs another pawn move to chase it again.}
+3. d4 {White builds the centre instead of chasing the knight.} d6 {Strikes at e5 at once. Black wants to break up White's pawns before they are fully supported. [%cal Gd6e5]}
+4. Nf3 {The Modern Variation: the knight defends e5 and develops.} Bg4 {Pins the f3 knight to the queen on d1. The knight is the piece defending e5, so this adds pressure on White's centre. [%cal Gg4d1]}
+5. Be2 {Breaks the pin, so the knight is free to move again.} e6 {Opens the f8 bishop and supports the d5 knight with a pawn. Black builds a solid French-like set-up. [%csl Gd5]}
+6. O-O Be7 {Develops the last kingside piece so Black can castle next move.}
+7. c4 {White kicks the knight and grabs more space.} Nb6 {The usual retreat. From b6 the knight keeps an eye on c4 and d5.}
+8. Nc3 O-O {King to safety before the centre opens up.}
+9. Be3 {Defends d4 and finishes White's development.} d5 {Black stakes a claim to the light squares in the centre. The pawn on d5 hits c4 and blocks White's d4 pawn. [%cal Gd5c4]}
+10. c5 {White gains space and attacks the b6 knight.} Bxf3 {First trade the bishop for the knight. White must recapture, and only then does Black move the knight, so nothing is lost.}
+11. gxf3 {White keeps a pawn on f3 to cover e4, but the kingside pawns are split.} Nc8 {The knight steps back. Next Black plays ...b6 to attack the c5 pawn, and the knight will return to play via b6 or d6. [%cal Gb7b6]} *
+
+[Line "Exchange Variation"]
+[Plans "Double rooks on the d-file and aim the c6 knight at d4. Black can also hit the c5 pawn again with ...Nf8-e6, or chase the c4 bishop with ...Na5. The queens are off, so this is a long, level game where Black's bishop on g7 and pressure on c5 matter."]
+
+{White grabs space with c4, then trades on d6 to keep the position open.}
+1. e4 Nf6 2. e5 Nd5 3. d4 d6
+4. c4 {White chases the knight with another pawn.} Nb6 {The knight retreats to b6, where it watches c4 and d5.}
+5. exd6 {The Exchange Variation: White gives up the e5 spearhead for a freer game.} cxd6 {Recapture with the c-pawn. Black keeps a pawn on d6 that covers e5 and c5, and gets the half-open c-file.}
+6. Nc3 g6 {Prepares a fianchetto: the bishop goes to g7, behind the pawn on g6, where it aims down the long diagonal.}
+7. Be3 {Defends d4 in advance.} Bg7 {The bishop now presses on d4 along the long diagonal. [%cal Gg7d4]}
+8. Rc1 O-O {King to safety. Black is ready to strike in the centre.}
+9. b3 {White defends c4 so the queenside pawns are solid.} e5 {Hits d4 with a pawn and claims space in the centre. [%cal Ge5d4]}
+10. dxe5 dxe5 {Black recaptures, and the d-file is now open with the two queens facing each other.}
+11. Qxd8 Rxd8 {The rook takes over the open d-file.}
+12. c5 {White kicks the b6 knight and grabs queenside space.} N6d7 {From d7 the knight attacks the c5 pawn and guards e5. [%cal Gd7c5]}
+13. Bc4 {The bishop aims at f7.} Nc6 {Develops and adds another guard to e5, and the knight eyes d4. [%cal Gc6d4]}
+14. Nf3 {White develops and attacks e5.} h6 {Takes the g5 square from White's knight, so Ng5 can't join the bishop against f7. [%csl Gg5]} *
+
+[Line "Four Pawns Attack"]
+[Plans "Pile up on d4 with the c6 knight, ...Qd7 and a rook on d8, and use the open f-file. Keep an eye on your own e6 pawn, which is a little loose once the e-file opens."]
+
+{White's most aggressive try: four pawns abreast in the centre. Black lets them come, then knocks them down.}
+1. e4 Nf6 2. e5 Nd5 3. d4 d6
+4. c4 Nb6
+5. f4 {The Four Pawns Attack: pawns on c4, d4, e5 and f4. A huge centre, but White is behind in development and the pawns can become targets.} dxe5 {Trades in the centre, so the d-file opens toward White's d4 pawn.}
+6. fxe5 {White keeps a pawn on e5.} Nc6 {Develops and hits d4, together with the queen on the open d-file. [%cal Gc6d4,Gd8d4]}
+7. Be3 {Defends d4.} Bf5 {Gets the light-squared bishop out before ...e6 shuts it in. On f5 it controls d3 and the b1-h7 diagonal.}
+8. Nc3 e6 {Opens the f8 bishop and covers d5.}
+9. Nf3 Be7 {Develops so Black can castle next move.}
+10. Be2 O-O {King to safety. Now Black is ready to attack the centre with a pawn.}
+11. O-O f6 {Strikes at e5, the front of White's pawn chain. If White takes, the f-file opens for Black's rook. [%cal Gf6e5]}
+12. exf6 {White trades rather than let Black capture on e5.} Bxf6 {The bishop recaptures and now hits d4 along the diagonal. White's four-pawn centre is down to c4 and d4, and d4 is under fire from bishop, knight and queen. [%cal Gf6d4] [%csl Rd4]} *

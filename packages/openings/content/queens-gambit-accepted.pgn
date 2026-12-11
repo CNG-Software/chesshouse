@@ -1,0 +1,51 @@
+[Opening "Queen's Gambit Accepted"]
+[Side "black"]
+[Level "beginner"]
+[Order "32"]
+[Family "Queen's Gambit Accepted"]
+[Summary "Black takes the c4 pawn, not to keep it, but to win time and space for the pieces while White spends moves getting it back. Then Black hits White's centre with ...c5 or ...e5 and gets a simple, sound game."]
+[Ideas "Take on c4 and let the pawn go: trying to hold it with ...b5 only weakens the queenside | Use the time White spends winning the pawn back to develop | Strike at d4 with ...c5 or ...e5 as soon as possible | If White ends up with an isolated d-pawn, put a piece on d5 in front of it and trade pieces"]
+[Line "Classical Defense"]
+[Plans "Develop the queenside with ...Nbd7 or ...Nc6, and ...b5 and ...Bb7 when it is safe. The game is level and simple: keep the d-file contested and watch for White's knight jumps to e5, b3 and c4."]
+
+{The main line: Black gives the pawn back, hits d4 with ...c5 and reaches a calm, level position.}
+1. d4 d5 {Claims an equal share of the centre and stops White from playing e4 for free. [%cal Gd5e4]}
+2. c4 {The Queen's Gambit: White offers the c-pawn to pull Black's d-pawn away from the centre.} dxc4 {Black accepts. The aim is not to keep the pawn, which White will win back, but to use the time White spends on it to develop. [%cal Gd5c4]}
+3. Nf3 {White develops and stops ...e5.} Nf6 {Develops and watches e4, so White can't just push e4 and take the whole centre. [%csl Ge4]}
+4. e3 {Opens the f1 bishop so it can take back on c4. [%cal Gf1c4]} e6 {Opens the f8 bishop and gets ready to castle. Black lets the c4 pawn go: defending it with ...b5 would leave holes on the queenside after a4.}
+5. Bxc4 {Material is level again, and White is a little ahead in development.} c5 {The key move of the defence: Black hits d4, White's only centre pawn, and opens a path for the queen. [%cal Gc5d4]}
+6. O-O a6 {Prepares ...b5, which would gain space on the queenside and push the c4 bishop back with tempo. [%cal Gb7b5]}
+7. dxc5 {White takes on c5, and now the queens face each other on the open d-file.} Qxd1 {Trade queens first. After ...Qxd1 and ...Bxc5, Black wins the pawn back and can still castle, which would not be true after 7...Bxc5 8.Qxd8+ Kxd8.}
+8. Rxd1 Bxc5 {Takes back the pawn and develops the bishop in the same move. Material is level, and without queens White's small lead in development counts for little.}
+9. Be2 {The bishop steps back out of reach of ...b5.} O-O {Castles, so the king is safe and the f8 rook can come to d8 next. [%cal Gf8d8]}
+10. Nbd2 {Develops. The knight can go on to b3 to hit the c5 bishop.} Rd8 {Puts the rook on the open d-file opposite White's. For now the d2 knight stands between the two rooks and blocks White's rook from the file. [%cal Gd8d2]} *
+
+[Line "Central Variation"]
+[Plans "Hold on to the passed d4 pawn: no white pawn is left in front of it on the c-, d- or e-file. Use the open b-file for a rook and the c6 knight for the e5 or b4 squares, and keep the e6 pawn guarded."]
+
+{White grabs the centre with e4. Black hits back with ...e5 and gives the b7 pawn later to get fast development.}
+1. d4 d5 2. c4 dxc4
+3. e4 {White builds a big centre while the c4 pawn waits.} e5 {Strikes back at once and hits d4. If White takes on e5, the queens come off and White's king loses the right to castle. [%cal Ge5d4]}
+4. Nf3 {Defends d4 and develops.} exd4 {Takes another pawn. White now needs time to win both pawns back, and Black uses that time to develop.}
+5. Bxc4 {White wins one pawn back and aims the bishop at f7.} Nc6 {Develops and defends the d4 pawn. Black is a pawn up for now, but White's lead in development is real, so Black should not cling to it at any cost.}
+6. O-O Be6 {Challenges White's best piece. The bishop blocks the c4 bishop's line to f7 and offers a trade. [%cal Ge6c4]}
+7. Bxe6 fxe6 {Take back towards the centre. The e6 pawn guards d5 and f5, and the f-file is half-open for Black's rook later.}
+8. Qb3 {The queen hits two pawns at once: b7, and e6 along the diagonal. [%cal Rb3b7,Rb3e6]} Qd7 {Guards e6 and lets b7 go. Taking it costs White more time, and material is only level again afterwards.}
+9. Qxb7 Rb8 {The rook comes to the open b-file and hits the queen with tempo. [%cal Gb8b7]}
+10. Qa6 Nf6 {Develops with a threat: the e4 pawn is attacked and nothing defends it. [%cal Gf6e4]}
+11. Nbd2 {Defends e4.} Bd6 {Develops and gets ready to castle. On d6 the bishop controls e5 and aims at h2.}
+12. b3 {White prepares Ba3 or Bb2 to bring out the last bishop.} O-O {Castles, and the rook arrives on f8. Black is fully developed, with the passed d4 pawn cramping White and the queen on a6 far from the action.} *
+
+[Line "Old Variation"]
+[Plans "Put a knight on d5, in front of the isolated pawn, and trade pieces: the fewer pieces left, the weaker the d4 pawn becomes. Bring rooks to the e- and c-files, and keep an eye on White's attacking ideas on the b1-h7 diagonal."]
+
+{White plays the quiet 3.e3. Black uses the moment to play ...e5 at once and leaves White with an isolated d-pawn.}
+1. d4 d5 2. c4 dxc4
+3. e3 {White opens the bishop to take back on c4 straight away, but this does nothing to stop ...e5.} e5 {With no knight on f3 yet, Black can hit the centre at once. If White takes on e5, the queens come off and White's king can no longer castle. [%cal Ge5d4]}
+4. Bxc4 {Material is level again.} exd4 {Trades the centre pawns. Once White takes back, the d4 pawn has no neighbours on the c- or e-file: an isolated pawn that no other pawn can defend.}
+5. exd4 {White takes back.} Bd6 {Develops to an active square. On d6 the bishop controls e5 and f4 and aims at h2. [%cal Gd6h2]}
+6. Nf3 Nf6 {Develops and prepares castling. The knight also watches d5, the square right in front of the isolated pawn. [%csl Gd5]}
+7. O-O O-O {King safe. Black has no weaknesses, while the d4 pawn will need looking after for the rest of the game.}
+8. Nc3 Nc6 {Develops and puts pressure on d4 straight away. [%cal Gc6d4]}
+9. h3 {Stops ...Bg4, which would pin the f3 knight and add pressure to d4.} h6 {The same idea in return: no Bg5 pinning the f6 knight to the queen.}
+10. Qc2 {The queen joins the b1-h7 diagonal, aiming at Black's kingside.} Nb4 {Hits the queen with tempo. The knight is heading for d5, where no white pawn can ever chase it away. [%cal Gb4c2,Gb4d5]} *

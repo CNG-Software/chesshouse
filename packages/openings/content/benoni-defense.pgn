@@ -1,0 +1,53 @@
+[Opening "Benoni Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "29"]
+[Family "Benoni Defense"]
+[Summary "Black lets White's pawn sit on d5 and trades the e-pawn for it, so the position is unbalanced from the start. Black gets a queenside pawn majority and a powerful bishop on g7 in return for less space and a weak d6 pawn: a fighting choice with real risk."]
+[Ideas "Trade the e-pawn on d5 to get a queenside majority and the half-open e-file | Fianchetto the dark-squared bishop on g7, where it aims at White's queenside | Push ...b5 to make the majority roll, and prepare it with ...a6 and ...Rb8 | Use the e-file and e5 square for the pieces while White aims for the e4-e5 break | Accept that d6 is a weakness and keep it well defended"]
+[Line "Taimanov Variation"]
+[Plans "Keep the knight on b4, the rook on e8, and bring out the rest with ...Nf6 and ...Bf5 or ...Bg4. Watch White's e5 break at every move, and look for ...c4 and ...Nc5 to activate the pieces. This is White's sharpest system and Black must play precisely."]
+
+{White's most dangerous plan: pawns on e4 and f4, ready to push e5. Masters score well with White here, so Black has to know it.}
+1. d4 Nf6 {Develops and controls e4, keeping all of Black's options open.}
+2. c4 c5 {The Benoni move. Black hits d4 at once and dares White to push past. [%cal Gc5d4]}
+3. d5 {White grabs space. The pawn on d5 cramps Black's queenside pieces.} e6 {Black challenges the d5 pawn right away instead of letting White build behind it. [%cal Ge6d5]}
+4. Nc3 exd5 {Black trades the e-pawn, and White will take back with the c-pawn. The e-file opens for Black's rook, and Black gets three pawns against two on the queenside.}
+5. cxd5 d6 {Stops White from pushing d6 and opens the c8 bishop. The d6 pawn is a little weak, since no other pawn can defend it, and this is the price of Black's activity. [%csl Gd6]}
+6. e4 {White builds a big centre with pawns on d5 and e4.} g6 {Prepares the fianchetto: the bishop goes to g7, the best square for it in this structure.}
+7. f4 {The Pawn Storm. White wants e5 to break open the centre while Black's king is still in the middle. [%cal Re4e5]} Bg7 {Develops so Black can castle soon. The f6 knight still blocks the long diagonal for now, so the bishop waits for it to move.}
+8. Bb5+ {The Taimanov idea: the check makes Black's pieces awkward.} Nfd7 {Blocks with the knight. The f6 knight was in the way of the g7 bishop, which now sees all the way to c3. [%cal Gg7c3]}
+9. a4 {Now when ...a6 kicks the bishop, Black cannot follow up with ...b5, because the a4 pawn covers that square.} O-O {Gets the king out of the centre before White can push e5. The rook on f8 is ready to come to e8.}
+10. Nf3 {Develops and covers e5 and h4.} Na6 {The knight heads for b4. White's a-pawn has gone to a4 and the c-pawn is gone, so no pawn can ever chase it from there. [%cal Ga6b4]}
+11. O-O Nb4 {A great outpost. The knight attacks d5 and eyes the c2 and d3 squares. [%cal Gb4d5]}
+12. Re1 {White puts the rook behind the e-pawn to support e5.} a6 {Finally kicks the bishop away from b5, where it was eyeing the d7 knight. [%cal Ga6b5]}
+13. Bf1 {The bishop retreats to keep things solid.} Re8 {The rook takes the e-file and lines up against the e4 pawn. It makes White's e5 break harder to carry out. [%cal Ge8e4]} *
+
+[Line "Classical Variation"]
+[Plans "Trade the bishop for the c4 knight with ...Bxc4 when it suits you, then push ...b5 or play ...Rab8 and ...a6. Keep the e4 pawn under pressure with the rook and the f6 knight, and keep d6 guarded."]
+
+{White develops calmly with Nf3 and Be2, then reroutes the knight to c4 to hit d6.}
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6 6. e4 g6
+7. Nf3 {White develops quietly and castles soon.} Bg7 {The bishop goes to its long diagonal. It comes fully alive once the f6 knight moves out of the way.}
+8. Be2 O-O {King safe. Now Black can turn to the e-file and the queenside.}
+9. O-O Re8 {The rook takes the half-open e-file and hits the e4 pawn. White must keep it defended. [%cal Ge8e4]}
+10. Nd2 {White defends e4 again and plans Nc4 to hit d6.} Na6 {The knight heads for c7, where it supports the ...b5 push. [%cal Ga6c7]}
+11. f3 {White makes e4 rock solid.} Nc7 {From c7 the knight covers b5 and hits the d5 pawn. [%cal Gc7b5]}
+12. a4 {White stops ...b5 for now.} b6 {Prepares ...Ba6, where the bishop can trade itself for White's best minor piece. [%csl Ga6]}
+13. Nc4 {The knight attacks d6. It is White's best piece here.} Ba6 {The bishop hits the c4 knight. Trading it off takes pressure off d6 and leaves White with a less useful bishop. [%cal Ga6c4]}
+14. Bg5 {The bishop pins the f6 knight to the queen on d8. [%cal Rg5d8]} Qd7 {Steps off the pin and keeps d6 guarded. The queen also protects the c7 knight and connects the rooks.} *
+
+[Line "Fianchetto Variation"]
+[Plans "Follow up with ...f5 to fight for e4, or ...Bd7 and ...b5. The g7 bishop and the b-pawn push are your trumps, and the game is balanced."]
+
+{White keeps the e-pawn back and fianchettoes the bishop. A quieter, positional system where Black holds the balance.}
+1. d4 Nf6 2. c4 c5 3. d5 e6 4. Nc3 exd5 5. cxd5 d6
+6. Nf3 {White develops before deciding where the e-pawn goes.} g6 {The same fianchetto plan: the bishop goes to g7.}
+7. g3 {White's bishop will go to g2, watching the centre and guarding the king.} Bg7 {Develops so Black can castle next move.}
+8. Bg2 O-O {King safe. Both sides have finished the kingside.}
+9. O-O Re8 {The rook takes the half-open e-file. It makes White's e2-e4 push harder to prepare. [%cal Ge8e4]}
+10. Nd2 {The knight heads for c4 to hit d6, and it supports e4.} a6 {Prepares ...b5, so Black's queenside majority starts to roll. [%cal Gb7b5]}
+11. a4 {White stops ...b5.} Nbd7 {Develops toward e5, where the knight will challenge a white knight on c4. [%cal Gd7e5]}
+12. h3 {White takes away g4 from Black's pieces.} Rb8 {The rook goes behind the b-pawn, so ...b5 is ready again even with White's pawn on a4. [%cal Gb8b5]}
+13. Nc4 {The knight attacks d6.} Ne5 {Challenges the c4 knight at once. If White trades on e5, the knight that was hitting d6 is gone. [%cal Ge5c4]}
+14. Na3 {White keeps the knight and keeps an eye on b5.} Nh5 {Clears the way for the f-pawn. Next comes ...f5, which takes more space and stops White from playing e4. From h5 the knight also eyes g3. [%cal Gf7f5]} *

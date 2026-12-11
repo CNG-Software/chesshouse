@@ -1,0 +1,52 @@
+[Opening "King's Indian Attack"]
+[Side "white"]
+[Level "beginner"]
+[Order "33"]
+[Family "King's Indian Attack | French Defense: King's Indian Attack"]
+[Summary "White plays the same set-up against almost anything: knight to f3, bishop to g2, castle, then d3, Nbd2 and e4. A system you can learn once and use for life, where the fight usually comes down to White's kingside attack against Black's queenside play."]
+[Ideas "The bishop on g2 behind its pawn guards the king and eyes the long diagonal | Build the centre slowly with d3, Nbd2 and e4 rather than racing with d4 | Push e5 to gain space and drive Black's knight away from the kingside | Reroute the queen's knight via f1 to h2 or g4 and push the h-pawn to attack | Black usually answers with a pawn storm on the queenside, so speed matters"]
+[Line "Main line against ...e6 and ...c5"]
+[Plans "Bring the knight to g4, push h5 and consider Bf4 and Qd2 or Qc1 to aim at the black king. Black will push ...a4 and ...b3 on the other wing, so every move counts; keep the e5 pawn as the spearhead of the attack."]
+
+{The classic King's Indian Attack: Black builds a French-style centre and both sides race on opposite wings.}
+1. Nf3 {A flexible first move. The knight develops, watches e5 and d4, and doesn't commit any pawn yet. [%cal Gf3e5,Gf3d4]} d5 {Black takes the centre with a pawn.}
+2. g3 {Prepares the fianchetto: the bishop will go to g2, behind its pawn, where it protects the king and looks down the long diagonal.} Nf6
+3. Bg2 {The bishop takes up its post on the long diagonal. The f3 knight blocks it for now, but whenever the knight moves, the bishop will bear down on the centre and the black queenside.} e6 {Black chooses a solid French-style set-up.}
+4. O-O {Castle early. The king is safe behind the g2 bishop, and White can now start building the centre.} Be7
+5. d3 {The key move of the system. The pawn will support e4, so White builds the centre with e4 rather than d4. [%cal Gd3e4]} O-O
+6. Nbd2 {The knight develops to d2 so that it supports the e4 push and leaves the c-pawn free. [%cal Gd2e4]} c5 {Black grabs space on the queenside, where their attack will come.}
+7. e4 {Now the centre is challenged. White aims to push e5 later and cramp Black's kingside. [%cal Ge4e5]} Nc6
+8. Re1 {The rook backs up the e-pawn, getting it ready to advance to e5 with real support. [%cal Ge1e5]} b5 {Black starts the queenside pawn storm at once.}
+9. e5 {Gains space and kicks the knight off f6, its best defensive square. From now on the e5 pawn cramps Black's kingside. [%cal Ge5f6] [%csl Ge5]} Nd7 {The knight retreats, and from d7 it hits the e5 pawn.}
+10. Nf1 {The knight was blocking the bishop on c1. From f1 it heads for h2 and g4, or e3, closer to the black king. [%cal Gf1h2,Gh2g4]} a5 {Black keeps pushing on the queenside.}
+11. h4 {Gains space on the kingside and makes room for the knight on h2. It also prepares h5 to cramp the black king further. [%cal Gh4h5]} b4 {Black gains space too, aiming for ...a4 and ...b3.}
+12. N1h2 {The knight is on its way to g4, where it will join the attack on the black king and eye f6 and h6. [%cal Gh2g4]} *
+
+[Line "Against ...c6 and ...Bg4"]
+[Plans "With the pin broken, Nh4 heads for f5 and frees the f-pawn, so f4 can open the f-file for the rook later. Play a4 so that ...b5 can't kick the knight off c4."]
+
+{Black builds a solid triangle of pawns and develops the bishop outside the pawn chain before White can stop it.}
+1. Nf3 d5 2. g3 c6 {Black prepares to develop the light-squared bishop to g4 or f5, while keeping d5 well protected.}
+3. Bg2 {The bishop goes to its usual square. Against ...c6 the long diagonal is half closed, but the bishop still guards the king.} Bg4 {The bishop develops outside the pawn chain and puts pressure on the f3 knight.}
+4. O-O {Castle first, as in every line of this system.} Nd7 {The knight develops behind the pawns and prepares a later ...e5.}
+5. d3 {Same plan as always: the d-pawn prepares e4.} Ngf6
+6. Nbd2 {The knight supports e4 and keeps the pawn structure flexible.} e5 {Black takes the centre with a broad pawn front on d5 and e5.}
+7. e4 {Strike back at once before Black's centre becomes too strong. The pawn attacks d5. [%cal Ge4d5]} dxe4 {Black releases the tension rather than let White take on d5.}
+8. dxe4 {Recapture with the pawn. Now the position is symmetrical in the centre, and the d-file is open.} Bc5 {The bishop takes an active diagonal aimed at f2.}
+9. h3 {Ask the bishop a question: Black must either give it up for the knight or keep the pin by retreating.} Bh5 {Black keeps the pin on the f3 knight.}
+10. Qe1 {This breaks the pin, since the queen no longer stands behind the f3 knight. On e1 it also guards e4 along the file. [%cal Ge1e4]} O-O
+11. Nc4 {The knight jumps to an active square, where it attacks the e5 pawn and eyes d6. [%cal Gc4e5,Gc4d6]} *
+
+[Line "French move order"]
+[Plans "Choose between a kingside plan with Nh4 and f4 and a queenside plan with a3 and b4. If Black plays ...d4, White gets the e4 square and can attack with f4 later."]
+
+{White reaches the King's Indian Attack against the French Defense, and Black chooses an active set-up with the bishop on d6.}
+1. e4 {Here White starts with the e-pawn. The set-up will be the same, but the e4 pawn is in place from move one.} e6 {The French Defense.}
+2. d3 {Avoids the main lines of the French. White will build the King's Indian Attack set-up instead of fighting for d4.} d5
+3. Nd2 {Supports the e4 pawn, so that an exchange on e4 doesn't wreck White's centre. [%cal Gd2e4]} c5 {Black gains space on the queenside.}
+4. Ngf3 {The other knight develops to its natural square.} Nc6
+5. g3 {Prepares the fianchetto on g2, where the bishop will guard the king and add weight to the centre once the f3 knight moves.} Bd6 {Black puts the bishop on an active diagonal and keeps an eye on e5.}
+6. Bg2 {The bishop protects the king and adds a long-term eye on the centre, ready to bite once the f3 knight moves or the centre opens.} Nge7 {The knight goes to e7 rather than f6, so it can't be kicked by e5 and the f-pawn stays free.}
+7. O-O {Castle, and the set-up is complete.} O-O
+8. Re1 {The rook supports e4 and stops the e-file from being opened in Black's favour. [%cal Ge1e4]} Qc7 {The queen develops and clears d8 for a rook.}
+9. c3 {Takes the d4 and b4 squares away from Black's knights and prepares a later d4 or b4. [%cal Gc3d4]} *

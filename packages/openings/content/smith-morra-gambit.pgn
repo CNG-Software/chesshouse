@@ -1,0 +1,46 @@
+[Opening "Smith-Morra Gambit"]
+[Side "white"]
+[Level "intermediate"]
+[Order "39"]
+[Family "Sicilian Defense: Smith-Morra Gambit"]
+[Summary "White gives up a pawn against the Sicilian to get fast development and open files for the rooks. Masters think Black can hold with careful play, so it is seen as dubious but dangerous, and it scores best at club level where defending is hard."]
+[Ideas "After 3...dxc3 4.Nxc3, the pawn buys a lead in development, an open c-file and a half-open d-file | Bishop to c4, queen to e2 and rooks to d1 and c1 aim everything at Black's centre | Black's d6 pawn and the d5 square are the usual targets | If Black declines, take the pawn back and play a normal space-gaining position"]
+[Line "Accepted: Classical set-up"]
+[Plans "Use the open files: once the c3 knight jumps to d5 or b5 and the bishop leaves c4, the rook on c1 has the c-file, and pressure on d6 ties Black down. If Black consolidates, White is simply a pawn down, so keep the pieces active and avoid quiet trades."]
+
+{Black takes the pawn and develops with ...Nc6, ...d6 and ...e6, the most common way to meet the gambit.}
+1. e4 {Take the centre and open lines for the queen and the f1 bishop.} c5 {The Sicilian: Black fights for d4 from the side.} 2. d4 {Strikes at c5 at once. White wants to open the centre before Black is ready.} cxd4 {Black takes, as in most Sicilians.}
+3. c3 {The Smith-Morra Gambit. White offers a pawn to get the queen's knight to c3 and open lines fast. [%cal Gc3d4]} dxc3 {Black accepts. Taking the pawn is the most principled reply.}
+4. Nxc3 {Recapture with development. White is a pawn down, but the knight is out, the c-file is open, the d-file is half open and Black has no pieces developed. [%cal Gc3d5,Gc3b5]} Nc6 {Black develops and keeps an eye on d4 and e5.}
+5. Nf3 {Develops toward castling and controls e5 and d4, the squares Black would like for a pawn or a knight. [%cal Gf3e5]} d6 {Black keeps the e5 square covered and opens the c8 bishop.}
+6. Bc4 {The bishop takes the a2-g8 diagonal and aims at f7, Black's weakest point. [%cal Gc4f7] [%csl Rf7]} e6 {Black blocks the diagonal with a pawn, so the c4 bishop no longer sees f7.}
+7. O-O {King to safety first. The f1 rook can then come to d1, where it belongs in this gambit.} Nf6 {Black develops and attacks e4, which the c3 knight defends.}
+8. Qe2 {The queen leaves the d-file so a rook can take it. From e2 it also guards e4 and supports a later e5 push. [%cal Gf1d1]} Be7 {Black gets ready to castle.}
+9. Rd1 {The rook goes to the half-open d-file and presses on d6, which is Black's weakest pawn. [%cal Gd1d6] [%csl Rd6]} e5 {Black stops any e4-e5 push for good, but the d6 pawn is now backward and the d5 square becomes a hole for White's pieces. [%csl Gd5]}
+10. Be3 {Develops the last minor piece and connects the rooks. From e3 the bishop covers c5 and d4 and eyes the queenside.} O-O {Black has finished developing and is a pawn up.}
+11. Rac1 {The second rook goes to the c-file. The c3 knight and c4 bishop block it for now, but once they move the rook bears down on c6 and c7. [%cal Gc3d5,Gc3b5]} *
+
+[Line "Declined: 3...Nf6"]
+[Plans "This is now an Alapin Sicilian with an isolated d-pawn. Keep the queen on g4 and the pieces active, aim a rook at the e- or d-file and push d5 when it opens lines. In an endgame the d4 pawn can become weak."]
+
+{Black ignores the pawn and attacks e4. After 4.e5 Nd5 the game becomes an Alapin Sicilian, and White gets the pawn back.}
+1. e4 c5 2. d4 cxd4 3. c3 Nf6 {Black declines and counterattacks e4 at once. [%cal Rf6e4]}
+4. e5 {Gains space with tempo: the knight is attacked and must move. [%cal Ge5f6]} Nd5 {The knight goes to the centre, the usual square in the Alapin.}
+5. Nf3 {Develops, guards e5 and adds a piece on d4 before the c-pawn takes back.} Nc6 {Black develops and adds pressure to e5 and d4.}
+6. cxd4 {White takes the pawn back. Material is level and White has a pawn centre on d4 and e5. [%csl Gd4,Ge5]} d6 {Black hits e5 at once to break up the centre.}
+7. Bc4 {Attacks the d5 knight. With the d6 pawn in the way, Black's queen no longer guards d5, so the knight must move or be guarded with ...e6. [%cal Gc4d5]} Nb6 {The knight drops back and attacks the c4 bishop.}
+8. Bb5 {The bishop steps aside with a pin: the c6 knight cannot move without exposing the king on e8. [%cal Gb5e8]} dxe5 {Black takes the pawn, opening the d-file.}
+9. Nxe5 {Recapture with the knight. Now it attacks the pinned c6 knight twice with the bishop's help. [%cal Ge5c6,Gb5c6]} Bd7 {Black blocks the pin and defends c6.}
+10. Nxd7 {Trade the knight for Black's bishop. White removes the defender and keeps a smooth game.} Qxd7 {The queen recaptures, so the c6 knight is now pinned to the queen instead.}
+11. Nc3 {Develops the last knight and covers d5 and b5. White has an isolated d-pawn but free, active pieces.} e6 {Black opens the f8 bishop and covers d5.}
+12. O-O {King to safety before starting play.} Be7 {Black prepares to castle.}
+13. Qg4 {The queen attacks g7, which nothing defends, so Black must react. The c6 knight is still pinned against the queen. [%cal Gg4g7] [%csl Rg7]} *
+
+[Line "Declined: 3...d3"]
+[Plans "Develop with Nc3, O-O and Be3, keep the c4 and e4 clamp on d5, and only then think about f4 or a queenside push. Black's main hope is a ...b5 or ...f5 break, so watch for it."]
+
+{Black pushes the pawn on to d3 instead of taking on c3, so White never gets the open lines of the gambit. White gets a space edge instead.}
+1. e4 c5 2. d4 cxd4 3. c3 d3 {Black gives the pawn back on d3. The c3 pawn stays where it is, so White's knight can't use the c3 square.}
+4. Bxd3 {Take the pawn back. Material is level, the bishop is developed and White still has the e4 pawn in the centre.} Nc6 {Black develops and prepares ...g6 or ...e5.}
+5. c4 {A space-gaining move: pawns on c4 and e4 clamp the d5 square, Black's main freeing break. This set-up is called the Maróczy bind. [%csl Gd5] [%cal Gc4d5,Ge4d5]} g6 {Black prepares a fianchetto: the bishop goes to g7 to work on the long diagonal.}
+6. Nf3 {Develops toward castling. White keeps c3 free for the other knight and has a comfortable space advantage.} *

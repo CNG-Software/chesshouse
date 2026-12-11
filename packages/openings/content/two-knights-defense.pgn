@@ -1,0 +1,49 @@
+[Opening "Two Knights Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "26"]
+[Family "Italian Game: Two Knights Defense"]
+[Summary "Black meets the Italian bishop by attacking the e4 pawn at once with the second knight, instead of copying White with ...Bc5. It is a lively, fully sound defence: calm against 4.d3, and ready to give a pawn for fast play when White goes for f7 with 4.Ng5."]
+[Ideas "...Nf6 hits the e4 pawn straight away, so White has to decide how to defend it | Against 4.Ng5, block the bishop with ...d5 and chase it with ...Na5, giving a pawn for time and activity | Against the quiet 4.d3, develop the bishop to c5, tuck it away on a7 and keep e5 solid with ...d6 | Against 4.d4, take the pawn and answer e5 with ...d5 and a knight on e4"]
+[Line "Quiet 4.d3"]
+[Plans "Play ...Be6 to challenge White's c4 bishop, and keep e5 firm against White's d4 break. The knight can reroute with ...Ne7-g6, and ...d5 frees Black's game once White commits."]
+
+{White defends e4 calmly and both sides build up slowly, the way most strong players handle it today.}
+1. e4 e5 {Claims an equal share of the centre and opens lines for the f8 bishop and the queen.}
+2. Nf3 Nc6 {Defends the e5 pawn and develops a piece at the same time.}
+3. Bc4 Nf6 {The Two Knights Defence. Nothing defends White's e4 pawn, so Black attacks it at once instead of developing the bishop first. [%cal Gf6e4]}
+4. d3 {White simply protects e4 and keeps the game quiet.} Bc5 {Now the bishop comes out to its most active square, aiming down the diagonal at f2, which only White's king guards. [%cal Gc5f2]}
+5. c3 {White prepares d4, which would kick the bishop and take the centre.} d6 {Supports e5 firmly, so a later d4 doesn't simply push Black back. It also opens the c8 bishop. [%csl Ge5]}
+6. O-O a6 {Makes room for the bishop on a7, where a pawn push to d4 or b4 can't hit it with gain of time.}
+7. a4 {White grabs queenside space and discourages ...b5, which would chase the c4 bishop.} Ba7 {The bishop steps back before it can be attacked. On a7 it still looks down the same diagonal toward f2 and White's king. [%cal Ga7f2]}
+8. Re1 {The rook backs up e4 and frees f1 for a knight.} O-O {King to safety before the centre opens.}
+9. h3 {Takes g4 away from Black's knight and bishop.} h6 {Keeps White's bishop off g5, where it would pin the f6 knight to the queen. It also stops a knight from landing on g5 to hit f7. [%csl Gg5]}
+10. Nbd2 {The knight heads for f1 and g3, a standard regrouping.} Re8 {The rook backs up e5, the pawn White will one day attack with d4. Next, ...Be6 can challenge White's c4 bishop. [%cal Ge8e5]} *
+
+[Line "Knight Attack 4.Ng5"]
+[Plans "Black is a pawn down and plays for the initiative. If White takes on e5, ...Qf6 hits the knight and the pawns roll forward with ...g5-g4 against White's king. Keep the pieces active: a slow move gives White time to consolidate the extra pawn."]
+
+{White goes straight for f7. Black gives up a pawn to win time and chase White's pieces.}
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6
+4. Ng5 {Now the knight and bishop both attack f7, which only the king defends. [%cal Rg5f7,Rc4f7] [%csl Rf7]} d5 {The main answer, chosen in almost every master game: the pawn blocks the bishop's path to f7, so the double attack is over. [%cal Gd5c4]}
+5. exd5 {White takes, and now the d5 pawn attacks the c6 knight.} Na5 {Saves the knight with a threat to the c4 bishop. Black stays a pawn down, but masters consider it well spent. Recapturing with 5...Nxd5 is risky: 6.Nxf7 Kxf7 7.Qf3+ drags the king into the open, the famous Fried Liver Attack. [%cal Ga5c4]}
+6. Bb5+ {The bishop keeps out of the knight's reach with a check.} c6 {Blocks the check and attacks the bishop at once.}
+7. dxc6 bxc6 {The pawn recaptures and hits the bishop again. The b-file opens for Black's rook later. [%cal Gc6b5]}
+8. Bd3 {The most popular retreat.} Nd5 {The knight takes the central square White just gave up, and it gets out of the way so Black's f-pawn can advance later.}
+9. Nf3 {The knight comes back to the centre and attacks e5.} Bd6 {Defends e5 and gets the bishop out, so Black can castle next move. [%csl Ge5]}
+10. O-O O-O {King to safety. Black is a pawn down, but has more pieces in play and a big centre.}
+11. Re1 {Now e5 is attacked by the knight and the rook, and only the bishop defends it. [%cal Re1e5,Rf3e5]} f5 {Black doesn't defend passively. The pawn grabs space and takes e4 away from White's pieces, and if White takes on e5, Black hits back with ...Qf6 and a kingside pawn storm. Black is then two pawns down for a strong attack, and this is the main line at top level.} *
+
+[Line "Open Variation 4.d4"]
+[Plans "Play ...O-O and ...f6 to open lines for the pieces, or ...Qe7 and ...a5. Use the two bishops and the strong knight on e4. The doubled c-pawns are Black's long-term weakness, so keep the pieces active."]
+
+{White opens the centre at once. Black takes the pawn and hits back with ...d5.}
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6
+4. d4 {White opens the centre while Black's king is still in the middle.} exd4 {Take the pawn. The e5 pawn was attacked twice, so leaving it would just lose it.}
+5. e5 {White attacks the f6 knight.} d5 {A counterattack instead of a retreat: the pawn hits the c4 bishop and gives the knight a protected square on e4. [%cal Gd5c4] [%csl Ge4]}
+6. Bb5 {The bishop escapes and pins the c6 knight to Black's king.} Ne4 {The knight jumps to the central square the d5 pawn protects. [%csl Ge4]}
+7. Nxd4 {White wins the pawn back, and the knight now attacks c6 too.} Bd7 {Breaks the pin: the c6 knight now shields the bishop, not the king, and it is defended twice. [%cal Gd7c6]}
+8. Bxc6 bxc6 {Recapture toward the centre. The c6 pawn supports d5, and Black now has the two bishops.}
+9. O-O Bc5 {The bishop comes out with pressure on the d4 knight, and behind it the diagonal leads to White's king. [%cal Gc5d4]}
+10. f3 {White kicks the strong knight.} Ng5 {The knight stays close. With White's f-pawn gone from f2, the c5 bishop now pins the d4 knight to White's king. [%cal Gc5g1]}
+11. f4 {White kicks the knight again and grabs space on the kingside.} Ne4 {Back to e4, and this time for good: White's d-pawn is gone and the f-pawn has passed by, so no pawn can ever chase the knight away. [%csl Ge4]} *

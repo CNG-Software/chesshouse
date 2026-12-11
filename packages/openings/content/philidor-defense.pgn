@@ -1,0 +1,47 @@
+[Opening "Philidor Defense"]
+[Side "black"]
+[Level "beginner"]
+[Order "25"]
+[Family "Philidor Defense"]
+[Summary "Black answers 2.Nf3 with ...d6, a modest move that guards e5 with a pawn instead of a piece. Black accepts a little less space in return for a compact, hard-to-break position that suits patient players."]
+[Ideas "...d6 backs up e5 with a pawn, so Black never has to give up the centre | In the Lion set-up ...Nf6, ...Nbd7, ...Be7 and ...O-O hold the e5 pawn firmly | ...c6 and ...a5 take the b5 and b4 squares and make room on the queenside | If Black trades on d4, the rook goes to e8 to press on White's e4 pawn | Watch f7: White's bishop on c4 and a knight on g5 often aim at it"]
+[Line "Lion Variation"]
+[Plans "Keep the knight on c5 and think about ...Bf6 to fight for the long diagonal, or ...Re8 and ...Bf8 to press on e4. If White trades on c5, recapture with the d-pawn and use the bishop pair."]
+
+{The modern main line: Black keeps a pawn on e5 and builds a solid wall with ...Nf6, ...Nbd7 and ...c6.}
+1. e4 e5 {Claims the centre and opens lines for the queen and the f8 bishop, just as White did.} 2. Nf3 {The knight attacks e5.} d6 {The Philidor: e5 is guarded by a pawn, not a piece. It is solid, but it shuts in the f8 bishop for now. [%cal Gd6e5]}
+3. d4 {White's main try: hit e5 again and claim the centre.} Nf6 {Develops and attacks e4, which nothing defends right now. White must deal with it before going on. [%cal Gf6e4]}
+4. Nc3 {Defends e4 with a developing move.} Nbd7 {The key Lion move: the knight backs up e5 a second time. Black holds the centre pawn instead of trading it. [%cal Gd7e5]}
+5. Bc4 {The bishop points at f7, the weakest point near Black's king.} Be7 {Develops and makes room to castle next move, which gets the king away from the f7 pressure.}
+6. O-O O-O {King safe. The rook on f8 now guards f7 as well. [%csl Gf7]}
+7. Re1 {The rook supports e4.} c6 {Covers d5 and b5. It also gets ready for ...b5, which would chase the c4 bishop. [%cal Gc6b5]}
+8. a4 {White stops ...b5.} a5 {Stops a4-a5 from cramping Black's queenside, and takes the b4 square away from White's pawns.}
+9. h3 {Takes the g4 square from Black's f6 knight, and later from the c8 bishop too.} Nb6 {Attacks the c4 bishop, which nothing defends. White would rather keep it than trade it for a knight, so it usually drops back to a2. [%cal Gb6c4]}
+10. Ba2 {The bishop keeps its aim at f7 from further back.} Nfd7 {The knight steps back to head for c5. It also unblocks the e7 bishop and the f-pawn.}
+11. Be3 {Develops and guards d4.} exd4 {Now Black trades in the centre. White has to recapture, and c5 opens up for the knight.}
+12. Bxd4 Nc5 {A fine square: the knight hits e4 and a4, and White's b-pawn can't kick it because a5 covers b4. If Bxc5, Black recaptures dxc5 and keeps the two bishops. [%cal Gc5e4,Ga5b4]} *
+
+[Line "Exchange Variation"]
+[Plans "Develop with ...Be6 or ...Bg4, and play ...a5-a4 to bother the knight on b3. Keep the rook on e8 and the knight on f6 watching e4, and use d4 as a square for your pieces."]
+
+{Black trades on d4 at once. White gets more space, but Black's pieces come out quickly and aim at e4.}
+1. e4 e5 2. Nf3 d6 3. d4
+exd4 {The most popular reply. Black gives up the centre pawn and gets a half-open e-file in return, to aim at White's e4 pawn.}
+4. Nxd4 {The knight recaptures and takes a central post.} Nf6 {Develops and attacks e4, which is undefended right now. [%cal Gf6e4]}
+5. Nc3 {Defends e4.} Be7 {Develops and gets ready to castle.}
+6. Be2 {A calm set-up: White simply wants to castle.} O-O {King safe. Now the rook can come to e8.}
+7. O-O Re8 {The rook takes the half-open e-file. The e7 bishop is in the way for now, but it will step aside to f8.}
+8. f4 {White grabs space on the kingside and guards e5.} Bf8 {Now the rook sees all the way to e4. That pawn is attacked twice (knight and rook) and defended only once. [%cal Ge8e4,Gf6e4]}
+9. Bf3 {Defends e4 a second time.} c5 {Chases the d4 knight from the centre and gains queenside space. The price is a hole on d5, so keep an eye on it. [%cal Gc5d4]}
+10. Nb3 {The knight retreats.} Nc6 {Develops with control of d4 and b4. Only the c8 bishop is left to come out, and Black is comfortable. [%csl Gd4]} *
+
+[Line "Rellstab Variation"]
+[Plans "Develop with ...Nc6 and ...Be6, and watch the d-file: White will castle long and put a rook opposite your queen. Black is a little worse here, so trade pieces and aim for a safe position."]
+
+{After 3...Nf6 White can trade on e5 at once. This is the main drawback of the Lion move order, and it is why many experts reach the Lion by 1.e4 d6 2.d4 Nf6 3.Nc3 e5 instead. Black is a bit worse here, but it holds.}
+1. e4 e5 2. Nf3 d6 3. d4 Nf6
+4. dxe5 {White trades on e5 instead of defending e4.} Nxe4 {Grab the pawn back. Taking on e5 with the d-pawn instead loses a pawn: 5.Qxd8+ Kxd8 6.Nxe5.}
+5. Qd5 {The queen attacks the e4 knight, which nothing defends, and adds to the pressure on d6.} Nc5 {The knight retreats to a square guarded by the d6 pawn. [%cal Gd6c5]}
+6. Bg5 {The bishop hits Black's queen on d8, since e7 and f6 are empty. [%cal Rg5d8]} Qd7 {The queen steps out of the attack and guards d6.}
+7. exd6 {White opens the position while Black's king is still in the middle.} Bxd6 {Recapture with the bishop, which develops it and also guards the c5 knight from the queen. [%cal Gd6c5]}
+8. Nc3 {White develops and gets ready to castle long.} O-O {King safe at last. The rook on f8 now guards f7, which White's queen on d5 was eyeing. [%csl Gf7]} *

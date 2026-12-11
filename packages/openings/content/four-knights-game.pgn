@@ -1,0 +1,47 @@
+[Opening "Four Knights Game"]
+[Side "white"]
+[Level "intermediate"]
+[Order "35"]
+[Family "Four Knights Game"]
+[Summary "Both sides bring out their knights first, and White then plays Bb5, the Spanish Four Knights. It is a classical, low-risk way to meet 1...e5 that gives White easy development and a comfortable, lasting game."]
+[Ideas "Knights before bishops: Nf3 and Nc3 control the centre and defend e4 | Bb5 puts pressure on the c6 knight, the piece that guards e5 | Castle early, back up e4 with d3, then pin the f6 knight with Bg5 | If Black gives up a bishop for the c3 knight, the doubled c-pawns support a strong d4 | Against the Rubinstein, White can take the e5 pawn but must expect a fierce attack in return"]
+[Line "Symmetrical Variation"]
+[Plans "Hold the d4-e4 centre and look for d5, which gains space and kicks the e6 knight. Push a4 to take queenside space. The two bishops grow stronger as the position opens."]
+
+{The classic main line: Black copies every white move until White breaks the symmetry with Bg5.}
+1. e4 {Take the centre and open lines for the queen and the f1 bishop. [%cal Ge2e4]} e5 {Black claims an equal share of the centre.}
+2. Nf3 {Develop with a threat: the knight attacks e5, so Black has to defend it. [%cal Gf3e5]} Nc6 {Defends e5 and develops.}
+3. Nc3 {The Four Knights move. The knight defends e4 and covers d5, and White keeps the bishop's choice for later. [%csl Ge4,Gd5]} Nf6 {Black does the same, and now all four knights are out.}
+4. Bb5 {The Spanish Four Knights. The bishop pins nothing, but it presses on the c6 knight, the only piece guarding e5. [%cal Gb5c6]} Bb4 {Black copies the idea and presses on the c3 knight, which guards e4.}
+5. O-O {King to safety first. The c3 knight still covers e4, so there is no hurry to guard it with a pawn.} O-O
+6. d3 {A solid pawn guard for e4, and it opens the c1 bishop's diagonal towards g5. [%cal Gc1g5]} d6 {Black supports e5 and opens the c8 bishop.}
+7. Bg5 {Breaks the symmetry. The bishop pins the f6 knight to the queen on d8, so the knight can't move without losing the queen. [%cal Gg5d8]} Bxc3 {Black gives up the bishop to double White's c-pawns.}
+8. bxc3 {Recapture towards the centre. The pawn on c3 will support d4, and White now owns the bishop pair. The b-file is half-open for a rook too.} Qe7 {The queen clears d8 for the c6 knight. The f6 knight is still pinned, now to the queen on e7, but Black plans to challenge the g5 bishop.}
+9. Re1 {The rook backs up e4, so White can push d4 next without worrying about the e4 pawn.} Nd8 {The knight heads for e6, where it will hit the g5 bishop. [%cal Gd8e6]}
+10. d4 {Now the doubled c-pawn earns its keep: c3 supports d4 and White has a broad centre. [%csl Gd4,Ge4]} Ne6 {The knight attacks the g5 bishop and the d4 pawn at the same time.}
+11. Bc1 {Keep the bishop pair rather than trade it. From c1 the bishop can later come out to a3 or g5, depending on where the play goes.} c5 {Black hits d4 and grabs space on the queenside.}
+12. Bf1 {With the c6 knight gone, the bishop has nothing to press on b5, and ...a6 would kick it anyway. On f1 it is safe and guards the king. [%cal Gb5f1]} *
+
+[Line "Rubinstein Variation"]
+[Plans "White is an exchange and two pawns up, but the e3 bishop is pinned to the king. Castle or play c3 at once to blunt the d4 knight, then give back material if needed to untangle."]
+
+{Black's sharpest reply: a knight jump to d4 that offers the e5 pawn for quick development.}
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Nd4 {The Rubinstein. The knight attacks the b5 bishop and the f3 knight, and leaves e5 unguarded on purpose. [%cal Rd4b5,Rd4f3]}
+5. Bc4 {Keep the bishop and point it at f7, the square only Black's king defends. [%cal Gc4f7]} Bc5 {Develops and guards the d4 knight. Black is happy to give up the e5 pawn for speed.}
+6. Nxe5 {Take the free pawn. The knight and the c4 bishop now both hit f7, so Nxf7 is a threat. [%cal Ge5f7,Gc4f7]} Qe7 {Black guards f7 and attacks the e5 knight.}
+7. Nf3 {The knight retreats to f3, where the queen and the g-pawn defend it. White is a clean pawn up.} d5 {Black gives a second pawn to open lines: d5 hits the c4 bishop and the e4 pawn. [%cal Rd5c4,Rd5e4]}
+8. Bxd5 {Take it with the bishop. On d5 it is guarded by both the c3 knight and the e4 pawn. [%csl Gd5]} Bg4 {Pins the f3 knight to the White queen. Black is two pawns down, but every piece is joining the attack. [%cal Rg4d1]}
+9. d3 {Backs up e4 and opens the c1 bishop, so White can finish developing.} O-O-O {Black's king goes to safety and the d8 rook joins the attack on the d5 bishop. [%cal Rd8d5]}
+10. Be3 {Develop with a purpose: the bishop challenges the d4 knight and completes White's minor-piece development. [%cal Ge3d4]} Nxd5 {Black takes the d5 bishop.}
+11. Nxd5 {Recapture with the knight, which now attacks the e7 queen. Keeping the e4 pawn in place also keeps the e-file closed for one more move. [%cal Gd5e7]} Rxd5 {Black gives up the rook for the knight to remove the piece that attacks the queen.}
+12. exd5 {Take the rook. White is an exchange and two pawns up, but the e-file is now open, so the e3 bishop is pinned to the king by the e7 queen. Masters score this about evenly: White's material against Black's attack. [%csl Re3]} *
+
+[Line "4...Bd6 system"]
+[Plans "Line up Qd2 behind the e3 bishop to aim at h6, and keep the b5 bishop flexible: it can drop back to c4 and a2 if Black plays ...a6. Look for d4 only when it is well prepared."]
+
+{A quieter choice: Black guards e5 with the bishop and plans a slow, solid game.}
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bd6 {The bishop guards e5 directly, so Black never has to worry about Bxc6 followed by Nxe5. The cost is that it blocks Black's d-pawn for now. [%cal Gd6e5]}
+5. O-O {Castle first, as in the main line. White keeps all options in the centre.} O-O
+6. d3 {Backs up e4 with a pawn and opens the c1 bishop.} h6 {Stops Bg5, the pin White used in the main line. [%csl Gg5]}
+7. a3 {Takes b4 away from Black's bishop and knight, and makes room for White's bishop to retreat to a2 later. [%csl Gb4]} Re8 {The rook supports e5 and prepares ...Bf8, which would free the d-pawn.}
+8. Be3 {Develops and covers d4 and c5, the squares Black's knight and bishop would like. Next, Qd2 lines up with this bishop against h6. [%cal Ge3h6]} *

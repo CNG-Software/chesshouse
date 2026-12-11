@@ -7,7 +7,7 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 ## Phase A: The trainer (current)
 
 - [x] Content pipeline: annotated PGN → typed lessons, Lichess catalog (CC0), `check-openings` with mutation tests
-- [x] 22 openings, 66 lines: 10 for White, 6 against 1.e4, 6 against 1.d4
+- [x] 40 openings, 120 lines: 18 for White, 10 against 1.e4, 12 against 1.d4
 - [x] Learn (guided walkthrough), Drill (from memory), Review (FSRS spaced repetition), Explore (catalog + board)
 - [x] Progress in localStorage through `lib/progress.ts`; `check-progress`
 - [x] Browser playthrough at desktop width and 375px
@@ -31,7 +31,9 @@ Review every explanation (start with the lines flagged in the pivot summary), ad
 - [x] Repertoire drill (`/review/repertoire`): the opponent picks one of your starred lines; you recognise it
 - More openings, in waves of about 8 (full lessons for the ~40 most-played openings; each wave audited with `pnpm audit:theory` and reviewed by the owner):
     - [x] Wave 1: Petrov's, Pirc, Queen's Gambit Declined, Slav, Grünfeld, Dutch, Catalan, Réti
-    - [ ] Wave 2 onward: pick from Alekhine, Modern, Philidor, Semi-Slav, Queen's Indian, Benoni, Benko, Bogo-Indian, King's Indian Attack, Bird, King's Gambit, Evans Gambit, Smith-Morra, Two Knights
+    - [x] Waves 2-4 together (multi-agent, each file checked against the board by a second agent): Alekhine, Modern, Philidor, Two Knights (as Black), Semi-Slav, Queen's Indian, Benoni, Bogo-Indian, Benko Gambit, Queen's Gambit Accepted, King's Indian Attack, Bird, Four Knights, King's Gambit, Trompowsky, Colle, Smith-Morra Gambit, Evans Gambit
+    - [x] Search on the Openings page
+    - [ ] Next: short lessons for sidelines and early deviations instead of more full openings
     - [x] Review pages fetch lessons on demand, so the page size doesn't grow with the catalog
 - Sidelines: what to do when the opponent leaves the book early
 - Move statistics or engine evaluation. Decide the licence first: Stockfish is GPL-3.0, and the Lichess explorer API has its own terms.

@@ -1,0 +1,44 @@
+[Opening "King's Gambit"]
+[Side "white"]
+[Level "intermediate"]
+[Order "36"]
+[Family "King's Gambit"]
+[Summary "White offers the f-pawn on move two to open the f-file and build a big centre with d4. Top players treat it as risky, but at club level it leads to sharp, attacking games where Black has to know what to do."]
+[Ideas "2.f4 offers a pawn to pull Black's e-pawn away from the centre | Nf3 first: it develops and stops ...Qh4+ before it becomes dangerous | d4 and Bxf4 win back central control and often the pawn | Castle short so the rook joins the attack down the half-open f-file | Be honest about the cost: masters score worse with White here than after 2.Nf3"]
+[Line "Kieseritzky Gambit"]
+[Plans "Bring the queen to e2 to pin the e4 knight against Black's king, then develop with Nc3 or Nd2 and castle long if needed. White is a pawn down, so play for quick development and the open e- and f-files rather than material."]
+
+{Black takes the pawn and tries to keep it with ...g5. White hits back at once with h4 and a knight jump to e5.}
+1. e4 {Claim the centre and open lines for the queen and the light-squared bishop.} e5 {Black meets the centre pawn head on.}
+2. f4 {The King's Gambit. White offers a pawn to deflect Black's e5 pawn and then take the centre with d4. Masters consider it playable but objectively a little risky. [%cal Gf4e5]} exf4 {Accepting is the most popular answer. Black is a pawn up and White's king is a bit exposed.}
+3. Nf3 {Develop the knight and stop ...Qh4+, which would be awkward now that the f-pawn has gone. [%cal Gf3h4]} g5 {Black defends the f4 pawn with another pawn and hopes to keep the extra material.}
+4. h4 {Strike at the g5 pawn before Black can support it with ...Bg7 and ...h6. This loosens Black's kingside pawn chain. [%cal Gh4g5]} g4 {Black pushes on and attacks the knight rather than give up the chain.}
+5. Ne5 {The Kieseritzky Gambit. The knight jumps to a strong central square, where it eyes g4, f7 and d7. [%csl Gg4,Gf7]} Nf6 {The Berlin Defence. Black develops and attacks the e4 pawn straight away.}
+6. d4 {Take the centre and support the e5 knight. It also opens the c1 bishop's path towards f4. [%cal Gc1f4]} d6 {Black kicks the knight away from e5.}
+7. Nd3 {The knight retreats to a square where it attacks the f4 pawn. [%cal Gd3f4]} Nxe4 {Black grabs the e4 pawn. In return the knight now stands on the e-file in front of Black's uncastled king.}
+8. Bxf4 {Win back one pawn and develop the bishop at the same time. Next Qe2 pins the e4 knight to Black's king, and White's lead in development makes up for the missing pawn. [%cal Gd1e2,Ge2e8]} *
+
+[Line "Falkbeer, 3...exf4"]
+[Plans "Play Nc4 to trade off Black's strong bishop on d6, then win back the f4 pawn with Bxf4 or Nb3 and Bxf4. The d4 pawn gives White a small but lasting edge in the centre."]
+
+{Black ignores the offer and hits back in the centre with ...d5. White takes, and the game becomes an open fight with equal material.}
+1. e4 e5 2. f4 d5 {The Falkbeer Countergambit. Black answers a central strike with one of their own.}
+3. exd5 {Take the pawn. Leaving it lets Black play ...dxe4 with a fine game. [%cal Ge4d5]} exf4 {Black now accepts the gambit too. The position resembles the King's Gambit Accepted.}
+4. Nf3 {Develop and stop ...Qh4+ before it becomes a nuisance. [%cal Gf3h4]} Nf6 {Black develops and attacks the d5 pawn.}
+5. Bb5+ {Develop with check. Black has to block, and the d5 pawn gets a moment's rest. [%cal Gb5e8]} c6 {Black blocks and offers a pawn to open lines.}
+6. dxc6 {Take it rather than let Black capture on d5. Once Black recaptures, material is level.} Nxc6 {Black recaptures and develops at the same time.}
+7. d4 {Grab the centre and open the c1 bishop's diagonal towards the f4 pawn. [%cal Gc1f4]} Bd6 {Black defends the f4 pawn with the bishop.}
+8. O-O {King to safety. The rook arrives on f1, behind the knight on the half-open f-file.} O-O {Black also castles.}
+9. Nbd2 {The knight heads for c4, where it can trade off the d6 bishop that guards f4. Once that bishop is gone the pawn should fall. [%cal Gd2c4,Gc4d6]} *
+
+[Line "Classical Declined, 2...Bc5"]
+[Plans "Castle short now that the c5 bishop is gone, then play Qe1 or c3 and push f5 or fxe5 to open the f-file. The bishop pair is a long-term asset in the open positions that follow."]
+
+{Black declines the pawn and puts a bishop on the a7-g1 diagonal, so White cannot castle short easily.}
+1. e4 e5 2. f4 Bc5 {The Classical Declined. The bishop eyes g1 and keeps White's king in the centre for now. [%cal Rc5g1]}
+3. Nf3 {Develop and attack the e5 pawn. It also stops ...Qh4+. [%cal Gf3e5]} d6 {Black defends e5 with a pawn.}
+4. Nc3 {Develop and add a guard to e4 and d5.} Nf6 {Black develops and adds pressure on e4.}
+5. Bc4 {The bishop aims at f7 and takes the a2-g8 diagonal. [%cal Gc4f7]} Nc6 {Black develops the queenside knight.}
+6. d3 {Support e4 and the c4 bishop, and open the c1 bishop. White builds slowly before opening the f-file.} Bg4 {Black pins the f3 knight against the queen.}
+7. Na4 {Attack the c5 bishop. Removing it from the a7-g1 diagonal is the key to castling short. [%cal Ga4c5]} Bb6 {Black keeps the bishop on the diagonal, so White simply takes it.}
+8. Nxb6 {Trade the knight for Black's best bishop. White gets the bishop pair and can now castle safely.} *

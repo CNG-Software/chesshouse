@@ -1,12 +1,14 @@
 "use client";
 
 // The openings, shelved the way a repertoire is built: one for White, one against 1.e4,
-// one against 1.d4. Two segmented controls narrow the list by side and level. Each option
-// shows how many openings it would leave, and the choice is kept in the URL (?side=&level=)
-// so it survives Back and can be shared.
+// one against 1.d4. A search box and segmented controls narrow the list by name, side and
+// level. Each option shows how many openings it would leave, and the choice is kept in the URL
+// (?q=&mine=&side=&level=) so it survives Back and can be shared.
 import { useEffect, useState } from "react";
+import { Search, X } from "lucide-react";
 import { OpeningRow } from "@/components/openings/opening-row";
 import { RepertoirePanel } from "@/components/openings/repertoire-panel";
+import { Input } from "@/components/ui/input";
 import { repertoireSlugs, useProgress } from "@/lib/progress";
 import type { OpeningSummary } from "@/lib/summaries";
 import { cn } from "@/lib/utils";
@@ -26,11 +28,23 @@ const BLURB: Record<string, string> = {
 
 const sideOk = (o: OpeningSummary, side: Side) => side === "all" || o.side === side;
 const levelOk = (o: OpeningSummary, level: Level) => level === "all" || o.level === level;
+// Case- and accent-insensitive, so "grunfeld" finds the Grünfeld and "reti" the Réti.
+const fold = (s: string) =>
+    s
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+const queryOk = (o: OpeningSummary, q: string) =>
+    !q ||
+    [o.name, ...o.lines.flatMap((l) => [l.name, l.catalogName])].some((t) =>
+        fold(t).includes(fold(q.trim())),
+    );
 
 export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     const [side, setSide] = useState<Side>("all");
     const [level, setLevel] = useState<Level>("all");
     const [mine, setMine] = useState(false); // only the learner's starred openings
+    const [query, setQuery] = useState("");
     const all = shelves.flatMap((s) => s.items);
     const starred = new Set(repertoireSlugs(useProgress()));
 
@@ -42,16 +56,20 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
         if (s && SIDES.includes(s)) setSide(s);
         if (l && LEVELS.includes(l)) setLevel(l);
         if (q.get("mine") === "1") setMine(true);
+        setQuery(q.get("q") ?? "");
     }, []);
 
-    function update(next: { side?: Side; level?: Level; mine?: boolean }) {
+    function update(next: { side?: Side; level?: Level; mine?: boolean; query?: string }) {
         const s = next.side ?? side;
         const l = next.level ?? level;
         const m = next.mine ?? mine;
+        const text = next.query ?? query;
         setSide(s);
         setLevel(l);
         setMine(m);
+        setQuery(text);
         const q = new URLSearchParams();
+        if (text.trim()) q.set("q", text.trim());
         if (m) q.set("mine", "1");
         if (s !== "all") q.set("side", s);
         if (l !== "all") q.set("level", l);
@@ -61,9 +79,10 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
 
     const mineOk = (o: OpeningSummary, m: boolean) => !m || starred.has(o.slug);
     const count = (s: Side, l: Level, m = mine) =>
-        all.filter((o) => sideOk(o, s) && levelOk(o, l) && mineOk(o, m)).length;
+        all.filter((o) => sideOk(o, s) && levelOk(o, l) && mineOk(o, m) && queryOk(o, query))
+            .length;
     const shown = count(side, level);
-    const filtered = side !== "all" || level !== "all" || mine;
+    const filtered = side !== "all" || level !== "all" || mine || query.trim() !== "";
     // The White shelf holds White's openings; the other two are Black's replies.
     const visibleShelves = shelves.filter(
         (shelf) => side === "all" || (shelf.id === "white") === (side === "white"),
@@ -72,7 +91,31 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     return (
         <>
             <RepertoirePanel shelves={shelves} />
-            <div className="mt-8 grid gap-x-5 gap-y-3 sm:grid-cols-[auto_1fr] sm:items-center">
+            <label className="relative mt-8 block max-w-md">
+                <span className="sr-only">Find an opening</span>
+                <Search
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                />
+                <Input
+                    type="search"
+                    value={query}
+                    onChange={(e) => update({ query: e.target.value })}
+                    placeholder="Find an opening or line, like Najdorf"
+                    className="pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+                />
+                {query && (
+                    <button
+                        type="button"
+                        onClick={() => update({ query: "" })}
+                        aria-label="Clear search"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <X className="size-4" aria-hidden />
+                    </button>
+                )}
+            </label>
+            <div className="mt-5 grid gap-x-5 gap-y-3 sm:grid-cols-[auto_1fr] sm:items-center">
                 <Segmented
                     name="mine"
                     label="Show"
@@ -130,7 +173,9 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                 {filtered && (
                     <button
                         type="button"
-                        onClick={() => update({ side: "all", level: "all", mine: false })}
+                        onClick={() =>
+                            update({ side: "all", level: "all", mine: false, query: "" })
+                        }
                         className="rounded px-1 text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         Clear filters
@@ -139,7 +184,11 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
             </p>
 
             {visibleShelves.map((shelf) => {
-                const items = shelf.items.filter((o) => levelOk(o, level) && mineOk(o, mine));
+                const items = shelf.items.filter(
+                    (o) => levelOk(o, level) && mineOk(o, mine) && queryOk(o, query),
+                );
+                // While searching, shelves without a match are left out.
+                if (query.trim() && items.length === 0) return null;
                 return (
                     <section key={shelf.id} className="mt-10" aria-labelledby={`shelf-${shelf.id}`}>
                         <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-3">
@@ -175,6 +224,18 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                     </section>
                 );
             })}
+            {query.trim() && shown === 0 && (
+                <p className="mt-10 text-muted-foreground">
+                    No opening or line matches “{query.trim()}”.{" "}
+                    <button
+                        type="button"
+                        onClick={() => update({ query: "" })}
+                        className="rounded text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        Clear search
+                    </button>
+                </p>
+            )}
         </>
     );
 }

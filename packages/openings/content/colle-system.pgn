@@ -1,0 +1,46 @@
+[Opening "Colle System"]
+[Side "white"]
+[Level "beginner"]
+[Order "38"]
+[Family "Queen's Pawn Game: Colle System | Indian Defense: Colle System"]
+[Summary "White builds the same calm set-up against almost anything: d4, Nf3, e3, Bd3, castle and Nbd2. Then White chooses between the e4 break and the Zukertort plan with b3, Bb2 and a knight on e5."]
+[Ideas "The same piece set-up against almost every Black defence | The bishop on d3 aims at h7, the target of a later kingside attack | Nbd2 prepares the central break e4 | With b3 and Bb2, a knight on e5 backed by f4 leads the attack"]
+[Line "Zukertort against ...c5"]
+[Plans "Back up the e5 knight with f4, then bring the queen or a rook to the kingside with Qf3 or Rf3. If the centre opens, the b2 bishop wakes up on the long diagonal towards g7."]
+
+{The plan strong players use most: a double set-up with Bd3 and Bb2, then a knight jump to e5.}
+1. d4 {Take the centre and open a path for the dark-squared bishop. [%cal Gd2d4]} d5 {Black claims an equal share of the centre.}
+2. Nf3 {Develop the knight to its best square, where it guards d4 and watches e5. [%cal Gf3e5]} Nf6 {Black develops and keeps an eye on e4.}
+3. e3 {The Colle move. It supports d4 and opens the way for the f1 bishop, at the cost of shutting in the c1 bishop for now. [%cal Gf1d3]} e6 {Black copies the solid set-up and frees the f8 bishop.}
+4. Bd3 {The bishop's best square. It controls e4 and points at h7, Black's future weak spot after castling. [%cal Gd3h7]} c5 {Black hits d4 at once, the most active reply.}
+5. b3 {The Zukertort idea: the shut-in c1 bishop will come out on b2 instead. [%cal Gc1b2]} Nc6 {Black adds a second attacker on d4.}
+6. O-O {King to safety. d4 is still well defended by the e3 pawn and the f3 knight.} Bd6 {The bishop aims down the diagonal at h2.}
+7. Bb2 {The bishop takes the long diagonal. Right now it defends d4; if the centre opens later, it bears down on g7. [%cal Gb2d4]} O-O
+8. Nbd2 {The knight develops without blocking the c-pawn and covers the e4 and c4 squares, so Black's pieces can't settle there.} b6 {Black prepares ...Bb7, mirroring White's bishop.}
+9. a3 {A small but useful move. It stops ...Nb4, which would chase the d3 bishop or trade it off. [%csl Gb4]} Bb7 {Both sides have finished developing.}
+10. Ne5 {The Zukertort knight. It sits on e5 protected by the d4 pawn, and next comes f4 to make it rock-solid before White turns to the kingside. [%cal Gf2f4] [%csl Ge5]} *
+
+[Line "Traditional Colle with e4"]
+[Plans "Push e5 when it drives the f6 knight away, so the d3 bishop and queen can aim at h7. Bring a rook to e1 or d1. If the pawns trade on d5 and Black recaptures with the e-pawn, the d5 pawn is isolated and becomes a target."]
+
+{The classical Colle: White builds a small triangle of pawns and then breaks with e4.}
+1. d4 d5 2. Nf3 Nf6 3. e3
+c5 {Black strikes at d4 straight away.}
+4. c3 {Support d4 with another pawn. The c3-d4-e3 triangle is the base of the Colle, and after ...cxd4 exd4 the c3 pawn still backs up d4. [%cal Gc3d4]} e6 {Black opens the f8 bishop.}
+5. Nbd2 {The knight goes to d2 to back up the e4 break, which is the whole point of this set-up. [%cal Ge3e4]} Nc6 {Black develops and adds pressure on d4.}
+6. Bd3 {The bishop also eyes e4 and h7. Now both the knight and the bishop support the e4 push. [%cal Gd3h7]} Bd6 {Black mirrors White and aims at h2.}
+7. O-O {King to safety before the centre opens.} O-O
+8. dxc5 {Trade first. The black bishop has to move again, and once White plays e4 there is no ...cxd4 to break up the centre.} Bxc5 {Black recaptures, and the bishop stands actively on c5.}
+9. e4 {The Colle break. It hits d5 and threatens e5, which would kick the f6 knight and open the bishop's path to h7. [%cal Ge4e5,Gd3h7]} Qc7 {The queen covers e5 to stop the push, and lines up on h2, which the f3 knight guards.}
+10. Qe2 {The queen backs up e4 and gets ready to support e5. White keeps the central tension and finishes developing with Re1 or Rd1 next.} *
+
+[Line "Slav set-up with ...Bg4"]
+[Plans "Choose a central break: c4 to hit d5, or Re1 and e4 with the queen moving off d1 to escape the pin. Black's position is very solid, so be patient and finish developing first."]
+
+{Black builds a solid wall with ...c6 and develops the light-squared bishop outside the pawn chain before playing ...e6.}
+1. d4 d5 2. Nf3 Nf6 3. e3
+c6 {A Slav-style set-up: d5 is supported and the c8 bishop can still come out.}
+4. Bd3 {The usual Colle square. The bishop eyes e4 and h7.} Bg4 {The bishop pins the f3 knight to the queen on d1. [%cal Rg4d1]}
+5. Nbd2 {The knight now protects f3. If Black takes on f3, White recaptures with a knight and keeps the pawns intact. [%cal Gd2f3]} Nbd7 {Black prepares ...e5 or ...e6 and keeps the position flexible.}
+6. h3 {Ask the bishop a question: give up the bishop pair on f3, or retreat and keep the pin from h5.} Bh5 {Black keeps the bishop and the pin.}
+7. O-O {Castle and get the king safe before deciding on the centre. The pin is annoying but not dangerous, since the queen can step aside later.} *

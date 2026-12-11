@@ -1,0 +1,42 @@
+[Opening "Evans Gambit"]
+[Side "white"]
+[Level "intermediate"]
+[Order "40"]
+[Family "Italian Game: Evans Gambit"]
+[Summary "White gives up the b-pawn to win time: c3 and d4 follow with tempo, building a big centre while Black's bishop is chased around. Masters consider it sound but not winning, because Black can hand the pawn back and reach an equal game."]
+[Ideas "4.b4 lures the bishop away so c3 and d4 come with gain of time | Use the open lines: Qb3 with the c4 bishop aims at f7, and Ba3 can stop Black castling | Development and the initiative matter more than the pawn | Expect Black to give the pawn back; the fight is about who is more active afterwards"]
+[Line "Main line, 5...Ba5"]
+[Plans "Keep Black's king in the centre: the a3 bishop covers f8, so castling short is off. Bring a rook to d1 for the open d-file and look for Nc4 or Bb5 to add pressure, while watching for ...Na5 hitting the queen and bishop."]
+
+{The most common answer: Black takes the pawn and keeps the bishop on the a5-e1 diagonal.}
+1. e4 {Take the centre and open lines for the queen and the light-squared bishop. [%cal Ge2e4]} e5 {Black claims an equal share of the centre.}
+2. Nf3 {Develops and attacks e5 at once, so Black has to defend it. [%cal Gf3e5]} Nc6 {Defends e5 and develops.}
+3. Bc4 {The bishop aims at f7, the square only Black's king protects. [%cal Gc4f7]} Bc5 {Black develops the same way and eyes f2.}
+4. b4 {The Evans Gambit. White offers a pawn so the bishop has to move again, and then c3 and d4 come with gain of time. [%cal Gb4c5]} Bxb4 {Taking is the usual reply: a free pawn, and the bishop is not in danger yet.}
+5. c3 {Hits the bishop and prepares d4. This is the point of the gambit: White builds the centre while Black's bishop moves a third time. [%cal Gc3b4,Gc3d4]} Ba5 {The bishop steps back but stays active: from a5 it eyes c3 and keeps out of the way of White's centre pawns.}
+6. d4 {Strikes at e5 straight away and opens the c1 bishop's diagonal. White now has the centre and much faster development. [%cal Gd4e5]} d6 {Black defends e5 calmly instead of opening the centre with ...exd4.}
+7. Qb3 {The queen lines up behind the c4 bishop against f7, and it also attacks b7. [%cal Gb3f7,Gb3b7]} Qd7 {Covers f7 along the seventh rank, so the battery hits a defended pawn.}
+8. dxe5 {Opens the centre while Black's king is still on e8, and the e5 pawn now hits d6. [%cal Ge5d6]} Bb6 {The bishop drops back to b6, where it is safer and aims at f2.}
+9. Nbd2 {Develops the last minor piece. On d2 the knight guards the c4 bishop, the b3 queen and the e4 pawn. [%csl Ge4,Gc4]} dxe5 {Black takes on e5 and is a pawn up again.}
+10. Ba3 {The bishop takes the long a3-f8 diagonal and covers f8, so Black can no longer castle short. White's lead in development is the compensation for the pawn. [%cal Ga3f8] [%csl Rf8]} *
+
+[Line "Anderssen Variation, 5...Be7"]
+[Plans "Material is level, so play for activity: Rd1 on the d-file, Nd2 and Nc4 or Bf4 to develop, and use the fact that Black's a5 knight is far from the kingside. Keep the queen on a4 while it guards e4."]
+
+{Black retreats the bishop to e7, a safer square, and then chases White's bishop with the knight.}
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Be7 {The bishop goes back to e7, a quiet square where it is safe from further kicks and helps guard the kingside.}
+6. d4 {Take the centre and attack e5, exactly the plan the gambit prepared. [%cal Gd4e5]} Na5 {Black hits the c4 bishop with the knight, so White has to decide where it goes. [%cal Ra5c4]}
+7. Be2 {Keeps the bishop and avoids the trade. On e2 it is safe and still supports the centre.} d6 {Black supports e5 and opens the c8 bishop.}
+8. Qa4+ {Check along the a4-e8 diagonal, and the queen also attacks the a5 knight. [%cal Ga4e8,Ga4a5]} c6 {The pawn blocks the check. Now Black's queen on d8 guards the a5 knight along the diagonal.}
+9. dxe5 {Opens the centre to get at Black's king and the loose pieces. [%cal Ge5d6]} dxe5 {Black takes back.}
+10. Nxe5 {Wins back the pawn, so material is now level. White has the freer game, and Black's knight on a5 is out of play. [%csl Ra5]} Nf6 {Black develops and attacks e4.}
+11. O-O {Castle. The e4 pawn is safe for now: the queen on a4 guards it along the fourth rank. [%cal Ga4e4]} *
+
+[Line "Declined, 4...Bb6"]
+[Plans "Black has declined the pawn and kept a solid position, which scores well for Black at master level. Aim for a normal Italian-style game: castle, play d3, and take on b6 with the knight if it gives you the bishop pair."]
+
+{Black refuses the gambit and keeps the bishop on b6, avoiding all of White's tempo moves.}
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 {Black declines: the bishop stays on the a7-g1 diagonal and White's b-pawn now looks a little loose.}
+5. a4 {Threatens a5, which would leave the bishop short of squares: the a7 pawn blocks its retreat and the b4 pawn covers c5. [%cal Ga4a5] [%csl Rb6]} a6 {Black gives the bishop a way out: if White plays a5, it can now retreat to a7.}
+6. Nc3 {Develops and guards e4. The knight also eyes d5. [%cal Gc3d5]} Nf6 {Black develops and attacks e4, which the c3 knight defends.}
+7. Nd5 {Jumps into the centre and attacks both the f6 knight and the b6 bishop. White would take on b6 to win the bishop pair. [%cal Gd5b6,Gd5f6]} *

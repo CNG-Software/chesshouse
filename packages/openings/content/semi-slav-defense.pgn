@@ -1,0 +1,54 @@
+[Opening "Semi-Slav Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "27"]
+[Family "Semi-Slav Defense"]
+[Summary "Black props up d5 with pawns on both c6 and e6, building a wall in the centre and accepting a shut-in c8 bishop for now. Behind that wall Black is ready to take on c4 at the right moment, hold the pawn with ...b5 and hit back with ...c5, which makes it one of the sharpest and most respected answers to 1.d4."]
+[Ideas "Pawns on c6 and e6 give d5 double support, so White's centre can't push Black around | Take on c4 only after White's f1 bishop has moved, so it has to move a second time | ...b5 gains time on the c4 bishop and opens b7 for Black's light-squared bishop | ...c5 is the freeing break: it hits d4 and opens the long diagonal for the b7 bishop | Against 5.Bg5, ...h6 asks the bishop to decide at once"]
+[Line "Meran Variation"]
+[Plans "Castle long or keep the king in the centre for a while, use the half-open f-file and the d6 bishop and queen aimed at h2, and push ...c4 and ...Nc5 to put a knight on d3. Watch the e6 pawn: it is Black's main weakness."]
+
+{The classic Meran: Black takes on c4, gains time with ...b5 and breaks with ...c5.}
+1. d4 d5 {A pawn on d5 takes a share of the centre and gives the c8 bishop a way out later.}
+2. c4 {White challenges d5 from the side.} c6 {Supports d5 with a pawn, so Black keeps a pawn in the centre whatever White does on c4.}
+3. Nf3 Nf6 {Develops and adds a second guard to d5.}
+4. Nc3 e6 {The Semi-Slav. Now d5 is held by two pawns, a rock-solid centre. The cost is that the c8 bishop is shut in for now, so Black will free it with ...b5 and ...Bb7. [%csl Gc6,Gd5,Ge6]}
+5. e3 {White opens the f1 bishop and supports d4, keeping things calm.} Nbd7 {Develops toward the centre. The knight guards the f6 knight and prepares the freeing breaks ...c5 and ...e5. [%cal Gd7c5,Gd7e5]}
+6. Bd3 {White develops the bishop, but if Black now takes on c4, it will have to move a second time.} dxc4 {The point of waiting: White's bishop has just moved to d3, and now it must move again to win the pawn back. Black gains a free move. [%cal Gd5c4]}
+7. Bxc4 b5 {The Meran move. It kicks the bishop with tempo and clears b7, so the c8 bishop finally gets a home. [%cal Gb5c4]}
+8. Bd3 Bb7 {The bishop goes to the long diagonal. The c6 pawn still blocks it, but once ...c5 comes it will aim straight at e4 and the kingside. [%cal Gb7e4]}
+9. O-O a6 {Prepares ...c5. The b5 pawn is attacked by the c3 knight and the d3 bishop, and right now only the c6 pawn defends it, so Black adds the a-pawn first. [%csl Gb5]}
+10. e4 {White grabs the centre at once.} c5 {The key break. It hits d4 and opens the long diagonal, so the b7 bishop now attacks e4. [%cal Gc5d4,Gb7e4]}
+11. d5 {White pushes past and blocks the bishop with a pawn on d5.} Qc7 {The queen covers e5, so White can't push e4-e5 to kick the f6 knight. It also lines up on the diagonal toward h2. [%cal Gc7h2]}
+12. dxe6 {White opens the position while Black's king is still in the centre.} fxe6 {Recaptures toward the centre. The pawns on e6 and c5 control d5 and d4, and the f-file is half open for a rook.}
+13. Bc2 {Steps away from ...c4, which would hit the bishop on d3.} Bd6 {Develops with an idea: the bishop and the queen behind it both aim at h2, next to White's king. [%cal Gd6h2]}
+14. Ng5 {The knight attacks e6, threatening Nxe6 with a hit on the queen, and it also eyes h7. [%cal Rg5e6]} Nf8 {The knight drops back to guard both e6 and h7. Black stays solid and keeps all the active ideas for later. [%csl Ge6,Gh7]} *
+
+[Line "Anti-Moscow Gambit"]
+[Plans "Finish development with ...c5 and ...Qb6, then castle long, since the kingside pawns have moved. Black is a pawn up, so trading pieces suits Black, while White wants to keep attacking."]
+
+{White pins the f6 knight and, after ...h6, keeps the pin with Bh4. Black grabs a pawn and holds it.}
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6
+5. Bg5 {Pins the f6 knight to the queen on d8. [%cal Rg5d8]} h6 {Asks the bishop a question right away: take on f6 and give Black the two bishops, or retreat and stay in the pin.}
+6. Bh4 {The most popular reply. White keeps the pin and offers a pawn.} dxc4 {Black takes the pawn. White's bishop is far away on h4, so it can't help win c4 back quickly.}
+7. e4 {White's compensation: a big pawn centre and fast development.} g5 {Breaks the pin for good and pushes the bishop away. Black loosens the kingside, so the king will usually go long.}
+8. Bg3 b5 {Holds the extra pawn on c4. Masters have tested this for decades and consider it fully sound for Black, though very sharp. [%cal Gb5c4]}
+9. Be2 Bb7 {Develops to the long diagonal. The c6 pawn blocks it for now, but after ...c5 the bishop will hit e4.}
+10. O-O Nbd7 {Develops and guards the f6 knight. The knight also supports the ...c5 break.}
+11. Ne5 {White jumps in, attacking d7, f7 and the c4 pawn.} Bg7 {Develops and gets ready to castle. The bishop on g7 is behind the f6 knight, but it will press on the long diagonal as soon as that knight moves.}
+12. Nxd7 Nxd7 {Recapture with the f6 knight. That clears the diagonal, so the g7 bishop now hits d4. [%cal Gg7d4]}
+13. Bd6 {The bishop lands deep in Black's camp and covers f8, so Black can't castle short for now.} a6 {Secures b5, which the c3 knight attacks, so Black can play ...c5 next without losing the pawn. [%csl Gb5]} *
+
+[Line "Anti-Meran"]
+[Plans "Keep the c-file in mind: after an exchange on c5 or d4, the rook on c8 faces White's queen. Use the b7 bishop's new diagonal toward f3 and g2, and keep the d6 bishop ready to swing to the kingside."]
+
+{White plays Qc2 before Bd3, so Black can't win a tempo with ...dxc4 right away. Black develops calmly and waits.}
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6
+5. e3 Nbd7
+6. Qc2 {The most played move. White prepares e4 and keeps the f1 bishop at home, so ...dxc4 won't gain a tempo yet.} Bd6 {The bishop takes its best square, where it controls e5 and aims at h2. [%cal Gd6h2]}
+7. Bd3 O-O {King to safety before anything opens up.}
+8. O-O dxc4 {Now that the bishop has moved to d3, the same trick works: White has to spend another move on it to win the pawn back.}
+9. Bxc4 b5 {Kicks the bishop with tempo and clears b7 for the c8 bishop.}
+10. Bd3 Bb7 {Develops to the long diagonal. It waits behind the c6 pawn until ...c5.}
+11. a3 {Stops ...b4, which would chase the c3 knight away from the centre.} Rc8 {The rook goes behind the c-pawn. After ...c5 and an exchange, the c-file opens toward White's queen on c2. [%cal Gc8c2]}
+12. Rd1 {The rook backs up d4 and gets ready for the d-file to open.} c5 {The freeing break. It hits d4 and clears the long diagonal, so the b7 bishop now aims at the f3 knight and g2. [%cal Gc5d4,Gb7f3]} *

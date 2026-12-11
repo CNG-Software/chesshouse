@@ -1,0 +1,46 @@
+[Opening "Benko Gambit"]
+[Side "black"]
+[Level "intermediate"]
+[Order "31"]
+[Family "Benko Gambit"]
+[Summary "Black gives up a pawn on the queenside with ...b5 to open the a- and b-files for the rooks and the long diagonal for a bishop on g7. It is a real gambit: masters treat it as sound but slightly risky, because Black plays for long-term pressure rather than to win the pawn back quickly."]
+[Ideas "Give a pawn to open the a- and b-files, then line the rooks up on them | The bishop on g7 looks down the long diagonal at b2 and the queenside | Trade light-squared bishops on f1 so White's king cannot castle | Put the queen on a5 or b6 and keep the pressure on a2 and b2 | Black is often happy to reach an endgame a pawn down, because the queenside pressure lasts"]
+[Line "Fully accepted, king walk"]
+[Plans "Double rooks on the a- and b-files with ...Ra6 or ...Rfb8, bring a knight to b6 or e5, and keep pressing on a2 and b2. Be patient: the pawn deficit is the price of a position where White must defend for a long time."]
+
+{The main line: White takes both pawns, and Black trades bishops on f1 so White's king has to walk to g2 by hand.}
+1. d4 Nf6 {Develops and stops White from playing e4 at once.}
+2. c4 c5 {Hits d4 with a pawn. Black invites White to push past it to d5.}
+3. d5 {White grabs space rather than allow a trade.} b5 {The Benko Gambit. Black offers the b-pawn to drag White's c-pawn away from the centre and open lines on the queenside. [%cal Gb5c4]}
+4. cxb5 {White accepts the pawn.} a6 {Offers a second pawn. If White takes it, the a-file opens for Black's rook and the bishop gets a great square on a6. [%cal Ga6b5]}
+5. bxa6 {White takes again, keeping the extra pawn.} g6 {Prepares ...Bg7. Black does not rush to take on a6: the white pawn there cannot run away, and the a8 rook already attacks it. [%cal Ga8a6]}
+6. Nc3 {White develops and covers b5.} Bxa6 {Now Black takes back. The bishop on a6 aims at e2 and, behind it, f1, so White cannot develop the kingside smoothly. [%cal Ga6f1]}
+7. e4 {White builds a big centre, but now the bishops face each other.} Bxf1 {Trade the bishops at once. After the king recaptures, White has lost the right to castle. [%csl Gf1]}
+8. Kxf1 {Forced: no other piece can take back.} d6 {Supports c5 and covers e5, so White's e-pawn cannot advance easily. [%cal Gd6e5]}
+9. Nf3 {White develops and plans g3 and Kg2 to tuck the king away.} Bg7 {The fianchetto bishop. Once the f6 knight moves, it looks straight down the long diagonal at c3 and b2.}
+10. g3 {White makes a home for the king on g2.} O-O {Castle. Black's king is safe in one move, while White needs another move to walk the king to g2.}
+11. Kg2 {White's king reaches safety, a move behind.} Nbd7 {The knight heads for b6 or e5 and keeps the c5 pawn company. It also clears b8, so a rook can use that square once the queen moves.}
+12. Re1 {White prepares e5 to open the centre.} Qa5 {The queen joins the queenside pressure. It attacks the c3 knight and makes room for the f8 rook to come to b8. [%cal Ga5c3]} *
+
+[Line "Pawn return with 5.b6"]
+[Plans "Use the half-open b-file with ...Rb8 and ...Qc7, and play ...e6 or ...Nfd7 to undermine d5 or reroute the knights. The game is level: Black has no pawn deficit and easy, active development."]
+
+{White gives the pawn back with b6 to keep the a-file closed. Black develops first and collects the b6 pawn later.}
+1. d4 Nf6 2. c4 c5 3. d5 b5 4. cxb5 a6
+5. b6 {White hands the pawn back. The idea is to keep the a- and b-files from opening fully.} d6 {No hurry to take on b6: the pawn cannot be held for long. Black supports c5 and gets ready to develop. [%csl Gb6]}
+6. Nc3 {White develops and eyes b5 and e4.} Nbd7 {The knight already attacks b6 and can collect the pawn there whenever Black likes. From d7 it also keeps an eye on e5 and c5. [%cal Gd7b6]}
+7. e4 {White builds a big centre.} g6 {Prepares the fianchetto. The bishop on g7 will look down the long diagonal once the f6 knight moves.}
+8. Nf3 {White develops and covers e5.} Bg7 {The bishop takes its post. Black is now one move away from castling.}
+9. Be2 {White prepares to castle.} O-O {King to safety before anything opens up.}
+10. O-O {White castles too.} Nxb6 {Black wins the pawn back, so material is level again. The knight on b6 eyes a4 and c4, and the b-file is half-open for Black's rook. [%cal Gb6c4]} *
+
+[Line "Declined with 4.Nf3"]
+[Plans "Play ...g6, ...Bg7 and ...O-O, then break with ...e6 or ...Nb6 to put pressure on d5. The b4 pawn gains space and takes the c3 square away from White's knight."]
+
+{White refuses the pawn and develops. Black puts the bishop on b7 to pressure d5 and keeps the queenside pawns.}
+1. d4 Nf6 2. c4 c5 3. d5 b5
+4. Nf3 {White develops instead of taking the pawn.} Bb7 {The bishop hits d5 at once. White must keep that pawn defended. [%cal Gb7d5]}
+5. a4 {White attacks b5, hoping to break up Black's queenside.} Qa5+ {A check that also defends b5 along the rank. White has to block. [%cal Ga5e1]}
+6. Bd2 {Blocks the check and attacks the queen.} b4 {The pawn steps forward and shuts the bishop's diagonal. It is defended by both the c5 pawn and the queen, and it takes c3 away from White's knight. [%csl Gc3]}
+7. Qc2 {White guards e4 so the e-pawn can move up.} d6 {Supports c5 and covers e5. It also frees d7 for the queen's knight.}
+8. e4 {White builds the centre and protects d5.} Nbd7 {Develops toward b6 or e5. The knight can later join the fight against d5 from b6. [%cal Gd7b6]} *

@@ -1,0 +1,52 @@
+[Opening "Queen's Indian Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "28"]
+[Family "Queen's Indian Defense"]
+[Summary "Black meets 3.Nf3 by fianchettoing the queen's bishop with ...b6, fighting for the e4 and d5 squares with pieces instead of pawns. A solid, flexible defence that top players have trusted for a century."]
+[Ideas "Control e4 with the knight on f6 and a bishop on b7 instead of occupying the centre with pawns | Against g3, ...Ba6 hits the c4 pawn and makes White spend a move defending it | Strike back with ...d5 or ...c5 once your pieces are out | Trade pieces to ease the slight lack of space, then aim for ...c5 to free the game"]
+[Line "Fianchetto Variation, 4...Ba6"]
+[Plans "Free your game with ...c5 (the rook on c8 supports it) or ...b5 to undermine c4. If the centre opens, the a6 bishop and c8 rook bear down on White's queenside."]
+
+{The main line: White fianchettoes too, and Black harasses the c4 pawn before settling into a sturdy set-up.}
+1. d4 Nf6 {Develops and controls e4, keeping White from playing e4 for free. [%cal Gf6e4]}
+2. c4 e6 {Opens a path for the f8 bishop and prepares ...d5 or ...b6.}
+3. Nf3 {White avoids the Nimzo-Indian pin that 3.Nc3 Bb4 would allow.} b6 {The Queen's Indian. The c8 bishop will come out on the long diagonal or on a6 to fight for the light squares. [%cal Gc8b7,Gc8a6]}
+4. g3 {White fianchettoes, so the g2 bishop will contest the long diagonal.} Ba6 {The modern choice. The bishop attacks the c4 pawn, which nothing defends yet, so White has to spend a move on it. [%cal Ga6c4]}
+5. b3 {Defends c4 with a pawn.} Bb4+ {A useful check. White blocks it with the bishop, and that bishop then takes d2 away from White's own knight. [%cal Gb4e1]}
+6. Bd2 Be7 {Retreats rather than trade. Black has lured White's bishop to d2, where it is a little clumsy and in the knight's way.}
+7. Bg2 {White finishes the fianchetto.} c6 {Prepares ...d5 so that c4xd5 can be met by ...c6xd5, keeping a pawn in the centre. [%cal Gd7d5]}
+8. Bc3 {Clears d2 so the knight can come out.} d5 {Now Black takes a firm stake in the centre and hits c4 a second time. [%cal Gd5c4]}
+9. Ne5 {The knight jumps forward to eye c6 and f7.} Nfd7 {Challenges the strong e5 knight at once. Trading pieces is welcome when you have a little less space. [%cal Gd7e5]}
+10. Nxd7 Nxd7 {Recaptures with a developing move. The knight now covers e5 and c5.}
+11. Nd2 {White develops the last minor piece.} O-O {King to safety. Black's position has no weaknesses.}
+12. O-O Rc8 {The rook goes behind the c-pawn to support the freeing ...c5 break, which opens the c-file for it. [%cal Gc6c5]} *
+
+[Line "Petrosian Variation, Kasparov Attack"]
+[Plans "Develop with ...Nd7 and ...Rfd8 or ...Rac8, keep pressure on d4 and e4, and look to trade on d4 to open the c-file. Watch for White's d5 push and kingside attack."]
+
+{White plays 4.a3 to stop ...Bb4, then builds a big pawn centre. Black accepts it and attacks it.}
+1. d4 Nf6 2. c4 e6 3. Nf3 b6
+4. a3 {The Petrosian Variation. White takes b4 away from Black's bishop so Nc3 can't be pinned.} Bb7 {With no pin available, the bishop goes to the long diagonal and watches e4. [%cal Gb7e4]}
+5. Nc3 {Now the knight also controls e4.} d5 {Black stakes a claim in the centre and keeps White from playing e4. [%cal Gd5e4]}
+6. cxd5 Nxd5 {Recapturing with the knight avoids putting a pawn on d5, where it would block the b7 bishop. The knight can step away later and open the long diagonal.}
+7. Qc2 {The Kasparov Attack. The queen backs up an e4 push that will kick the d5 knight.} Nxc3 {Trade before e4 arrives. Black gives White a big centre but gains time.}
+8. bxc3 {White recaptures toward the centre.} Be7 {Develops and gets ready to castle.}
+9. e4 {White now has the pawn centre on d4 and e4.} O-O {King safety first. Black will attack White's centre with pieces and pawns.}
+10. Bd3 c5 {Hits d4, the key to White's centre. If the pawns are swapped, the c-file opens for Black. [%cal Gc5d4]}
+11. O-O Qc7 {The queen steps off d8 to join the c-file, and from c7 it eyes e5 and the h2 pawn. [%cal Gc7h2]}
+12. Qe2 {White's queen moves off the c-file before it can open.} Nd7 {The last minor piece comes out. The knight can go to f6 to press on e4, and the rooks are now connected.} *
+
+[Line "Kasparov Variation, 5.Bg5"]
+[Plans "Keep the knight on e4 well supported with ...f5, then bring the b8 knight into play with ...Nd7 or ...Na6. White has the bishop pair but doubled c-pawns, so aim at c4 and keep the position closed."]
+
+{White develops naturally with 4.Nc3, and Black pins the knight as in the Nimzo-Indian.}
+1. d4 Nf6 2. c4 e6 3. Nf3 b6
+4. Nc3 {The Kasparov Variation. White keeps things flexible.} Bb4 {Pins the c3 knight to the king, so it can't control e4 properly. [%cal Gb4e1]}
+5. Bg5 {White pins Black's knight in return.} Bb7 {Develops toward the long diagonal. The f6 knight and b7 bishop both fight for e4. [%cal Gb7e4]}
+6. e3 h6 {Asks the bishop a question. White must choose between trading on f6 or keeping the pin.}
+7. Bh4 {White keeps the pin.} g5 {Breaks the pin by force. The pawn move weakens Black's kingside a little, but Black is not planning to castle there soon.}
+8. Bg3 Ne4 {The knight jumps to its dream square. It attacks the pinned c3 knight and the g3 bishop. [%cal Ge4c3,Ge4g3]}
+9. Qc2 {Defends c3 and attacks the e4 knight.} Bxc3+ {Gives up the bishop to double White's c-pawns.}
+10. bxc3 d6 {Puts a pawn on the g3 bishop's diagonal, so it no longer eyes c7 and b8. The pawn also covers e5, keeping White's pieces off that square. [%cal Gd6e5]}
+11. Bd3 {The bishop lines up in front of the queen, so the e4 knight is now attacked twice.} f5 {Gives the knight a second defender, alongside the b7 bishop. The knight stays rooted on e4. [%csl Ge4]} *

@@ -1,0 +1,47 @@
+[Opening "Bogo-Indian Defense"]
+[Side "black"]
+[Level "beginner"]
+[Order "30"]
+[Family "Bogo-Indian Defense"]
+[Summary "When White avoids the Nimzo-Indian with 3.Nf3, Black still gives a quick check with the bishop on b4 and develops fast. A solid, flexible defence: Black usually trades the dark-squared bishop and builds a sound centre with ...d5 or ...d6 and ...e5."]
+[Ideas "The check on b4 makes White spend a move on blocking it, so Black develops without losing time | Black is happy to trade the b4 bishop for a white minor piece and then put the centre pawns on dark squares | ...Qe7 or ...a5 keeps the bishop protected, so White cannot win time by swapping on b4 | Strike back in the centre with ...d5 and ...c5, or ...d6 and ...e5"]
+[Line "Nimzowitsch Variation"]
+[Plans "Keep the centre closed and turn to the kingside with ...f5, using the e4 knight as an outpost. The d8 knight can come back into play via f7 once the f-pawn moves. The c3 bishop bites on the e5 pawn, so White's bishop pair is less scary than it looks."]
+
+{The main line: Black guards the bishop with the queen, gives it up for a knight and builds a dark-square centre.}
+1. d4 Nf6 {Develops and stops e4, the start of every Indian defence.}
+2. c4 e6 {Opens the f8 bishop and keeps ...d5 or ...Bb4 in reserve.}
+3. Nf3 {White rules out the Nimzo-Indian, where the bishop would pin a knight on c3.} Bb4+ {The Bogo-Indian: the bishop gives check anyway. White must spend a move blocking it, and Black is one step closer to castling. [%cal Gb4e1]}
+4. Bd2 {The most common block: White offers to trade bishops.} Qe7 {Protects the bishop, so a swap on b4 is answered by the queen recapturing. The queen also supports a later ...e5. [%cal Ge7b4]}
+5. g3 {White prepares to put the bishop on g2.} Nc6 {Develops and adds pressure on d4. The knight supports ...e5, the central break in this line. [%cal Gc6d4]}
+6. Nc3 {White develops and invites a trade.} Bxc3 {Black gives up the bishop for the knight. In return Black puts the centre pawns on dark squares, where they do the missing bishop's job.}
+7. Bxc3 Ne4 {The knight jumps forward and attacks the c3 bishop, so White has to decide how to guard it. [%cal Re4c3]}
+8. Rc1 {The rook defends the bishop, so a trade on c3 is met by Rxc3 without spoiling White's pawns.} O-O {King safe first. The e4 knight is a strong outpost, and if White kicks it with Nd2, Black can trade it on c3.}
+9. Bg2 {White finishes the fianchetto, though the knight on f3 still blocks the bishop's view of e4.} d6 {Frees the c8 bishop and prepares ...e5 to grab a share of the centre. [%cal Ge6e5]}
+10. d5 {White gains space and hits the c6 knight.} Nd8 {The knight steps back but keeps watch over e6 and f7. Once the f-pawn moves, it can come back into play via f7.}
+11. O-O e5 {Closes the centre and blocks the c3 bishop's long diagonal. Black gets a firm grip on the dark squares and can prepare ...f5 on the kingside. [%cal Gf7f5]} *
+
+[Line "Wade-Smyslov Variation"]
+[Plans "You have an isolated pawn on d5, but free and active pieces. Develop the c8 bishop, put the rooks on the c- and e-files, and trade White's d4 knight if you can. Watch out for d5 being attacked by the g2 bishop and White's pieces."]
+
+{Black protects the bishop with a pawn and then opens the centre straight away.}
+1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+ 4. Bd2
+a5 {Protects the bishop with a pawn. If White swaps on b4, Black takes back with the a-pawn and the a8 rook gets a half-open a-file. [%cal Ga5b4]}
+5. g3 {White sets up a fianchetto on g2.} d5 {Takes a solid share of the centre and blocks the g2 bishop's long diagonal.}
+6. Bg2 O-O {Black castles before opening the position.}
+7. Qc2 {White develops the queen and controls e4.} c5 {Hits d4, the pawn that holds White's centre together. Black is fully developed on the kingside and ready to open the game. [%cal Gc5d4]}
+8. cxd5 {White grabs a pawn in the centre.} cxd4 {Black takes back in return, and the c-file opens.}
+9. Nxd4 Qb6 {The queen hits the knight on d4, which nothing protects, and also guards the b4 bishop. [%cal Rb6d4]}
+10. e3 {White defends the knight with a pawn.} exd5 {Black wins back the pawn. The d5 pawn will be isolated, with no pawns beside it, but Black's pieces get open lines in return.}
+11. O-O Nc6 {Develops and challenges the d4 knight. That knight blocks the d5 pawn, and swapping it off frees Black's game. [%cal Gc6d4]} *
+
+[Line "Grünfeld Variation"]
+[Plans "Play ...Ne8, ...g6 and ...f5 to fight for the kingside, or ...Nbd7 and ...Ne8 to stay solid. White will push on the queenside with b4, so be ready to answer it with ...b6 or ...a5."]
+
+{White blocks the check with the knight to keep the bishop pair. Black drops the bishop back to e7 and builds a closed centre.}
+1. d4 Nf6 2. c4 e6 3. Nf3 Bb4+
+4. Nbd2 {White blocks with a knight and keeps both bishops.} O-O {Black castles at once. The b4 bishop is not attacked yet, so there's time.}
+5. a3 {White asks the bishop to decide: retreat or trade itself for the knight.} Be7 {The bishop steps back and keeps itself alive. The d2 knight is a little clumsy, so Black does not need to take it.}
+6. e4 {White builds a big pawn centre.} d6 {Black keeps the centre solid. The pawn covers e5, so if White pushes e5 to kick the f6 knight, Black simply takes it. [%csl Ge5]}
+7. Be2 {White develops quietly and prepares to castle.} c5 {Strikes at d4 straight away, before White can finish developing.}
+8. d5 {White closes the centre and gains space.} e5 {Black closes it too. Now the centre is locked, and Black's pieces have good dark squares behind the pawns. The plan is ...f5 on the kingside. [%cal Gf7f5]} *

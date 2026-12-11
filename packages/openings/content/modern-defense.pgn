@@ -1,0 +1,42 @@
+[Opening "Modern Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "24"]
+[Family "Modern Defense"]
+[Summary "Black fianchettoes the dark-squared bishop at once and lets White build a big centre, keeping the g8 knight at home so it can't be chased. A flexible, provocative defence: Black often expands on the queenside with ...a6 and ...b5 and strikes at the centre later."]
+[Ideas "Play ...g6 and ...Bg7 first, aiming the bishop at d4 and the long diagonal | Keep the g8 knight at home for a while, so White's pawns have nothing to kick | Use ...a6 and ...b5 to gain queenside space and threaten ...b4 against the c3 knight | Hit the centre late with ...c5, once White has committed | Choose where the king goes only after White shows a plan"]
+[Line "Against Be3 and Qd2"]
+[Plans "Prepare ...c5 or ...e5 to challenge d4, and keep the king flexible: White's pawns on f3 and h4 point at the kingside. The knight on g5 can be challenged later with ...Nh7."]
+
+{White's most popular set-up: bishop to e3 and queen to d2, ready for a kingside pawn storm. Black answers with quick queenside space.}
+1. e4 g6 {Prepares ...Bg7. Black lets White take the centre and plans to attack it from the side. [%cal Gf8g7]}
+2. d4 {White builds a two-pawn centre.} Bg7 {The fianchetto: the bishop sits on the long diagonal and already presses on d4. [%cal Gg7d4]}
+3. Nc3 {Develops and guards e4.} d6 {Controls e5 and c5 and opens a path for the c8 bishop. Black still holds back ...Nf6, which would turn the game into a Pirc.}
+4. Be3 {White plans Qd2 and perhaps Bh6 to swap off Black's best bishop.} a6 {Prepares ...b5. Black gains space on the queenside before deciding where the king will live. [%cal Gb7b5]}
+5. Qd2 {Connects the queen and bishop, eyeing h6 and long castling.} b5 {Grabs space and threatens ...b4 to push away the c3 knight, a key defender of e4. [%cal Gb5b4]}
+6. f3 {Locks in support for e4 and prepares g4 and h4.} Nd7 {Keeps f6 free for the other knight and backs up ...c5. The knight also watches e5. [%cal Gd7e5]}
+7. h4 {White threatens h5 to pry open the h-file.} h5 {Stops h5 for good, so the h-file stays closed. It also means g4 can always be met by ...hxg4. [%csl Gh5]}
+8. Nh3 {The knight heads for g5 or f4, where it presses on the weakened kingside.} Bb7 {Develops onto the long light diagonal, where the bishop presses on e4. [%cal Gb7e4]}
+9. Ng5 {The knight settles on g5. Black can't chase it with ...h6, since the pawn is already on h5.} Ngf6 {Now the knight comes out, hitting e4 and guarding h7 against the g5 knight. [%cal Gf6e4]} *
+
+[Line "Against the f4 set-up"]
+[Plans "Keep pressing d4 with ...cxd4 or ...c4 at the right moment, and push ...b4 to hit the c3 knight. Bring the g8 knight out via h6, and watch for White's e6 or f5 breaks."]
+
+{White pushes the f-pawn too, aiming for e5 and a strong centre. Black lets it happen and hits back on the queenside and against d4.}
+1. e4 g6 2. d4 Bg7 3. Nc3 d6
+4. f4 {Three pawns side by side. White wants e5 next.} a6 {Again Black prepares ...b5, keeping the g8 knight home so e5 has nothing to kick.}
+5. Nf3 {Develops and supports the e5 push.} b5 {Gains space and prepares ...Bb7 and ...b4 against the c3 knight.}
+6. Bd3 {The bishop guards e4 and points at the kingside.} Nd7 {Covers e5 and supports ...c5. [%cal Gd7e5]}
+7. e5 {White grabs more space and blocks the g7 bishop's view along the long diagonal.} c5 {The key counterattack: Black strikes at d4, the base of White's centre. If d4 falls, the g7 bishop wakes up. [%cal Gc5d4]}
+8. Be4 {With the b-pawn gone from b7, the bishop now attacks the a8 rook. [%cal Re4a8]} Rb8 {Steps off the diagonal. On b8 the rook backs up the b-pawn for ...b4.} *
+
+[Line "Against Nf3 and a4"]
+[Plans "Bring the bishop to b7 and the knight to d7, then break with ...c5 or ...d5. The pawns on b6, d6 and e6 are solid, so Black can wait for the right moment."]
+
+{White develops quietly and plays a4 to stop ...b5. Black switches to a compact set-up behind pawns on the sixth rank.}
+1. e4 g6 2. d4 Bg7 3. Nc3 d6
+4. Nf3 {Simple development.} a6 {Keeps the plan of ...b5 and still holds back ...Nf6, which would transpose to the Pirc.}
+5. a4 {Stops ...b5 at once. White spends a pawn move to take away Black's queenside expansion. [%cal Ra4b5]} b6 {The b-pawn takes a smaller step. It frees b7 for the light-squared bishop and keeps c5 covered.}
+6. Bc4 {The bishop aims at f7.} e6 {Shuts the bishop out of the diagonal toward f7 and controls d5, so White's pieces can't use it. [%csl Gd5]}
+7. O-O {White gets the king safe.} Ne7 {The knight comes out without blocking the g7 bishop's diagonal, and it covers d5 and f5. [%cal Ge7d5]}
+8. Re1 {The rook backs up e4 and prepares a later e5 or d5.} O-O {Black gets the king safe too. The set-up is compact, with ...Bb7 and ...Nd7 to follow.} *

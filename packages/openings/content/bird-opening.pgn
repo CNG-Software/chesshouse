@@ -1,0 +1,49 @@
+[Opening "Bird Opening"]
+[Side "white"]
+[Level "intermediate"]
+[Order "34"]
+[Family "Bird Opening"]
+[Summary "White opens with the f-pawn to control e5 and builds a kingside attack behind it, a Dutch Defence with an extra move. It is fresh and less studied than 1.e4 or 1.d4, but the early f4 loosens White's own king, so it asks for careful play."]
+[Ideas "f4 grips the e5 square and gives the kingside rook a future on the f-file | Qe1 is the typical queen move: it supports e4 and can swing to h4 for an attack | Prepare e4 with d3, so White gets a broad centre on e4 and f4 | Mind the weakened kingside: the e1-h4 and g1-a7 diagonals are open to enemy pieces"]
+[Line "Classical set-up against 1...d5"]
+[Plans "Bring the queen's knight out (Nc3 or Nbd2), then push e4 or play Ng5 to add a second attacker against h7. Black's fianchetto is a sturdy answer, so be patient and don't loosen the king further."]
+
+{The most common reply. White builds a quiet set-up with e3 and d3, then sends the queen towards Black's king.}
+1. f4 {Takes control of e5 and prepares a kingside attack later. The price is a looser king: the e1-h4 diagonal is now open. [%cal Gf4e5] [%csl Re1]} d5 {Black takes the centre and keeps e4 in view.}
+2. Nf3 {Develops the knight to its best square, where it also watches e5 and stops ...Qh4+ ideas. [%cal Gf3e5]} Nf6 {Black develops and adds a second eye on e4.}
+3. e3 {Opens the light-squared bishop and keeps the d4 square covered. This is the classical Bird set-up. [%cal Gf1e2]} g6 {Black fianchettoes: the bishop will sit on g7 behind its pawn.}
+4. Be2 {A modest but safe square. The bishop clears the way to castle and keeps the kingside solid.} Bg7
+5. O-O {Castle before anything opens up. The rook on f1 now stands behind the f-pawn.} O-O
+6. d3 {Controls e4 and c4, and prepares e4 later. White keeps Black's pieces out of e4. [%csl Ge4]} c5 {Black grabs space on the queenside and supports a later ...d4.}
+7. Qe1 {The typical Bird queen move. From e1 it can swing to h4 along the open diagonal, towards Black's king. [%cal Ge1h4]} Nc6 {Black develops and adds pressure on d4 and e5.}
+8. Qh4 {The queen eyes h7 and Black's kingside. Next, Ng5 would add a second attacker on h7. Black's position is solid, so this is the start of a plan, not a direct threat. [%cal Gh4h7,Gf3g5]} *
+
+[Line "Fianchetto against 1...Nf6"]
+[Plans "Choose between f5, which gains space and hems in the g7 bishop, and fxe5, which opens the f-file for the rook. Develop with Be3 and Rd1, and keep an eye on the d4 square, where Black's knight wants to land."]
+
+{White mirrors Black's kingside fianchetto, then breaks in the centre with e4.}
+1. f4 Nf6 {Black develops first and waits to see White's set-up.}
+2. Nf3 {Develops and keeps control of e5. [%cal Gf3e5]} g6 {Black prepares to fianchetto the bishop to g7.}
+3. g3 {White fianchettoes too. The g-pawn move makes room for the bishop on g2 and keeps the kingside compact.} Bg7
+4. Bg2 {Once the f3 knight moves, this bishop will sweep the long diagonal towards Black's queenside. It also guards the king.} O-O
+5. O-O {King to safety. With the bishop on g2, the castled king is well covered.} d5 {Black takes the centre and controls e4.}
+6. d3 {Covers e4 and prepares to push it, the key break in this structure. [%cal Gd3e4]} c5 {Black grabs space on the queenside.}
+7. Qe1 {The Bird queen move again: it will back up the e-pawn once it reaches e4, and can step to f2 later. [%cal Ge1e4]} Nc6 {Black develops and adds pressure on d4 and e5.}
+8. e4 {The central break. Now e4 is defended by the d3 pawn and the queen, so White can meet ...dxe4 by taking back. [%cal Ge4d5]} dxe4 {Black releases the tension rather than let White push e5.}
+9. dxe4 {Takes back with the pawn, so White keeps pawns on e4 and f4 and a share of the centre. [%csl Ge4,Gf4]} e5 {Black hits f4 at once and claims d4 for the knight. [%cal Re5f4]}
+10. Nc3 {Develops and adds a second defender for e4. The knight also covers d5, so Black can't easily use that square. [%cal Gc3e4,Gc3d5]} *
+
+[Line "Closed set-up against 1...c5"]
+[Plans "After d4, keep the centre strong and be ready to meet ...cxd4 with cxd4, which leaves White with pawns on e4, d4 and f4. Later, f5 or e5 can open lines towards Black's king."]
+
+{Black answers with a Sicilian-style ...c5. White builds a big centre with e4, c3 and d4.}
+1. f4 c5 {Black takes the d4 square and often follows with ...Nc6 and ...g6, an English-style set-up.}
+2. Nf3 {Develops and controls e5. [%cal Gf3e5]} Nc6 {Black develops and adds control of d4.}
+3. g3 {Prepares the fianchetto, which also tucks the king safely behind its pawns.} g6 {Black fianchettoes too.}
+4. Bg2 {The bishop guards the king. Once the f3 knight moves, it also aims down the long diagonal.} Bg7 {Black's bishop eyes d4 and b2 along the long diagonal. [%cal Gg7b2]}
+5. O-O {King to safety before opening the centre.} d6 {Black keeps the e5 square under watch and opens the c8 bishop.}
+6. d3 {Prepares e4 and keeps Black's pieces out of e4.} e6 {Black prepares ...Nge7, so the knight won't block the g7 bishop.}
+7. e4 {White takes the centre. The pawns on d3, e4 and f4 now control a lot of space. [%csl Gd3,Ge4,Gf4]} Nge7 {On e7, the knight supports ...d5 or ...f5 and keeps the long diagonal open.}
+8. c3 {Prepares d4, which would challenge Black's c5 pawn. It also takes the d4 and b4 squares from Black's knight. [%cal Gc3d4]} O-O
+9. Be3 {Develops and adds a third guard on d4, after the c3 pawn and the f3 knight. The bishop also eyes c5. [%cal Ge3d4]} b6 {Black backs up the c5 pawn, so d4 doesn't simply win it.}
+10. d4 {The planned break. It strikes at c5 and, if Black takes, White recaptures with the c-pawn and has a broad pawn centre. [%cal Gd4c5]} *
