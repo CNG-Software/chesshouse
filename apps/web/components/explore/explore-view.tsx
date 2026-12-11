@@ -2,7 +2,7 @@
 
 // Opening explorer: play moves for both sides and see the Lichess name of the position
 // (matched by position, so transpositions count), named continuations from here, and any
-// of our lessons that pass through it. Or search the catalog by name or ECO code.
+// of our lessons that pass through it. Or search the catalog by name.
 // The catalog (~3,900 positions) loads after the page is on screen, so the board is instant.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -66,9 +66,7 @@ export function ExploreView({ course }: { course: Record<string, CourseHit[]> })
     const results = useMemo(() => {
         const q = query.trim().toLowerCase();
         if (!cat || q.length < 2) return [];
-        return cat.catalog
-            .filter((e) => e.name.toLowerCase().includes(q) || e.eco.toLowerCase() === q)
-            .slice(0, 40);
+        return cat.catalog.filter((e) => e.name.toLowerCase().includes(q)).slice(0, 40);
     }, [cat, query]);
 
     const lessons = course[epdOf(fen)] ?? [];
@@ -138,7 +136,9 @@ export function ExploreView({ course }: { course: Record<string, CourseHit[]> })
                 <section aria-live="polite">
                     <p className="text-muted-foreground">
                         {named
-                            ? `${named.eco}${sinceMove ? `, named at move ${sinceMove}` : ""}`
+                            ? sinceMove
+                                ? `Named at move ${sinceMove}`
+                                : "Named position"
                             : moves.length
                               ? "No name for this position"
                               : "Make a move for either side"}
@@ -200,7 +200,7 @@ export function ExploreView({ course }: { course: Record<string, CourseHit[]> })
                         Find an opening by name
                     </h3>
                     <label className="relative mt-3 block">
-                        <span className="sr-only">Opening name or ECO code</span>
+                        <span className="sr-only">Opening name</span>
                         <Search
                             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                             aria-hidden
@@ -208,11 +208,7 @@ export function ExploreView({ course }: { course: Record<string, CourseHit[]> })
                         <Input
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder={
-                                cat
-                                    ? "Najdorf, Catalan, or a code like B90"
-                                    : "Loading the catalog…"
-                            }
+                            placeholder={cat ? "Najdorf, Catalan, Dragon…" : "Loading the catalog…"}
                             disabled={!cat}
                             className="pl-9"
                         />
@@ -220,18 +216,13 @@ export function ExploreView({ course }: { course: Record<string, CourseHit[]> })
                     {results.length > 0 && (
                         <ul className="mt-3 grid max-h-96 gap-0.5 overflow-y-auto">
                             {results.map((e) => (
-                                <li key={`${e.eco}-${e.moves}`}>
+                                <li key={e.moves}>
                                     <button
                                         type="button"
                                         onClick={() => load(sansOf(e))}
                                         className="w-full rounded px-2 py-2 text-left hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
-                                        <span className="block">
-                                            {e.name}
-                                            <span className="ml-2 text-sm text-muted-foreground">
-                                                {e.eco}
-                                            </span>
-                                        </span>
+                                        <span className="block">{e.name}</span>
                                         <span className="block truncate font-serif text-muted-foreground">
                                             <MoveLine sans={sansOf(e)} />
                                         </span>

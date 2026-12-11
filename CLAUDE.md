@@ -17,9 +17,9 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 
 1. **Every move in every lesson is legal, and the build proves it.** Lesson content is annotated PGN, checked move by move with chess.js at build time. `check-openings` fails on any illegal move, missing explanation, bad tag or bad arrow, and on any line that never passes through its claimed opening in the Lichess catalog.
 2. **Every move the learner plays is explained.** If an explanation is missing, the build fails, not the lesson.
-3. **The content is ours or public domain.** Opening names and ECO codes come from `lichess-org/chess-openings` (CC0). Explanations are our own writing. Never paste annotations from books, courses or other sites.
+3. **The content is ours or public domain.** Opening names come from `lichess-org/chess-openings` (CC0). Explanations are our own writing. Never paste annotations from books, courses or other sites.
 4. **No GPL code in the shipped app.** That rules out `chessground` and Stockfish/WASM in the client. Check the licence before adding any dependency (`pnpm licenses list`).
-5. **Progress goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. Its account sync lives in `lib/progress-sync.ts`, which only `progress.ts` imports.
+5. **Learner state (progress and the starred repertoire) goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. Its account sync lives in `lib/progress-sync.ts`, which only `progress.ts` imports.
 6. **Chess rules are called only from `packages/shared/src/chess.ts`.** Never import chess.js anywhere else.
 7. **Every table has row-level security, and the app never uses the service-role key.** A user reads and writes only their own rows; `check-rls` proves it on every `pnpm check`.
 
@@ -49,10 +49,10 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - **Files.** `packages/openings/content/<slug>.pgn`, one game per line. The first game carries the opening's tags: `Opening`, `Side`, `Level`, `Order`, `Family`, `Summary`, `Ideas`. Every game carries `Line` and `Plans`.
     - **Moves.** Main line only, with no variations. A line ends on the learner's move.
     - **Comments.** Every learner move has a `{comment}` of 1-3 sentences that says _why_. A repeated move from the same position may inherit its comment from an earlier line.
-    - **Derived data.** ECO codes and full Lichess names are derived, never typed in.
+    - **Derived data.** Full Lichess names are derived, never typed in. ECO codes are not used anywhere.
     - **Theory.** Moves are checked against the Lichess Masters database with `pnpm audit:theory` (manual, needs network), which writes `docs/content-audit.md`. A flagged move is fixed, or kept with a second reputable source recorded there.
     - **Building.** `pnpm content` rebuilds `packages/openings/generated/*.json` (gitignored). `dev`, `build` and `typecheck` run it first through Turbo.
-- **Keep lesson data out of client bundles.** `"use client"` files import only `@chesshouse/openings/keys` (`lineKey`), `import type` from `@chesshouse/openings`. Importing `@chesshouse/openings` or `@/lib/summaries` pulls in every lesson. Server pages pass a component exactly the line or summaries it needs. Only `/explore` imports `@chesshouse/openings/catalog`.
+- **Keep lesson data out of client bundles.** `"use client"` files import only `@chesshouse/openings/keys` (`lineKey`), `import type` from `@chesshouse/openings`. Importing `@chesshouse/openings` or `@/lib/summaries` pulls in every lesson. Server pages pass a component exactly the line or summaries it needs. Pages that learn only in the browser which lines they need (`/review`, `/review/repertoire`) fetch them from the static `/data/openings/<slug>` route through `lib/opening-lines.ts`. Only `/explore` imports `@chesshouse/openings/catalog`.
 - **Hydration**: progress (`useProgress`) and time (`useNow`) are empty or null on the server and on the first client render. Anything due-dependent renders after mount.
 - **Themes**: users pick one in the header (palette button). **Forest** is the default (green felt, walnut, brass). The others are Purpleheart (purpleheart, boxwood, gold), Tournament (the only light theme), Ebony & Maple, and Rosewood.
     - **Where they live.** Forest is `:root` in `apps/web/app/globals.css`; each other theme is a `[data-theme="<id>"]` block overriding the **same** variables: the shadcn semantic set plus `success`, `square-light`/`square-dark`, `frame`/`frame-inlay`/`frame-edge`, `board-ink`, `glow-top`/`glow-bottom` and `shadow-tint`.
@@ -76,22 +76,25 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `openings/[slug]/` (overview + lines)
         - `openings/[slug]/[line]/learn/`
         - `openings/[slug]/[line]/drill/`
-        - `review/` (due queue)
+        - `review/` (due queue) and `review/repertoire/` (repertoire drill: the opponent picks a starred line)
         - `explore/`
         - `sign-in/` and `auth/callback/` (email-link sign-in, client-side)
+        - `data/openings/[slug]` (static JSON: one opening's full lessons, fetched by review pages)
     - `apps/web/components/`:
         - `board/`: `board.tsx`, plus `lazy-board.tsx`, which wraps it with `ssr: false` and adds the wooden `BoardFrame`, and `mini-board.tsx` (static SVG thumbnails).
         - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
         - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx`, `move-list.tsx`, `ply-ticks.tsx`.
-        - `openings/`: `repertoire.tsx` (three shelves), `opening-row.tsx`, `line-list.tsx`.
-        - `review/`, `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
+        - `openings/`: `repertoire.tsx` (three shelves and filters), `repertoire-panel.tsx` (the learner's starred openings in three slots), `star-button.tsx`, `opening-row.tsx`, `line-list.tsx`.
+        - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
     - `apps/web/lib/`:
         - `progress.ts`: THE progress module. FSRS, storage, `useProgress`, merge rules. `progress-sync.ts`: its private Supabase mirror.
         - `account.ts`: THE auth module (`useAccount`, sign-in link, sign-out). `supabase/client.ts`: the lazy browser client (null when unconfigured).
+        - `repertoire-drill.ts`: pure line picking and branch matching for the repertoire drill.
         - `status.ts`: status wording, per-opening progress.
         - `summaries.ts`: server only, light lesson summaries.
         - `sound.ts`: THE sound module.
         - `theme-config.ts` (theme list, boot script) and `theme.ts` (runtime theme switching).
+        - `opening-lines.ts`: fetches lessons on demand (`useOpeningLines`).
         - `use-now.ts`.
     - `packages/openings/`:
         - `content/*.pgn`
@@ -117,6 +120,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - due ordering
         - the storage round trip
         - junk or unknown-version storage starts fresh
+        - repertoire stars and their merge; the repertoire drill's line picking and branch matching
     - **`check-themes`**:
         - the CSS blocks match `THEMES`
         - WCAG AA text contrast for every theme
@@ -152,7 +156,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - Monetization: free, freemium (some openings free), or subscription
 - Whether to add Google sign-in next to the email link (needs a Google Cloud OAuth client)
 - Move statistics or engine evaluation: the Lichess explorer API terms vs. server-side Stockfish (GPL-3.0)
-- Which openings come next, and whether to add a "my repertoire" builder
+- Which openings come next
 
 ## Roadmap
 

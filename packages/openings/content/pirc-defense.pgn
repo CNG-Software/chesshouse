@@ -1,0 +1,47 @@
+[Opening "Pirc Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "16"]
+[Family "Pirc Defense"]
+[Summary "Black lets White build a big pawn centre, then fianchettoes the dark-squared bishop on g7 and attacks that centre from the side. A flexible, fighting defence: Black takes on some risk early in exchange for an unbalanced game with chances for both sides."]
+[Ideas "Develop with ...Nf6, ...g6, ...Bg7 and castle short, keeping the g7 bishop aimed at d4 and the long diagonal | Hit White's centre late with ...c5 or ...e5 once the pieces are ready | Against a quiet set-up, use ...c6 and ...Nbd7 to prepare ...e5 | When White trades the dark-squared bishops with Bh6, keep the king flexible and counter in the centre instead of castling into an attack"]
+[Line "Austrian Attack"]
+[Plans "Play ...b5 to gain space on the queenside and push the c4 bishop away, using the half-open b-file and the g7 bishop's long diagonal. Watch for White's e5 or f5 breaks and be ready to meet them with ...Nd7 or ...e6."]
+
+{White's most ambitious answer: three pawns abreast in the centre. Black castles quickly and strikes back with ...c5.}
+1. e4 d6 {A modest first move that prepares ...Nf6 without letting the knight be chased by e5 straight away.}
+2. d4 {White takes the full centre.} Nf6 {Develops and attacks e4, so White has to spend a move defending it. [%cal Gf6e4]}
+3. Nc3 {Defends e4 with a developing move.} g6 {The Pirc set-up: the bishop will go to g7 and press on White's centre from long range. [%cal Gf8g7]}
+4. f4 {The Austrian Attack. White grabs more space and plans e5 to push the f6 knight away. [%cal Rf4f5,Re4e5]} Bg7 {Finishes the fianchetto. From g7 the bishop eyes d4 and will be strong if White's centre ever opens.}
+5. Nf3 {Develops and backs up the e5 push.} O-O {Get the king safe first. Castling early matters here because White's pawns can roll forward quickly.}
+6. Bd3 {The bishop guards e4 and aims at the black king.} Na6 {The knight goes to the edge on purpose: it supports ...c5 and can jump to b4 to hit the d3 bishop, or to c7 later. [%cal Ga6b4,Gc7c5]}
+7. O-O {White tucks the king away.} c5 {The key counterattack: Black hits d4 from the side, opening the long diagonal for the g7 bishop. [%cal Gc5d4,Gg7d4]}
+8. d5 {White keeps the centre closed and gains space.} Bg4 {Develops and pins the f3 knight to the queen. That knight is the main supporter of the e5 push. [%cal Gg4f3]}
+9. Bc4 {The bishop backs up d5 and points down the a2-g8 diagonal at the black king.} Nc7 {Now the knight is useful: it watches d5 and prepares ...b5 to kick the c4 bishop. [%cal Gb7b5]}
+10. h3 {White asks the bishop to decide.} Bxf3 {Black gives up the bishop for the knight. That removes a defender of e5 and leaves White with a less useful light-squared bishop behind its own pawns.}
+11. Qxf3 a6 {Prepares ...b5, gaining queenside space with tempo on the c4 bishop. Black's play is on the queenside and down the long diagonal. [%cal Gb7b5]} *
+
+[Line "Classical Variation"]
+[Plans "Use the d-file with ...Rd8 and find a good square for the d7 knight on c5 or f8-e6. The position is symmetrical and solid; aim at the d4 and f4 squares and play ...a5 if White pushes on the queenside."]
+
+{White develops calmly with Nf3 and Be2. Black prepares the ...e5 break with ...c6 and ...Nbd7.}
+1. e4 d6 2. d4 Nf6 3. Nc3 g6
+4. Nf3 {The Classical Variation: White just develops and keeps options open.} Bg7 {Same plan as always: the bishop goes to the long diagonal.}
+5. Be2 {Quiet and solid. White plans to castle and keep a firm centre.} O-O {King to safety before any action in the centre.}
+6. O-O {Both sides have castled.} c6 {A flexible move. It controls d5 and b5, and lets the queen use the a5-e1 diagonal or c7. [%csl Gd5,Gb5]}
+7. a4 {Stops ...b5, which would gain queenside space.} Nbd7 {Develops and supports the ...e5 push. The knight doesn't block the c-pawn. [%cal Gd7e5]}
+8. h3 {Takes g4 away from Black's bishop and knight.} e5 {The classic break: Black finally challenges White's centre with a pawn. [%cal Ge5d4]}
+9. dxe5 {White releases the tension.} dxe5 {Recapture with the pawn. Now each side has a pawn on e4 or e5, and the g7 bishop is solidly placed behind its own pawn.}
+10. Be3 {Develops and eyes the a7 pawn and the c5 square.} Qe7 {Steps off the d-file so a white rook on d1 can't hit the queen. The rooks are connected and ...Rd8 comes next. [%cal Gf8d8]} *
+
+[Line "150 Attack"]
+[Plans "Hit White's centre with ...b5 or ...e6 and look for play on the queenside and in the middle. Think twice before castling short: without the dark-squared bishop the kingside is weak, and the king is often safer in the centre or on the queenside."]
+
+{White plays Be3, Qd2 and Bh6 to trade the bishop that guards Black's king. Black doesn't castle into it and counterattacks in the centre instead.}
+1. e4 d6 2. d4 Nf6 3. Nc3 g6
+4. Be3 {White plans Qd2 and Bh6 to trade off Black's future g7 bishop, then attack the king. [%cal Re3h6]} c6 {A useful flexible move. Black waits to see White's plan, keeps the king uncommitted and prepares ...b5 or ...Qa5 for queenside play. [%cal Gb7b5]}
+5. Qd2 {The 150 Attack: the queen backs up Bh6.} Bg7 {Develops anyway. If White wants to trade this bishop, it costs White another move.}
+6. Bh6 {White offers to trade the dark-squared bishops.} Bxh6 {Take it. Moving away with ...Bf8 would just lose time.}
+7. Qxh6 {White's queen lands near Black's king, but alone it doesn't threaten much yet.} Qa5 {The queen comes out with tempo ideas: it eyes the c3 knight, pins it to the white king along the a5-e1 diagonal, and can swing to h5 to offer a queen trade. [%cal Ga5c3]}
+8. Bd3 {Develops and gets ready to castle either way.} c5 {Strikes at d4 now that White's queen is far away on h6. Black spends a second move on the c-pawn, but it hits the centre hard. [%cal Gc5d4]}
+9. d5 {White keeps the centre closed and grabs space.} Nbd7 {Develops and heads for e5, a fine square now that White's dark-squared bishop is gone. Masters find this a hard line for Black, so keep pieces active and the king flexible. [%csl Ge5]} *

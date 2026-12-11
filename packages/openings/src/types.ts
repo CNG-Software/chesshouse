@@ -27,8 +27,7 @@ export type Line = {
     name: string; // our name for it ("Main line", "Two Knights")
     intro: string | null; // the PGN comment before move 1
     plans: string; // [Plans] tag: what to aim for once the line ends
-    eco: string; // from the Lichess catalog: the deepest named position the line reaches
-    catalogName: string;
+    catalogName: string; // from the Lichess catalog: the deepest named position the line reaches
     // The first ply at which the line reaches a position named after its opening family
     // (e.g. 3.Bc4 for the Italian): the position that "is" the opening.
     familyPly: number;
@@ -43,13 +42,11 @@ export type Opening = {
     summary: string;
     ideas: string[];
     against: "e4" | "d4" | "other" | null; // for Black: White's first move it answers
-    eco: string; // of the first line
     order: number;
     lines: Line[];
 };
 
 export type CatalogEntry = {
-    eco: string;
     name: string;
     moves: string; // "1. e4 c6 2. d4 d5"
     epd: string; // position after the last move

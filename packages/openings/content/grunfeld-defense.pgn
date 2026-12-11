@@ -1,0 +1,56 @@
+[Opening "Grünfeld Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "19"]
+[Family "Grünfeld Defense"]
+[Summary "Black strikes in the centre with ...d5, invites White to build a big pawn centre, and then attacks it with pieces and the ...c5 break. A sharp, modern defence where the bishop on g7 is the star."]
+[Ideas "Let White take the centre with e4, then attack it rather than occupy it | The fianchetto bishop on g7 bears down on d4 and the long diagonal | Hit d4 again and again with ...c5, ...Nc6 and ...Bg4 | Castle early so the king is safe before the centre opens | Black's queenside pawns often become a dangerous majority in the endgame"]
+[Line "Exchange Variation"]
+[Plans "Keep piling up on d4 with ...Rd8 and ...Bxf3 at the right moment, and push the extra a-pawn when it is safe. White has open lines and a strong centre for the pawn, so stay alert to d5 and attacks on f7."]
+
+{The main line: White builds a broad centre, Black attacks it, then grabs a pawn on a2.}
+1. d4 Nf6 {Develops and stops White from playing e4 at once.}
+2. c4 g6 {Prepares the fianchetto: the bishop goes to g7, behind its pawn, to look down the long diagonal.}
+3. Nc3 {White gets ready to play e4.} d5 {The Grünfeld move. Black fights for the centre straight away and dares White to win space with tempo. [%cal Gd5c4]}
+4. cxd5 {White swaps and plans e4 with a big centre.} Nxd5 {Recapture with the knight. It will be chased, but trading it for the c3 knight is part of Black's plan.}
+5. e4 {White gains the full centre and hits the knight.} Nxc3 {Swap the knights. White gets a pawn on c3, which is easier to attack than a knight.}
+6. bxc3 {White's centre looks impressive, but it is also a target.} Bg7 {The bishop now looks straight down the long diagonal at c3 and d4. [%cal Gg7c3]}
+7. Nf3 {The modern way: the knight guards d4 and keeps the f-pawn behind it.} c5 {The key Grünfeld break. Black hits d4 with a pawn, so White's centre has to defend itself. [%cal Gc5d4]}
+8. Rb1 {The rook takes the open b-file and eyes b7.} O-O {Castle first. The king is safe, and the f8 rook can join the fight for the centre later.}
+9. Be2 cxd4 {Release the tension so White must recapture with the c-pawn. Then a check on a5 is coming.}
+10. cxd4 Qa5+ {Check, so White has to block. The queen also eyes a2, a loose pawn. [%cal Ga5a2]}
+11. Bd2 {White offers the a-pawn for quick development.} Qxa2 {Take the pawn. White gets activity and the b-file in return, but Black now has a passed a-pawn for the endgame.}
+12. O-O Bg4 {Develop with a purpose: the bishop pins the f3 knight, the main defender of d4. [%cal Gg4f3,Gg7d4]}
+13. Bg5 {White attacks the e7 pawn.} h6 {Ask the bishop to decide. If it drops back to e3, Black has gained a free move, and the h-pawn gives the king a little breathing room.}
+14. Be3 Nc6 {The knight joins the pressure on d4. The g7 bishop and the c6 knight both hit it, and its best defender, the f3 knight, is pinned. [%csl Rd4]} *
+
+[Line "Russian System"]
+[Plans "Play ...Nb6 or ...Nxc5 to win back the pawn, keep the c-file rook aimed at White's queen, and use ...b4 to undermine the e4 pawn. Black's lead in development makes up for the space White has."]
+
+{White develops the knight, then uses the queen to win the c4 pawn and build a centre. Black hits back on the queenside.}
+1. d4 Nf6 2. c4 g6 3. Nc3 d5
+4. Nf3 {White keeps the tension and develops first.} Bg7 {Fianchetto the bishop as usual, aimed at d4.}
+5. Qb3 {The Russian System: the queen attacks d5, so Black gives up the centre.} dxc4 {Take on c4. White will win the pawn back with the queen, but the queen will be exposed in the middle.}
+6. Qxc4 O-O {Castle and let White build the centre. Black will attack it and the queen together.}
+7. e4 {White has the big centre.} a6 {The Hungarian Variation. It prepares ...b5, which kicks the queen and gains space on the queenside. [%cal Gb7b5]}
+8. Be2 b5 {Gain space with tempo. The queen has to move again while Black keeps developing. [%cal Gb5c4]}
+9. Qb3 {The queen retreats.} c5 {Strike at d4, the base of White's centre. Black is ahead in development, so opening the position helps. [%cal Gc5d4]}
+10. dxc5 {White wins a pawn for now.} Be6 {Develop with tempo: the bishop hits the queen on b3.}
+11. Qc2 {The queen moves again.} Nbd7 {The knight heads for c5 to win back the pawn. It is a fine square in the middle of the board.}
+12. Be3 {White guards c5 with the bishop.} Rc8 {The rook lines up with White's queen on the c-file and adds a second attacker on c5. [%cal Gc8c2]}
+13. Rd1 {White's rook takes the open d-file.} b4 {Kick the c3 knight, the piece that guards e4. Black is ready to grab the centre pawn or regain c5. [%cal Gb4c3,Rf6e4]} *
+
+[Line "Bf4 Variation"]
+[Plans "Develop the last pieces with ...Rad8 or ...Rfd8 and use the open d-file. The g7 bishop and the queen on a5 keep pressure on c3; the position is balanced and quite open."]
+
+{White develops the bishop to f4 and plays solidly. Black gives up a pawn for a few moves and wins it back on c5.}
+1. d4 Nf6 2. c4 g6 3. Nc3 d5
+4. Bf4 {White develops the bishop before playing e3.} Bg7 {Fianchetto the bishop, aimed at d4 and the c3 knight.}
+5. e3 {White makes a solid centre.} c5 {Hit d4 straight away. The bishop on g7 joins in once the centre opens. [%cal Gc5d4]}
+6. dxc5 {White takes the pawn.} Qa5 {Pin the c3 knight against the king and get ready to take back on c5. [%cal Ga5e1]}
+7. Rc1 {The rook guards the pinned knight.} dxc4 {Take on c4. White has to spend a move on the bishop to win the pawn back.}
+8. Bxc4 O-O {Castle first. The c5 pawn won't run away.}
+9. Nf3 Qxc5 {Win the pawn back. Material is level and Black has an easy game.}
+10. Bb3 {The bishop steps out of the way of the queen.} Nc6 {Develop the knight to its best square, where it guards the centre.}
+11. O-O Qa5 {The queen leaves the c-file, where the c1 rook was staring at it, and keeps an eye on c3. [%cal Ga5c3]}
+12. h3 {White gives the king some room and stops ...Bg4.} Bf5 {Develop the last minor piece to an active square. Now the rooks can come to the centre.} *

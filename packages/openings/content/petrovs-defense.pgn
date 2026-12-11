@@ -1,0 +1,53 @@
+[Opening "Petrov's Defense"]
+[Side "black"]
+[Level "beginner"]
+[Order "15"]
+[Family "Petrov's Defense"]
+[Summary "Black answers White's attack on e5 with a counterattack on e4 instead of defending. It is one of the most solid defences to 1.e4, aiming for a sound, symmetrical position where Black's pieces develop freely."]
+[Ideas "Counterattack e4 with ...Nf6 rather than defending e5 | After 3.Nxe5, play ...d6 first and only then take on e4 | Keep a knight on e4 as long as it is safe, and back it up with ...d5 | Develop quickly, castle short and contest the e-file with a rook"]
+[Line "Classical Attack"]
+[Plans "Keep pressure on d4 with the c6 knight and the f5 bishop, and use the rook on e8 to contest the open file. Taking on c4 with ...dxc4 when the moment is right frees the d5 square for your pieces."]
+
+{The main line: White grabs e5, Black puts the knight back on e4 and builds a solid centre with ...d5.}
+1. e4 e5 {Black claims an equal share of the centre and opens lines for the queen and the f8 bishop.}
+2. Nf3 {White develops and attacks the e5 pawn.} Nf6 {The Petrov: instead of defending e5, Black counterattacks e4. White's pawn is just as loose as Black's. [%cal Gf6e4]}
+3. Nxe5 {White takes first.} d6 {Kicks the knight before taking back on e4. Grabbing at once with 3...Nxe4? is a known mistake: after 4.Qe2 the knight is pinned, and 4...Nf6?? 5.Nc6+ wins the queen with a discovered check. [%cal Gd6e5]}
+4. Nf3 {The knight retreats to its best square.} Nxe4 {Now Black wins the pawn back safely. Material is level and the knight sits well on e4. [%cal Gf6e4]}
+5. d4 {White takes the centre and prepares Bd3 to challenge the e4 knight.} d5 {Supports the e4 knight with a pawn, so it can't easily be chased away. [%csl Gd5,Ge4]}
+6. Bd3 {White develops and attacks e4 a second time.} Nc6 {Develops with pressure on d4 and keeps ...Nb4 in reserve to hit the d3 bishop. [%cal Gc6d4]}
+7. O-O Be7 {A quiet, safe square for the bishop. It clears the way to castle and covers the g5 square.}
+8. c4 {White attacks d5, the pawn that holds up the e4 knight.} Nb4 {Hits the d3 bishop. White's best attacking piece must step back, which takes some pressure off e4 and d5. [%cal Gb4d3]}
+9. Be2 {The bishop keeps out of the way of the knight.} O-O {King safety first. Black is almost fully developed.}
+10. Nc3 {White adds a third attacker to e4.} Bf5 {Develops with a purpose: the bishop defends the e4 knight again and eyes White's queenside. [%cal Gf5e4]}
+11. a3 {White attacks the b4 knight.} Nxc3 {Trading on c3 before retreating gives White doubled pawns on the c-file.}
+12. bxc3 Nc6 {The knight returns to its natural square, where it again hits d4. The b4 square has done its job. [%cal Gc6d4]}
+13. Re1 {White puts a rook on the open e-file.} Re8 {Meets the rook on the same file, so White gets no grip on e-file squares. Black is fully developed and solid.} *
+
+[Line "Modern Attack"]
+[Plans "Use the d6 bishop and the queen to watch White's kingside, and keep the d5 pawn well supported. Trade pieces when it eases your position; this line is close to equal and very safe for Black."]
+
+{White strikes in the centre at once and leaves both e-pawns hanging.}
+1. e4 e5 2. Nf3 Nf6
+3. d4 {White opens the centre and attacks e5 with a pawn.} Nxe4 {Takes the pawn White left behind. White will win back e5 soon, so material stays level. [%cal Gf6e4]}
+4. Bd3 {White develops with a hit on the e4 knight.} d5 {Supports the knight with a pawn and grabs a share of the centre. [%csl Gd5]}
+5. Nxe5 {White wins back the pawn, and the knight lands on a strong central square.} Nd7 {Challenges the strong e5 knight straight away, offering a trade. [%cal Gd7e5]}
+6. Nxd7 Bxd7 {Recapture with the bishop. It develops a piece and opens a path for the queen to the kingside.}
+7. O-O Bd6 {The bishop takes an active diagonal pointing at h2, and Black is ready to castle. [%cal Gd6h2]}
+8. c4 {White attacks d5, the pawn that holds up the e4 knight.} c6 {Supports d5 with another pawn, so the centre stays firm. [%cal Gc6d5]}
+9. cxd5 cxd5 {Recapture with the pawn to keep a pawn on d5 guarding e4.}
+10. Nc3 {White adds a second attacker to e4.} Nxc3 {Trading the knight is fine: it has done its job, and White's queenside pawns get split.}
+11. bxc3 O-O {King safe. Black is fully developed, with the bishops aimed at White's kingside.} *
+
+[Line "3.Nc3, into the Four Knights"]
+[Plans "Play ...Ne6 and ...c5 or ...Rd8, and keep e5 solid. White has the two bishops, but Black's centre is sturdy and White's doubled c-pawns are a long-term target."]
+
+{White declines to take on e5 and defends e4 with a knight. Black transposes into a solid Four Knights Game.}
+1. e4 e5 2. Nf3 Nf6
+3. Nc3 {White defends e4 and keeps things calm.} Nc6 {Defends e5 with a developing move. The position is now a Four Knights Game, a sound and symmetrical opening. [%cal Gc6e5]}
+4. Bb5 {White develops and attacks the c6 knight, the defender of e5.} Bb4 {Copies White's idea: the bishop pressures the c3 knight, which defends e4. [%cal Gb4c3]}
+5. O-O O-O {Castle right away. The king is safe, and Black matches White move for move.}
+6. d3 {White defends e4 with a pawn and opens the c1 bishop.} d6 {The same idea for Black: e5 is now solid, and the c8 bishop can come out. [%cal Gd6e5]}
+7. Bg5 {White pins the f6 knight to the queen.} Bxc3 {Gives White doubled c-pawns before the pin gets more annoying. Black gives up the bishop pair, but White's pawns become a target. [%csl Gc3]}
+8. bxc3 Qe7 {Steps out of the pin and prepares ...Nd8 and ...Ne6 to chase the g5 bishop.}
+9. Re1 {White prepares d4 in the centre.} Nd8 {The knight is on its way to e6, from where it hits the g5 bishop and covers d4 and f4. [%cal Gd8e6]}
+10. d4 {White strikes in the centre.} Ne6 {Attacks the g5 bishop, so White must decide where to put it. The e6 knight also adds pressure on d4. [%cal Ge6g5,Ge6d4]} *

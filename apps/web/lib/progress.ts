@@ -24,7 +24,12 @@ export type ProgressState = {
     lines: Record<string, LineProgress>;
     // The opening last studied (learn or drill), for "Continue" on the landing page.
     lastOpened?: { slug: string; at: string };
+    // Openings the learner starred into their own repertoire, by slug. A removal is kept as
+    // { on: false } (a tombstone) so syncing can't bring back an older star.
+    repertoire?: Record<string, RepertoireMark>;
 };
+
+export type RepertoireMark = { on: boolean; at: string };
 
 export type LineStatus =
     | { kind: "new" } // never drilled
@@ -41,19 +46,47 @@ const scheduler = fsrs({ enable_fuzz: false });
 
 // --- Pure logic (scripts/check-progress.ts tests these directly) -------------------------------
 
+// Builds a state, leaving out empty optional parts so stored JSON stays minimal.
+function stateOf(
+    lines: Record<string, LineProgress>,
+    lastOpened: ProgressState["lastOpened"],
+    repertoire: ProgressState["repertoire"],
+): ProgressState {
+    const s: ProgressState = { version: 1, lines };
+    if (lastOpened) s.lastOpened = lastOpened;
+    if (repertoire && Object.keys(repertoire).length) s.repertoire = repertoire;
+    return s;
+}
+
+function cleanLastOpened(v: unknown): ProgressState["lastOpened"] {
+    const last = v as ProgressState["lastOpened"] | null | undefined;
+    return last && typeof last.slug === "string" && typeof last.at === "string"
+        ? { slug: last.slug, at: last.at }
+        : undefined;
+}
+
+// Untrusted repertoire data (storage or network): keep only well-formed marks.
+function cleanRepertoire(v: unknown): Record<string, RepertoireMark> {
+    const out: Record<string, RepertoireMark> = {};
+    if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+    for (const [slug, m] of Object.entries(v as Record<string, unknown>)) {
+        const mark = m as Partial<RepertoireMark> | null;
+        if (slug && mark && typeof mark.on === "boolean" && typeof mark.at === "string")
+            out[slug] = { on: mark.on, at: mark.at };
+    }
+    return out;
+}
+
 export function parse(raw: string | null): ProgressState {
     if (!raw) return EMPTY;
     try {
         const data = JSON.parse(raw) as Partial<ProgressState>;
         if (data.version === 1 && data.lines && typeof data.lines === "object") {
-            const last = data.lastOpened;
-            const lastOpened =
-                last && typeof last.slug === "string" && typeof last.at === "string"
-                    ? { slug: last.slug, at: last.at }
-                    : undefined;
-            return lastOpened
-                ? { version: 1, lines: data.lines, lastOpened }
-                : { version: 1, lines: data.lines };
+            return stateOf(
+                data.lines,
+                cleanLastOpened(data.lastOpened),
+                cleanRepertoire(data.repertoire),
+            );
         }
     } catch {
         // fall through: unreadable progress starts fresh rather than crashing the app
@@ -85,6 +118,25 @@ export function withLearned(state: ProgressState, key: string, now: Date): Progr
 
 export function withOpened(state: ProgressState, slug: string, now: Date): ProgressState {
     return { ...state, lastOpened: { slug, at: now.toISOString() } };
+}
+
+export function withRepertoire(
+    state: ProgressState,
+    slug: string,
+    on: boolean,
+    now: Date,
+): ProgressState {
+    return { ...state, repertoire: { ...state.repertoire, [slug]: { on, at: now.toISOString() } } };
+}
+
+export function inRepertoire(state: ProgressState, slug: string): boolean {
+    return state.repertoire?.[slug]?.on === true;
+}
+
+export function repertoireSlugs(state: ProgressState): string[] {
+    return Object.entries(state.repertoire ?? {})
+        .filter(([, m]) => m.on)
+        .map(([slug]) => slug);
 }
 
 export function withDrill(
@@ -130,7 +182,11 @@ export type LineRow = {
 const isIso = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
 
 // Rows from the network are untrusted: anything malformed is dropped, not crashed on.
-export function fromRows(rows: unknown[], lastOpened: unknown): ProgressState {
+export function fromRows(
+    rows: unknown[],
+    lastOpened: unknown,
+    repertoire: unknown = null,
+): ProgressState {
     const lines: Record<string, LineProgress> = {};
     for (const r of rows) {
         if (!r || typeof r !== "object") continue;
@@ -148,10 +204,8 @@ export function fromRows(rows: unknown[], lastOpened: unknown): ProgressState {
             lastDrill: card && drill ? drill : null,
         };
     }
-    const last = lastOpened as ProgressState["lastOpened"] | null;
-    return last && typeof last.slug === "string" && isIso(last.at)
-        ? { version: 1, lines, lastOpened: { slug: last.slug, at: last.at } }
-        : { version: 1, lines };
+    const last = cleanLastOpened(lastOpened);
+    return stateOf(lines, last && isIso(last.at) ? last : undefined, cleanRepertoire(repertoire));
 }
 
 export function toRow(key: string, p: LineProgress): LineRow {
@@ -183,7 +237,18 @@ export function mergeProgress(local: ProgressState, remote: ProgressState): Prog
     const a = local.lastOpened;
     const b = remote.lastOpened;
     const lastOpened = a && b ? (later(a.at, b.at) === a.at ? a : b) : (a ?? b);
-    return lastOpened ? { version: 1, lines, lastOpened } : { version: 1, lines };
+    // Stars: per opening, the most recent add or remove wins.
+    const repertoire: Record<string, RepertoireMark> = { ...remote.repertoire };
+    for (const [slug, mine] of Object.entries(local.repertoire ?? {})) {
+        const theirs = repertoire[slug];
+        if (!theirs || mine.at >= theirs.at) repertoire[slug] = mine;
+    }
+    return stateOf(lines, lastOpened, repertoire);
+}
+
+// Whether the account-wide row (last opening, repertoire) changed.
+export function learnerChanged(prev: ProgressState, next: ProgressState): boolean {
+    return prev.lastOpened !== next.lastOpened || prev.repertoire !== next.repertoire;
 }
 
 // Keys whose progress changed between two states (for pushing only what changed).
@@ -237,11 +302,15 @@ function write(update: (s: ProgressState) => ProgressState, store = browserStore
     const prev = readProgress(store);
     const next = update(prev);
     save(next, store);
-    queuePush(changedKeys(prev, next), prev.lastOpened !== next.lastOpened);
+    queuePush(changedKeys(prev, next), learnerChanged(prev, next));
 }
 
 export function markLearned(key: string): void {
     write((s) => withLearned(s, key, new Date()));
+}
+
+export function toggleRepertoire(slug: string): void {
+    write((s) => withRepertoire(s, slug, !inRepertoire(s, slug), new Date()));
 }
 
 export function markOpened(slug: string): void {

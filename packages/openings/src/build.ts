@@ -51,8 +51,8 @@ function buildCatalog(errors: string[]): CatalogEntry[] {
     for (const file of ["a.tsv", "b.tsv", "c.tsv", "d.tsv", "e.tsv"]) {
         const rows = readFileSync(join(dir, file), "utf8").trim().split("\n").slice(1);
         for (const row of rows) {
-            const [eco, name, moves] = row.split("\t");
-            if (!eco || !name || !moves) {
+            const [, name, moves] = row.split("\t"); // the first column (ECO code) is not used
+            if (!name || !moves) {
                 errors.push(`catalog ${file}: malformed row "${row}"`);
                 continue;
             }
@@ -72,7 +72,7 @@ function buildCatalog(errors: string[]): CatalogEntry[] {
                 }
                 fen = applied.fenAfter;
             }
-            if (ok) entries.push({ eco, name, moves, epd: epdOf(fen), plies: sans.length });
+            if (ok) entries.push({ name, moves, epd: epdOf(fen), plies: sans.length });
         }
     }
     // Shallow first, so a deeper entry for the same position replaces it in the map above.
@@ -239,7 +239,6 @@ function buildOpening(
             name: lineName,
             intro: clean(g.gameComment?.comment ?? null),
             plans,
-            eco: deepest?.eco ?? "",
             catalogName: deepest?.name ?? "",
             familyPly,
             steps,
@@ -264,7 +263,6 @@ function buildOpening(
                   : againstSan === "d4"
                     ? "d4"
                     : "other",
-        eco: first.eco,
         order,
         lines,
     };

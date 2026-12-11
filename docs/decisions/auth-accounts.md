@@ -10,3 +10,4 @@ Scope: `apps/web/lib/{account,progress-sync}.ts`, `apps/web/lib/supabase/**`, `a
 - **Gotcha: a shared browser.** If two people sign in one after the other on the same browser, the second account receives the first person's browser progress in the merge. Acceptable for now; revisit if it's reported. (accounts commit)
 - **RLS on every table, own rows only, and no service-role key anywhere.** `check-rls` applies the migrations to PGlite with a stub `auth` schema and proves it, with mutation tests. (accounts commit)
 - **The earlier money-era auth (profiles plus a wallet trigger, the service-role client) was removed in the pivot.** It's recoverable from commit `9804e55` if it's ever needed. (pivot commit)
+- **Starred openings sync on the learner row** (`learner.repertoire` jsonb, migration `20261211000000_repertoire.sql`), covered by the same own-rows RLS. `check-rls` asserts one user can't change another's repertoire. (repertoire commit)

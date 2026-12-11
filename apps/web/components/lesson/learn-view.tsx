@@ -171,9 +171,7 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                         </div>
                     ) : (
                         <div className="animate-fade-in">
-                            <p className="text-muted-foreground">
-                                {line.eco}, {line.catalogName}
-                            </p>
+                            <p className="text-muted-foreground">{line.catalogName}</p>
                             <p className="mt-3 max-w-[58ch] font-serif text-2xl leading-snug">
                                 {line.intro ??
                                     "Step through the line to see each move and the idea behind it."}

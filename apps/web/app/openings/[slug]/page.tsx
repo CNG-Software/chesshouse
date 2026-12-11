@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { getOpening, openings } from "@chesshouse/openings";
 import { MiniBoard } from "@/components/board/mini-board";
+import { StarButton } from "@/components/openings/star-button";
 import { MoveLine } from "@/components/figurine";
 import { LineList } from "@/components/openings/line-list";
 import { summarize } from "@/lib/summaries";
@@ -54,6 +55,7 @@ export default async function OpeningPage({ params }: Params) {
                     <p className="mt-6 max-w-[60ch] font-serif text-xl leading-relaxed text-foreground/90">
                         {opening.summary}
                     </p>
+                    <StarButton slug={opening.slug} name={opening.name} labelled className="mt-6" />
                 </div>
                 <MiniBoard
                     fen={summary.key.fen}

@@ -4,7 +4,7 @@ Scope: `packages/openings/**`, `scripts/check-openings.ts`.
 
 ## Sources and licences
 
-- **Names and ECO codes come from `lichess-org/chess-openings` (CC0-1.0).** The TSVs are copied into `packages/openings/data/lichess/`. To refresh them, download `a.tsv`–`e.tsv` again and run `pnpm check`. (pivot commit)
+- **Names come from `lichess-org/chess-openings` (CC0-1.0).** The TSVs are copied into `packages/openings/data/lichess/`. To refresh them, download `a.tsv`–`e.tsv` again and run `pnpm check`. (pivot commit)
 - **Every explanation is our own writing.** Don't paste annotations from books, courses or other sites: they are copyrighted, even when the moves aren't. (pivot commit)
 
 ## File format (one PGN file per opening)
@@ -38,7 +38,7 @@ Scope: `packages/openings/**`, `scripts/check-openings.ts`.
 
 ## Derived data (don't type it in)
 
-- Each line's ECO code and full Lichess name are the **deepest catalog position** the line reaches, matched by position, so transpositions count.
+- Each line's full Lichess name is the **deepest catalog position** the line reaches, matched by position, so transpositions count.
 - `against` (e4, d4 or other) comes from White's first move in the first line.
 - `familyPly` is the first ply where a line reaches a position named after its `[Family]` (3.Bc4 for the Italian). The first line's `familyPly` gives the opening's key position for thumbnails.
 
@@ -54,3 +54,4 @@ Scope: `packages/openings/**`, `scripts/check-openings.ts`.
 - **The parser drops a malformed `[%cal ...]` into a raw key** instead of failing. The build rejects any unknown annotation key, so a typo can't silently lose an arrow. (pivot commit)
 - **The mutation tests always break `italian-game.pgn`.** They used to break whichever file sorted first, and once `alapin-sicilian.pgn` sorted first, the "wrong family" test stopped catching anything. The wrong family is now "Grob Opening", which no lesson can pass through. (vienna/alapin commit)
 - **Theory is checked against the Lichess Masters database** (`pnpm audit:theory`, manual, needs network; results cached in `.cache/`). Learner moves need 20+ master games, a top-3 rank and a score within 8 points of the main move; opponent replies should be 10%+ of master games. A flagged move is fixed, or kept with a second reputable source (Wikipedia, 365chess, chessgames.com) recorded under "Resolutions" in `docs/content-audit.md`. The Lichess online-games explorer now needs a login, so it isn't used. (audit commit)
+- **No ECO codes.** The owner dropped them: the codes mean nothing to learners. The build ignores the TSV's ECO column, and lessons, summaries, the catalog and Explore show names only. (wave 1 commit)

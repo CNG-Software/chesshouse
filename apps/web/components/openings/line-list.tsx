@@ -48,9 +48,7 @@ export function LineList({
                                 </span>
                             )}
                         </div>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            {l.eco}, {l.catalogName}
-                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">{l.catalogName}</p>
                         <p className="mt-3 text-[0.95rem] leading-7">
                             <MoveLine sans={l.sans} />
                         </p>

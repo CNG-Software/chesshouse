@@ -12,11 +12,17 @@ import {
     withOpened,
     changedKeys,
     fromRows,
+    inRepertoire,
+    learnerChanged,
+    repertoireSlugs,
+    withRepertoire,
     mergeProgress,
     toRow,
     Rating,
     type ProgressState,
 } from "../apps/web/lib/progress";
+import { continuation, pickLine } from "../apps/web/lib/repertoire-drill";
+import { buildAll } from "../packages/openings/src/build";
 
 let failed = false;
 const say = (ok: boolean, msg: string) => {
@@ -161,6 +167,127 @@ say(
     say(
         changedKeys(early, mergeProgress(early, other)).join() === "b/y",
         "only changed lines are pushed",
+    );
+}
+
+// "My repertoire": starred openings, synced with tombstones so removals stick.
+{
+    const empty: ProgressState = { version: 1, lines: {} };
+    const starred = withRepertoire(empty, "vienna-game", true, t0);
+    say(inRepertoire(starred, "vienna-game"), "starring adds an opening to the repertoire");
+    const unstarred = withRepertoire(starred, "vienna-game", false, at(day));
+    say(
+        !inRepertoire(unstarred, "vienna-game") && repertoireSlugs(unstarred).length === 0,
+        "unstarring removes it",
+    );
+    say(
+        parse(JSON.stringify(withRepertoire(starred, "caro-kann-defense", true, t0))).repertoire?.[
+            "caro-kann-defense"
+        ]?.on === true,
+        "the repertoire round-trips through storage",
+    );
+    say(
+        !inRepertoire(mergeProgress(starred, unstarred), "vienna-game") &&
+            !inRepertoire(mergeProgress(unstarred, starred), "vienna-game"),
+        "merge: a later removal beats an earlier star, on either side",
+    );
+    const restarred = withRepertoire(unstarred, "vienna-game", true, at(2 * day));
+    say(
+        inRepertoire(mergeProgress(unstarred, restarred), "vienna-game"),
+        "merge: a later star beats an earlier removal",
+    );
+    const withLine = withLearned(starred, "a/x", t0);
+    say(
+        Object.keys(withRepertoire(withLine, "ruy-lopez", true, t0).lines).join() === "a/x",
+        "starring leaves line progress untouched",
+    );
+    say(
+        learnerChanged(starred, unstarred) && changedKeys(starred, unstarred).length === 0,
+        "a star change syncs the learner row, not line rows",
+    );
+    const junkStore = parse(
+        JSON.stringify({
+            version: 1,
+            lines: {},
+            repertoire: { a: { on: "yes" }, b: 7, c: { on: true, at: "x" } },
+        }),
+    );
+    const junkRows = fromRows([], null, [1, 2]);
+    say(
+        repertoireSlugs(junkStore).join() === "c" && junkRows.repertoire === undefined,
+        "junk repertoire data is ignored",
+    );
+    say(
+        fromRows([], null, { "ruy-lopez": { on: true, at: t0.toISOString() } }).repertoire?.[
+            "ruy-lopez"
+        ]?.on === true,
+        "the repertoire round-trips through the database row",
+    );
+}
+
+// --- Repertoire drill: which line the opponent picks, and which learner moves count. ---------
+{
+    const cands = [{ key: "a/due" }, { key: "a/new" }, { key: "a/later" }];
+    let st: ProgressState = { version: 1, lines: {} };
+    st = withDrill(st, "a/due", { mistakes: 0, revealed: 0 }, t0); // due again in days
+    st = withDrill(st, "a/later", { mistakes: 0, revealed: 0 }, at(30 * day));
+    const now = at(30 * day);
+    // Weights: due 4, new 2, scheduled 1 (total 7). rand 0.5 -> 3.5 falls in the due line.
+    say(pickLine(cands, st, now, () => 0.5)?.key === "a/due", "a due line is the likeliest pick");
+    say(pickLine(cands, st, now, () => 0.99)?.key === "a/later", "a scheduled line still comes up");
+    say(
+        pickLine(cands, st, now, () => 0.1, "a/due")?.key !== "a/due",
+        "the previous round's line is skipped when there is a choice",
+    );
+    say(
+        pickLine([{ key: "a/due" }], st, now, () => 0.1, "a/due")?.key === "a/due",
+        "a single line is still picked",
+    );
+    say(pickLine([], st, now, () => 0.1) === null, "no starred lines picks nothing");
+    const shaky = withDrill(st, "a/later", { mistakes: 1, revealed: 0 }, now);
+    say(
+        pickLine([{ key: "a/new" }, { key: "a/later" }], shaky, now, () => 0.45)?.key === "a/later",
+        "a line missed last time comes up more often",
+    );
+
+    const { openings } = buildAll();
+    const white = openings
+        .filter((o) => o.side === "white")
+        .flatMap((o) => o.lines.map((line) => ({ key: `${o.slug}/${line.id}`, line })));
+    const ownMovesOk = white.every((c) =>
+        c.line.steps.every(
+            (step, i) =>
+                continuation(
+                    white,
+                    c.line.steps.slice(0, i).map((x) => x.uci),
+                    step.uci,
+                ) !== null,
+        ),
+    );
+    say(ownMovesOk, "every starred line's own moves are accepted from the start");
+    const italian = white.find((c) => c.key.startsWith("italian-game/"))!;
+    const opening = italian.line.steps.slice(0, 4).map((x) => x.uci); // 1.e4 e5 2.Nf3 Nc6
+    say(
+        continuation(white, opening, "f1b5")?.key.startsWith("ruy-lopez/") === true,
+        "3.Bb5 from an Italian round switches to a Ruy Lopez line",
+    );
+    say(continuation(white, opening, "a2a3") === null, "a move in no starred line is a mistake");
+    const fake = (key: string, ucis: string[]) => ({
+        key,
+        line: { steps: ucis.map((uci) => ({ uci })) as never },
+    });
+    say(
+        continuation(
+            [fake("x/a", ["e2e4", "e7e5", "g1f3"]), fake("x/b", ["d2d4", "d7d5", "g1f3"])],
+            ["e2e4", "d7d5"],
+            "g1f3",
+        ) === null,
+        "a move only counts if the line also matches every move before it",
+    );
+    const onlyItalian = white.filter((c) => c.key.startsWith("italian-game/"));
+    say(
+        continuation(onlyItalian, opening, "f1b5") === null,
+        "3.Bb5 is a mistake when the Ruy Lopez isn't starred",
     );
 }
 

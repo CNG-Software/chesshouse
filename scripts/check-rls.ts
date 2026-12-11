@@ -118,6 +118,13 @@ async function behaviourProblems(sql: string): Promise<string[]> {
         );
         if (bRows.length !== 1 || bRows[0]?.learned_at === null)
             problems.push("a user can change or delete someone else's progress");
+        await as(
+            A,
+            `update public.learner set repertoire = '{"x":{"on":true,"at":"2026"}}' where user_id = '${B}'`,
+        );
+        const bRep = await as<{ repertoire: unknown }>(B, "select repertoire from public.learner");
+        if (JSON.stringify(bRep[0]?.repertoire ?? {}) !== "{}")
+            problems.push("a user can change someone else's repertoire");
         if (!(await fails(A, `update public.line_progress set user_id = '${B}'`)))
             problems.push("a user can hand their rows to someone else");
 

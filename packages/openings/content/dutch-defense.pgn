@@ -1,0 +1,44 @@
+[Opening "Dutch Defense"]
+[Side "black"]
+[Level "intermediate"]
+[Order "20"]
+[Family "Dutch Defense"]
+[Summary "Black answers 1.d4 with the f-pawn, grabbing the e4 square and steering the game away from quiet Queen's Gambit positions. In the Leningrad set-up Black adds a fianchetto on g7 and plays for ...e5, a fighting, unbalanced system with kingside chances."]
+[Ideas "...f5 controls e4 and keeps White from building a big centre with e4 | Fianchetto the bishop on g7, castle short and play ...d6 so the pawns guard e5 | Prepare ...e5 with ...c6, ...Qe8 or ...Nc6 to fight for the centre | The f5 pawn loosens Black's king a little, so get castled before opening lines | Against early Bg5 lines, hold e4 with ...d5 and accept doubled pawns for the bishop pair"]
+[Line "Warsaw Variation"]
+[Plans "Bring the a6 knight to c5, play ...h6 to push the g5 knight back, and use the bishop pair and the open d-file. Watch the d6 pawn: it is Black's one weakness, so keep a rook or the queen near it."]
+
+{The main line of the Leningrad: both sides fianchetto, and Black breaks with ...e5.}
+1. d4 f5 {Takes control of e4, so White can't easily push e2-e4 and build a big centre. It also gives Black space on the kingside. [%cal Gf5e4]}
+2. g3 {The most popular answer: White will fianchetto and aim the bishop at Black's kingside along the long diagonal.} Nf6 {Develops and adds a second guard to e4. The knight also covers h7 and d5. [%cal Gf6e4]}
+3. Bg2 g6 {The Leningrad set-up: Black fianchettoes too, so the bishop on g7 can fight White's g2 bishop for the centre.}
+4. Nf3 Bg7 {The bishop on g7 eyes d4 and the long diagonal, and it protects Black's king after castling. [%cal Gg7d4]}
+5. O-O O-O {Castles before opening anything. With the f-pawn gone forward, Black's king needs this shelter quickly.}
+6. c4 {White grabs space on the queenside.} d6 {Covers e5 and prepares ...e5, the main break in the Leningrad. It also opens the c8 bishop. [%cal Gd6e5]}
+7. Nc3 {White develops and adds control of d5 and e4.} c6 {The Warsaw idea: ...c6 controls d5 and b5, and makes room for the queen on a5 or b6. If White plays d5, Black can open the c-file.}
+8. d5 {White gains space and stops ...e5 from sitting comfortably.} e5 {Hits back at once. If White leaves it, Black takes on d5 and gets a strong centre. [%cal Ge5e4,Gc6d5]}
+9. dxe6 {White captures en passant to avoid a locked centre.} Bxe6 {The bishop comes out with tempo on the c4 pawn. Black has a weak pawn on d6, but active pieces in return. [%cal Ge6c4]}
+10. b3 {Protects c4 and prepares Bb2.} Na6 {The knight heads for c5, where it eyes d3, e4 and b3. On d7 it would block the queen's view of d6. [%cal Ga6c5]}
+11. Ng5 {The knight attacks the e6 bishop and eyes the weak e6 square.} Bc8 {Keeps the bishop pair. Taking on e6 with the knight would leave Black's light squares weak, so the bishop steps back and waits for ...h6 to kick the knight.} *
+
+[Line "Queenside Fianchetto"]
+[Plans "Prepare ...e5 with ...c6 or ...Nc7, and consider ...Qh5 with ...Ng4 if White's kingside looks thin. Keep the b2 bishop blunted: once ...e5 is in, it hits a solid wall of pawns."]
+
+{White adds b3 and Bb2, aiming a second bishop at Black's kingside. Black prepares ...e5 to blunt it.}
+1. d4 f5 2. Nf3 {White develops first and keeps the g3 or c4 choice open.} Nf6 {Develops and guards e4, just as against 2.g3.}
+3. g3 {Back into the fianchetto lines by a different move order.} g6 {The Leningrad fianchetto again.}
+4. Bg2 Bg7 5. O-O O-O
+6. b3 {A quieter plan: White's dark-squared bishop goes to b2 to hit the long diagonal toward g7 and Black's king.} d6 {Covers e5 so White's knight can't jump there, and prepares ...e5 to block the b2 bishop's diagonal. [%cal Gd6e5]}
+7. Bb2 {Both of White's bishops now aim at Black's kingside.} Qe8 {A typical Leningrad move: the queen supports ...e5 and can swing to h5 for a kingside attack. [%cal Ge7e5,Ge8h5]}
+8. c4 {White grabs space and gets ready for Nc3.} Na6 {The knight goes to the edge so it doesn't block the c8 bishop. From a6 it can reach c7 or b4, and it supports ...c6 and ...e5 later.} *
+
+[Line "Anti-Dutch 2.Nc3 and 3.Bg5"]
+[Plans "Castle long next (...O-O-O), with the rook landing on d8 behind the d5 pawn. Then use the bishop pair and the open e-file. Push ...g5 or ...h5 to gain space on the kingside, put the f8 bishop on d6, and bring a rook to e8."]
+
+{White skips the fianchetto and pins down e4 with pieces. Black holds e4 with ...d5 and gets the bishop pair.}
+1. d4 f5 2. Nc3 {An anti-Dutch: White wants e2-e4 at once, backed by the knight. [%cal Re2e4]} Nf6 {Develops and adds a guard to e4, so the e-pawn can't advance yet.}
+3. Bg5 {White threatens to take on f6, removing a defender of e4, and then push e4.} d5 {Seals e4 with a pawn, so White's e-pawn can't get there at all. [%csl Ge4]}
+4. Bxf6 {White gives up the bishop to damage Black's pawns.} exf6 {Recapture toward the centre: it opens the e-file and the f8 bishop. The doubled f-pawns are a cost, but Black gets the bishop pair and control of e5.}
+5. e3 {White prepares Bd3 to pressure the f5 pawn.} Be6 {Develops and protects d5 and f5 from behind. [%cal Ge6d5]}
+6. Bd3 {The bishop aims at the f5 pawn.} Nc6 {Develops and hits d4. From c6 the knight can also jump to b4 to swap off the d3 bishop. [%cal Gc6b4]}
+7. Nge2 {The knight can go to f4 to target e6 and d5.} Qd7 {Connects the rooks, guards f5 and clears the way to castle long, where no pawns have moved, so Black can later push the kingside pawns without exposing the king.} *

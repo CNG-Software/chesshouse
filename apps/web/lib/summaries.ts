@@ -1,13 +1,12 @@
 // Light versions of the lessons for lists and cards: no move-by-move steps, so client
 // components that only need names don't ship every position to the browser. Server-only
 // (it imports every lesson); pass the results to client components as props.
-import { openings, type Opening } from "@chesshouse/openings";
+import { lineKey, openings, type Opening } from "@chesshouse/openings";
 import { uciSquares } from "@chesshouse/shared/chess";
 
 export type LineSummary = {
     id: string;
     name: string;
-    eco: string;
     catalogName: string;
     sans: string[];
 };
@@ -30,7 +29,6 @@ export function summarize(o: Opening): OpeningSummary {
         lines: lines.map((l) => ({
             id: l.id,
             name: l.name,
-            eco: l.eco,
             catalogName: l.catalogName,
             sans: l.steps.map((s) => s.san),
         })),
@@ -56,4 +54,13 @@ export function shelves(list: OpeningSummary[]) {
             items: list.filter((o) => o.side === "black" && o.against !== "e4"),
         },
     ];
+}
+
+// Line key -> opening and line names, for pages that list lines without their moves.
+export function lineNames(): Record<string, { openingName: string; lineName: string }> {
+    return Object.fromEntries(
+        openings.flatMap((o) =>
+            o.lines.map((l) => [lineKey(o.slug, l.id), { openingName: o.name, lineName: l.name }]),
+        ),
+    );
 }

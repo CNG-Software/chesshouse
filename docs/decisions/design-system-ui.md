@@ -19,3 +19,4 @@ Scope: `apps/web/components/**`, `apps/web/app/globals.css`, landing page.
 - **Learn and drill share one layout:** the board on the left, then an explanation card and the move list on the right. On phones they stack, board first. The wordmark text hides below `sm` so the three nav links fit at 375px. (pivot commit)
 - **Gotcha: `useEffect(() => el.scrollIntoView())` warns in new Chrome.** `scrollIntoView` now returns a Promise, so write effects with braces. (Phase 1a commit)
 - **Openings filters are segmented radio groups** ("Play as", "Level"). Each option shows how many openings it would leave, and options that would leave none are disabled. The choice lives in the URL (`?side=&level=`), not localStorage, because it's a view rather than progress, and the URL makes it shareable and lets Back restore it. (filters commit)
+- **No ECO codes in the UI.** Lines show their full Lichess name only, and Explore searches by name. (wave 1 commit)

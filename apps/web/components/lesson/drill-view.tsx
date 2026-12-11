@@ -4,6 +4,10 @@
 // opponent's moves. A wrong (legal) move is a mistake; the second wrong try on the same move
 // shows the answer as an arrow (counted as revealed). Finishing grades the line in FSRS
 // (lib/progress.ts) and shows when it comes back.
+//
+// With `alternatives` (the repertoire drill), the drill is blind: the line isn't named until the
+// end, and a learner move that continues any other starred line of the same side is accepted
+// and switches the drill to that line (lib/repertoire-drill.ts).
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Lightbulb, RotateCcw } from "lucide-react";
@@ -16,6 +20,7 @@ import { MoveList } from "@/components/lesson/move-list";
 import { PlyTicks } from "@/components/lesson/ply-ticks";
 import { Button } from "@/components/ui/button";
 import { markOpened, readProgress, recordDrill, statusOf } from "@/lib/progress";
+import { continuation, type DrillTarget } from "@/lib/repertoire-drill";
 import { play } from "@/lib/sound";
 import { statusLabel } from "@/lib/status";
 import { cn } from "@/lib/utils";
@@ -29,6 +34,8 @@ type Props = {
     openingName: string;
     // Review queue: replaces "Back to opening" with a next-line button.
     next?: { label: string; onClick: () => void };
+    // Repertoire drill: every starred line of the same side, the current one included.
+    alternatives?: DrillTarget[];
 };
 
 export function DrillView(props: Props) {
@@ -36,7 +43,11 @@ export function DrillView(props: Props) {
     return <Drill key={run} {...props} onRetry={() => setRun((r) => r + 1)} />;
 }
 
-function Drill({ slug, side, line, openingName, next, onRetry }: Props & { onRetry: () => void }) {
+function Drill({ side, next, alternatives, onRetry, ...start }: Props & { onRetry: () => void }) {
+    const blind = alternatives !== undefined;
+    // The line being drilled. In a repertoire drill it can switch to another starred line.
+    const [target, setTarget] = useState(start);
+    const { slug, line, openingName } = target;
     const steps = line.steps;
     const [ply, setPly] = useState(0);
     const [mistakes, setMistakes] = useState(0);
@@ -82,7 +93,17 @@ function Drill({ slug, side, line, openingName, next, onRetry }: Props & { onRet
 
     function onMove(from: string, to: string, promotion?: string): boolean {
         if (!myTurn || !expected) return false;
-        if (`${from}${to}${promotion ?? ""}` === expected.uci) {
+        const uci = `${from}${to}${promotion ?? ""}`;
+        const other =
+            uci !== expected.uci && alternatives
+                ? continuation(
+                      alternatives,
+                      steps.slice(0, ply).map((s) => s.uci),
+                      uci,
+                  )
+                : null;
+        if (uci === expected.uci || other) {
+            if (other) setTarget(other);
             setPly((p) => p + 1);
             setTries(0);
             setHint(false);
@@ -129,7 +150,7 @@ function Drill({ slug, side, line, openingName, next, onRetry }: Props & { onRet
                     />
                 </BoardFrame>
                 <div className="mt-6 flex items-center justify-between gap-3 text-sm">
-                    <PlyTicks steps={steps} upTo={ply} side={side} />
+                    {blind ? <span /> : <PlyTicks steps={steps} upTo={ply} side={side} />}
                     {!done && (
                         <Button
                             variant="ghost"
@@ -149,6 +170,7 @@ function Drill({ slug, side, line, openingName, next, onRetry }: Props & { onRet
                         mistakes={mistakes}
                         revealed={revealed}
                         nextReview={nextReview}
+                        reveal={blind ? `That was the ${line.name}, ${openingName}.` : null}
                         plans={line.plans}
                         slug={slug}
                         openingName={openingName}
@@ -191,8 +213,9 @@ function Drill({ slug, side, line, openingName, next, onRetry }: Props & { onRet
                             </>
                         ) : (
                             <p className="mt-3 max-w-[50ch] font-serif text-2xl leading-snug">
-                                Play the {line.name} from memory. Each move you get right shows why
-                                it is played.
+                                {blind
+                                    ? "Play your repertoire from memory. Your opponent's moves decide the line."
+                                    : `Play the ${line.name} from memory. Each move you get right shows why it is played.`}
                             </p>
                         )}
                     </section>
@@ -216,6 +239,7 @@ function Result({
     mistakes,
     revealed,
     nextReview,
+    reveal,
     plans,
     slug,
     openingName,
@@ -225,6 +249,7 @@ function Result({
     mistakes: number;
     revealed: number;
     nextReview: string | null;
+    reveal: string | null;
     plans: string;
     slug: string;
     openingName: string;
@@ -248,6 +273,7 @@ function Result({
                 {perfect && <Check className="size-8 text-success" aria-hidden />}
                 {title}
             </h2>
+            {reveal && <p className="mt-2 font-serif text-2xl">{reveal}</p>}
             {nextReview && <p className="mt-1 text-muted-foreground">{nextReview}</p>}
             <p className="mt-4 max-w-[58ch] font-serif text-xl leading-relaxed text-foreground/90">
                 {body}

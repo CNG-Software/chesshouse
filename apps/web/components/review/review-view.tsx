@@ -2,33 +2,47 @@
 
 // The daily review: every line whose spaced-repetition date has arrived, most overdue first,
 // drilled one after another. The queue is fixed when the page opens, so finishing a line
-// (which reschedules it) doesn't reshuffle what's left.
+// (which reschedules it) doesn't reshuffle what's left. The page ships only line names; the
+// lessons for the queue are fetched once it's known (lib/opening-lines.ts).
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
-import type { Line, Side } from "@chesshouse/openings";
 import { DrillView } from "@/components/lesson/drill-view";
 import { Button } from "@/components/ui/button";
-import { dueKeys, statusOf, useProgress } from "@/lib/progress";
+import { dueKeys, repertoireSlugs, statusOf, useProgress } from "@/lib/progress";
+import { useOpeningLines } from "@/lib/opening-lines";
 import { inTime } from "@/lib/status";
 import { useNow } from "@/lib/use-now";
 
-export type ReviewLine = { key: string; slug: string; side: Side; openingName: string; line: Line };
+// Line key -> the names shown in lists, for every lesson line.
+export type LineNames = Record<string, { openingName: string; lineName: string }>;
 
-export function ReviewView({ lines }: { lines: ReviewLine[] }) {
+export function ReviewView({ names }: { names: LineNames }) {
     const progress = useProgress();
     const now = useNow();
     const [queue, setQueue] = useState<string[] | null>(null);
     const [index, setIndex] = useState(0);
 
+    // Freeze the queue the first time we know the time.
+    const q = queue ?? (now ? dueKeys(progress, now).filter((k) => k in names) : []);
+    if (now && queue === null && q.length > 0) setQueue(q);
+    const loaded = useOpeningLines(queue ? queue.map((k) => k.split("/")[0]!) : null);
+
     if (!now) return <Heading />;
 
-    const byKey = new Map(lines.map((l) => [l.key, l]));
-    // Freeze the queue the first time we know the time.
-    const q = queue ?? dueKeys(progress, now).filter((k) => byKey.has(k));
-    if (queue === null && q.length > 0) setQueue(q);
-
-    const current = q[index] ? byKey.get(q[index]!) : undefined;
+    if (q[index] && !loaded.lines) {
+        return (
+            <>
+                <Heading subtitle={`Line ${index + 1} of ${q.length}`} />
+                <p className="text-muted-foreground" aria-live="polite">
+                    {loaded.failed
+                        ? "Couldn't load the lessons. Check your connection and reload the page."
+                        : "Loading your lines…"}
+                </p>
+            </>
+        );
+    }
+    const current = q[index] ? loaded.lines?.find((l) => l.key === q[index]) : undefined;
     if (current) {
         const last = index === q.length - 1;
         return (
@@ -83,12 +97,12 @@ export function ReviewView({ lines }: { lines: ReviewLine[] }) {
                 {upcoming.length > 0 && (
                     <ul className="mt-5 grid gap-1.5 text-sm">
                         {upcoming.map(({ key, status }) => {
-                            const l = byKey.get(key);
+                            const l = names[key];
                             if (!l) return null;
                             return (
                                 <li key={key} className="flex justify-between gap-4">
                                     <span>
-                                        {l.openingName}: {l.line.name}
+                                        {l.openingName}: {l.lineName}
                                     </span>
                                     <span className="tabular-nums text-muted-foreground">
                                         {inTime(status.due, now)}
@@ -98,9 +112,19 @@ export function ReviewView({ lines }: { lines: ReviewLine[] }) {
                         })}
                     </ul>
                 )}
-                <Button asChild className="mt-6">
-                    <Link href="/openings">Browse openings</Link>
-                </Button>
+                <div className="mt-6 flex flex-wrap gap-2">
+                    {repertoireSlugs(progress).length > 0 && (
+                        <Button asChild>
+                            <Link href="/review/repertoire">Drill my repertoire</Link>
+                        </Button>
+                    )}
+                    <Button
+                        asChild
+                        variant={repertoireSlugs(progress).length > 0 ? "ghost" : "default"}
+                    >
+                        <Link href="/openings">Browse openings</Link>
+                    </Button>
+                </div>
             </section>
         </>
     );

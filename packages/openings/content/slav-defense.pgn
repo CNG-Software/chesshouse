@@ -1,0 +1,54 @@
+[Opening "Slav Defense"]
+[Side "black"]
+[Level "beginner"]
+[Order "18"]
+[Family "Slav Defense"]
+[Summary "Black meets the Queen's Gambit by supporting d5 with the c-pawn, so the centre holds and the light-squared bishop stays free. It is one of the most solid answers to 1.d4, played at every level from club to world championship."]
+[Ideas "...c6 holds d5 without blocking the c8 bishop | Develop the light-squared bishop to f5 or g4 before playing ...e6 | Build a sturdy pawn chain on c6, d5 and e6 and develop calmly behind it | Pin White's c3 knight with ...Bb4 to fight for the e4 square | After an exchange on d5, use the half-open c-file for the rook"]
+[Line "Czech Variation"]
+[Plans "Keep the d5 pawn solid, finish development with ...Rc8 and ...Qb6, and press on White's d4 pawn. The h5 bishop keeps the f3 knight pinned, so ...Bg6 or ...Bxf3 can come at the right moment."]
+
+{The main line: Black takes the c4 pawn, gets the bishop out to f5, and only then plays ...e6.}
+1. d4 d5 {Claims the centre and stops White from playing e4 at once.}
+2. c4 {The Queen's Gambit: White offers a pawn to pull Black's d-pawn away from the centre.} c6 {The Slav. The c-pawn props up d5, so if White ever takes on d5, Black recaptures with a pawn and keeps a central foothold. [%cal Gc6d5]}
+3. Nf3 {White develops and keeps an eye on e5.} Nf6 {Develops and guards d5 a second time. The knight also stops e4.}
+4. Nc3 dxc4 {Now Black takes the pawn and threatens to keep it with ...b5. White has to spend time winning it back, and Black uses that time to get the c8 bishop out. [%cal Gb7b5]}
+5. a4 {Stops ...b5, so Black cannot keep the extra pawn. White will win it back with the bishop.} Bf5 {The point of the Slav: the bishop gets outside the pawn chain before ...e6 shuts it in. It eyes e4 and b1. [%cal Gf5b1]}
+6. e3 {Opens the f1 bishop so it can recapture on c4.} e6 {Now that the bishop is outside, ...e6 locks in nothing. It opens the f8 bishop and supports d5.}
+7. Bxc4 {White regains the pawn.} Bb4 {Pins the c3 knight to the king. That knight is what supports e4, so the pin helps Black control that square. [%cal Gb4c3]}
+8. O-O Nbd7 {Develops toward the centre. The knight covers e5 and c5 and can later support a ...c5 or ...e5 break.}
+9. Qe2 {White prepares e4 to grab the centre and hit the f5 bishop.} Bg6 {Steps out of the way before e4 arrives, while staying on the useful b1-h7 diagonal.}
+10. e4 O-O {King safety first. Black has developed every minor piece, and the b4 bishop still pins the c3 knight.}
+11. Bd3 {Protects e4 and aims at Black's kingside.} Bh5 {Pins the f3 knight to the queen on e2. That knight is White's best defender of d4 and of the kingside. [%cal Gh5e2]}
+12. e5 {White gains space and kicks the f6 knight.} Nd5 {The knight jumps to a strong central square. White's pawn on e5 can never chase it from d5.}
+13. Nxd5 {White removes the knight.} cxd5 {Recapture with the pawn. Black keeps a solid pawn on d5 and opens the c-file for a rook.}
+14. Qe3 {The queen leaves the pin and heads toward Black's kingside.} Be7 {With the c3 knight gone, the b4 bishop has nothing to pin. It comes home to guard the dark squares near the king, like g5 and h4. [%csl Gg5]} *
+
+[Line "Quiet Variation"]
+[Plans "Castle short or keep the king in the centre for a while, then free the position with ...dxc4 and ...c5 or ...e5. The half-open h-file can give the rook on h8 real work if White castles short."]
+
+{White plays a calm e3 before the knight comes to c3. Black still gets the bishop out first.}
+1. d4 d5 2. c4 c6 3. Nf3 Nf6
+4. e3 {A quiet move: White opens the f1 bishop but shuts in the c1 bishop.} Bf5 {While the c8 bishop can still get out, it does. With White's e-pawn on e3, there is no rush to take on c4.}
+5. Nc3 e6 {Supports d5 and opens the f8 bishop. Black now has the ideal Slav set-up: pawns on c6, d5 and e6, and the bishop outside them. [%csl Gc6,Gd5,Ge6]}
+6. Nh4 {White chases the bishop to win the pair of bishops.} Bg6 {Keeps the bishop on its diagonal. If White takes it, Black recaptures toward the centre.}
+7. Nxg6 {White gets the bishop pair, two bishops against bishop and knight.} hxg6 {Capture toward the centre. Black's pawns stay solid and the rook on h8 gets a half-open h-file. [%cal Gh8h2]}
+8. Bd2 {White develops quietly, ready to support the c3 knight.} Nbd7 {Develops and keeps options of a later ...e5 or ...c5 break.}
+9. g3 {White plans Bg2 to keep the long diagonal and cover the kingside.} Bb4 {Pins the c3 knight and develops with a purpose: the knight is what supports a White e4 push. [%cal Gb4c3]}
+10. Qb3 {White hits the b4 bishop and lines up on b7.} a5 {Defends the bishop with a pawn. The bishop on b4 also blocks the b-file, so b7 stays safe. [%cal Ga5b4]} *
+
+[Line "Exchange Variation"]
+[Plans "Trade off White's active f4 bishop with ...Nxf4 if it stays put, then castle. Use the c-file for the rook and play on the queenside, where the a5 knight can land on c4."]
+
+{White swaps pawns on d5 for a symmetrical, quiet position. Black has to know how to meet the early queen attack on b7.}
+1. d4 d5 2. c4 c6
+3. cxd5 {The Exchange Variation: White clears the c-file and hopes for a small, lasting edge.} cxd5 {Recapture with the pawn to keep a pawn on d5. The c-file is now open for both sides.}
+4. Nc3 Nf6 {Develops and guards d5 again, and covers e4.}
+5. Bf4 {White puts the bishop on a good square outside its pawn chain.} Nc6 {Develops and adds pressure on d4.}
+6. e3 Bf5 {Copies White: the bishop comes out before ...e6 closes it in. [%cal Gc8f5]}
+7. Qb3 {White's point: with the c8 bishop gone, b7 is undefended. [%cal Rb3b7]} Na5 {The knight attacks the queen, so White has no time to take on b7. [%cal Ga5b3]}
+8. Qa4+ {The queen keeps attacking with check.} Bd7 {Blocks the check and attacks the queen at the same time. The a5 knight is safe because the d8 queen guards it. [%cal Gd7a4]}
+9. Qc2 {The queen retreats to a safe square that still covers c-file squares.} e6 {Opens the f8 bishop and supports d5. Black's set-up is now solid.}
+10. Bd3 {White develops and eyes h7.} Rc8 {The rook takes the open c-file and lines up against White's queen. [%cal Gc8c2]}
+11. Nf3 Bb4 {Develops with a pin on the c3 knight, adding pressure on c3 and on the c-file.}
+12. O-O Nh5 {Goes after White's best piece, the f4 bishop. If it stays, Black takes it and gets the bishop pair. [%cal Gh5f4]} *

@@ -1,0 +1,53 @@
+[Opening "Queen's Gambit Declined"]
+[Side "black"]
+[Level "beginner"]
+[Order "17"]
+[Family "Queen's Gambit Declined"]
+[Summary "Black answers the Queen's Gambit with ...e6, holding the d5 pawn firmly instead of taking on c4. It is one of the most trusted defences in chess: solid, classical and hard to break down."]
+[Ideas "...e6 keeps a pawn on d5, so Black keeps a full share of the centre | Develop quietly with ...Nf6, ...Be7 and ...O-O before starting anything | The light-squared bishop is Black's problem piece, so find it a job on b7, e6 or g4 | Free the position with a pawn break, ...c5 or ...e5, once development is done"]
+[Line "Exchange Variation"]
+[Plans "White often plays the minority attack, pushing b4 and b5 to weaken your queenside pawns. Answer with kingside play: the f8 knight can go to g6, a knight can land on e4, and the rooks belong on the e-file."]
+
+{White swaps on d5 at once to fix the pawn structure, and Black sets up a solid, harmonious camp.}
+1. d4 d5 {Claims the centre and stops White from playing e4 for free. [%cal Gd5e4]}
+2. c4 {The Queen's Gambit: White offers the c-pawn to pull Black's d-pawn away from the centre.} e6 {Declines the gambit. The e6 pawn props up d5, so Black keeps a strong pawn in the centre and opens a path for the f8 bishop. [%cal Ge6d5]}
+3. Nc3 {Adds a second attacker on d5.} Nf6 {Develops and defends d5 a second time. The knight also watches e4, so White can't push there easily. [%cal Gf6d5,Gf6e4]}
+4. cxd5 {The Exchange Variation: White settles the centre early and plans a slow queenside attack.} exd5 {Recapture with the e-pawn. Black keeps a pawn on d5, and the c8 bishop's diagonal is now open, which solves Black's usual problem piece.}
+5. Bg5 {White pins the f6 knight to the queen.} c6 {Supports d5 with a pawn, so Black's centre can't be undermined. It also gives the queen a path to b6, c7 or a5. [%csl Gd5]}
+6. e3 Be7 {Develops and breaks the pin: if the f6 knight moves now, the queen is no longer hanging. [%cal Ge7g5]}
+7. Bd3 {White aims the bishop at h7 and the kingside.} Nbd7 {Develops and adds another defender of f6. The knight can later reroute via f8 to g6 or e6.}
+8. Qc2 {The queen joins the bishop on the b1-h7 diagonal, eyeing h7.} O-O {King to safety. The f6 knight covers h7, so White's battery is not dangerous yet.}
+9. Nf3 Re8 {The rook takes the half-open e-file, and it frees f8 for the d7 knight. [%cal Gd7f8]}
+10. O-O Nf8 {The knight heads for g6 or e6. On f8 it also guards h7 against White's queen and bishop. [%csl Gh7]}
+11. h3 {White stops ...Bg4 and ...Ng4.} Be6 {Develops the last minor piece to a safe square where it defends d5. Black is fully developed with no weaknesses. [%csl Gd5]} *
+
+[Line "Tartakower Variation"]
+[Plans "Black has the bishop pair and a solid centre. Play ...Nd7 and ...Nf8 or ...Be7, put the rooks on the e- and c-files, and look for ...a5 to break up White's queenside push."]
+
+{The classical main line with 4.Bg5. Black develops, castles, and fianchettoes the problem bishop on b7.}
+1. d4 d5 2. c4 e6 3. Nc3 Nf6
+4. Bg5 {The classical move: White pins the knight and puts pressure on d5.} Be7 {Develops and unpins at once. The knight on f6 can now move without losing the queen.}
+5. e3 O-O {King to safety first. Black isn't in a hurry to resolve the tension in the centre.}
+6. Nf3 h6 {Asks the bishop a question: give up the bishop for the knight, or retreat. Either way, Black gains a little. [%cal Gh6g5]}
+7. Bh4 {White keeps the pin.} b6 {The Tartakower idea: the c8 bishop will come out on b7, where it looks down the long diagonal instead of staying stuck behind the e6 pawn. [%cal Gc8b7]}
+8. Be2 {White develops calmly.} Bb7 {The bishop takes the long diagonal and supports d5. Black's light-squared bishop, usually the hardest piece to develop in the QGD, is solved. [%cal Gb7d5]}
+9. Bxf6 {White gives up the bishop to weaken d5.} Bxf6 {Recaptures with the bishop. Black now has the two bishops, a long-term advantage in open positions.}
+10. cxd5 exd5 {Recapture with the pawn to keep a pawn in the centre. The b7 bishop is blocked for now, but d5 is solid and the f6 bishop eyes d4. [%csl Gd5]}
+11. b4 {White starts a queenside pawn storm, aiming for b5 to attack c6 and d5.} c6 {Supports d5 and keeps the c-file closed, so White's b5 push will have less effect. [%cal Gc6d5]}
+12. O-O Re8 {The rook takes the open e-file and presses on e3. Black's pieces stand well, and the game is balanced. [%cal Ge8e3]} *
+
+[Line "Bf4 Variation"]
+[Plans "Your d5 pawn is isolated, but your pieces are active. Put a rook on d8, aim the queen at the weak c3 and a3 pawns, and develop the c8 bishop to e6 or f5."]
+
+{White develops the bishop to f4 instead of g5. Black hits back in the centre with ...c5 and gets quick, active play.}
+1. d4 d5 2. c4 e6 3. Nc3 Nf6
+4. Nf3 {White keeps the choice between Bg5 and Bf4.} Be7 {A flexible developing move. Black gets ready to castle before committing anything else.}
+5. Bf4 {The bishop stands outside the pawn chain and controls e5.} O-O {King to safety. Now Black is ready to strike in the centre.}
+6. e3 c5 {Black's key counter: the c-pawn attacks d4 and gives the e7 bishop a route to c5. [%cal Gc5d4]}
+7. dxc5 {White takes, hoping Black loses time getting the pawn back.} Bxc5 {Recaptures and develops at once. The bishop is active on c5, eyeing e3 and f2.}
+8. Qc2 {The queen watches h7 and c5, and prepares to castle long or put a rook on d1.} Nc6 {Develops toward the centre and adds pressure on d4 and e5. [%cal Gc6d4,Gc6e5]}
+9. a3 {White wants b4 to gain space and chase the c5 bishop.} Qa5 {The queen pins the c3 knight to White's king on e1, and the pin makes b4 harder to play. [%cal Ga5e1]}
+10. Rd1 {The rook takes the d-file and aims at the d5 pawn.} Be7 {The bishop steps back to safety before White can win time with b4 or Nd2-b3.}
+11. Be2 {White develops and gets ready to castle.} Ne4 {A central jump: the knight hits c3 and offers trades that ease Black's game. [%cal Ge4c3]}
+12. cxd5 Nxc3 {Takes the knight first, so White's pawns get split.}
+13. bxc3 exd5 {Recaptures in the centre. Black has an isolated d-pawn, but White's c3 and a3 pawns are weak targets for the queen on a5. [%csl Gc3,Ga3]} *

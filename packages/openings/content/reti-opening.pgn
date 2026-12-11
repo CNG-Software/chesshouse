@@ -1,0 +1,49 @@
+[Opening "Réti Opening"]
+[Side "white"]
+[Level "intermediate"]
+[Order "22"]
+[Family "Réti Opening"]
+[Summary "White starts with the knight and hits Black's d5 pawn from the side with c4, instead of occupying the centre with pawns. The bishops usually go to g2 and b2, where they aim at the centre from a distance."]
+[Ideas "c4 attacks d5 from the flank, so Black must decide how to hold the centre | A fianchetto (bishop on g2 or b2 behind its pawn) puts pressure on the long diagonals | Keep the centre pawns back at first, then strike with d4 or e3-d4 when it pays | If Black pushes ...d4, undermine that pawn with e3 or b4 instead of letting it cramp you"]
+[Line "Double fianchetto against ...e6"]
+[Plans "Bring the rooks to c1 and d1 to press on the c- and d-files. Black's c5 pawn is a target: dxc5 or a later d4-d5 break can leave Black with weak pawns, while the b2 bishop rakes the long diagonal."]
+
+{Black builds a solid Queen's Gambit-style centre, and White answers with both bishops on the long diagonals.}
+1. Nf3 {The Réti starts with the knight. It controls e5 and d4 and keeps every pawn move open, so Black can't know yet which setup is coming. [%cal Gf3e5,Gf3d4]} d5 {Black takes the centre with a pawn.}
+2. c4 {The point of the Réti: hit d5 from the side. Black has to defend it, swap it, or push past it. [%cal Gc4d5]} e6 {The most solid reply. Black backs up d5 with a pawn.}
+3. g3 {Prepares a fianchetto: the bishop will go to g2 behind the pawn, aiming down the long diagonal at d5 and b7. [%cal Gf1g2]} Nf6 {Black develops and adds another defender of d5.}
+4. Bg2 {The bishop takes up its post. From g2 it supports the pressure on d5 and later on the whole queenside. [%cal Gg2d5]} Be7 {A modest square, so Black can castle quickly.}
+5. O-O {Castle early. The king is safe behind the g2 bishop and the rook gets closer to the centre.} O-O
+6. b3 {Prepares the second fianchetto on b2. It also keeps c4 protected, so ...dxc4 doesn't win anything. [%cal Gc1b2]} c5 {Black grabs more of the centre and stops a quick d4.}
+7. Bb2 {Both bishops now point at the centre. The b2 bishop eyes e5 and, through it, Black's kingside. [%cal Gb2f6]} Nc6 {The knight develops and watches d4 and e5.}
+8. e3 {A small but useful move. It takes d4 away from Black's pawns and pieces and prepares a later d4 break of White's own. [%csl Gd4]} b6 {Black prepares to put the bishop on b7.}
+9. Nc3 {The last minor piece joins in and piles up on d5 again: knight, pawn and bishop all aim at it. [%cal Gc3d5]} Bb7 {Black defends d5 once more and copies White's fianchetto.}
+10. cxd5 {Release the tension on White's terms. After the swaps Black's queen will end up in the centre, where White can gain time against it.} Nxd5 {Black recaptures with the knight to keep the pawns flexible.}
+11. Nxd5 {Swap the knights so Black has to recapture with the queen or a pawn.} Qxd5 {The queen comes out, but it now stands on the g2 bishop's diagonal, behind the f3 knight: if that knight moves, the bishop attacks the queen. [%cal Rg2d5]}
+12. d4 {The key break. It attacks c5 to open the centre and supports Ne5, which would uncover the g2 bishop's attack on Black's queen. [%cal Gd4c5,Gf3e5]} *
+
+[Line "Against the Slav setup ...c6"]
+[Plans "Keep the centre closed with e3 and choose your break: d4 when Black prepares ...e5, or cxd5 followed by Rac1 to use the c-file. The b2 bishop aims at e5 and the queen on c2 watches e4, so Black's freeing ...e5 is never easy."]
+
+{Black supports d5 with the c-pawn. White develops quietly with e3 and b3 and keeps the d-pawn back, a setup sometimes called the Anglo-Slav.}
+1. Nf3 d5 2. c4 c6 {The Slav idea: d5 is held by a pawn, and the c8 bishop stays free.}
+3. e3 {The most popular answer. It keeps the d-pawn flexible and covers d4, so White can choose later between d4 and a slower game. [%csl Gd4]} Nf6 {Natural development, adding a defender to d5.}
+4. Nc3 {Develops and adds pressure on d5. It also watches e4, a square Black would like for a knight. [%cal Gc3d5]} e6 {Black builds a solid triangle of pawns on c6, d5 and e6.}
+5. b3 {Prepares Bb2 and keeps c4 protected, so ...dxc4 doesn't win a pawn. This keeps the game out of Queen's Gambit lines. [%cal Gc1b2]} Bd6 {The bishop takes its best square and supports a later ...e5.}
+6. Bb2 {The bishop aims at e5, exactly the square Black wants to use for the freeing move ...e5. [%cal Gb2e5]} O-O {Black castles.}
+7. Be2 {A quiet, safe square for the bishop. White gets ready to castle without committing the queen yet.} Nbd7 {The knight also supports ...e5.}
+8. Qc2 {The queen watches e4 and lines up behind a later e4 or cxd5. With the b2 bishop aiming at e5, Black's freeing ...e5 is hard to arrange. [%cal Gc2e4,Gb2e5]} Qe7 {Black adds another piece behind ...e5.}
+9. O-O {Castle and finish development. Both kings are safe, and White is ready to answer ...e5 with cxd5 and a central break.} *
+
+[Line "Advance Variation with ...d4"]
+[Plans "Use the a3 knight: Nc2 and Nb5 both hit the d4 pawn. Then play Re1, Bf4 and a b4 push on the queenside, where White has more space and the open e-file."]
+
+{Black pushes past the c4 pawn and grabs space. White answers with a fianchetto and then breaks the d4 pawn's support with e3.}
+1. Nf3 d5 2. c4 d4 {The Advance Variation: Black gains space and cramps the c3 and e3 squares.}
+3. g3 {Fianchetto first. The g2 bishop will aim at the long diagonal and the queenside, away from Black's pawn wedge. [%cal Gf1g2]} Nc6 {Black supports d4 and gets ready for ...e5.}
+4. Bg2 {The bishop takes the long diagonal, where it will press on b7 and c6 once the centre opens. [%cal Gg2c6]} e5 {Black builds a big centre on d4 and e5, a reversed Benoni structure.}
+5. O-O {Castle first. With the king on g1, a later d3 can no longer be met by an annoying check from the b4 bishop.} Nf6 {Black develops and keeps an eye on e4.}
+6. d3 {Stakes a claim to e4 and opens the c1 bishop. White prepares e3 to attack Black's pawn chain at its head. [%cal Ge2e3]} a5 {Black stops b4, so White can't easily gain space on the queenside.}
+7. e3 {The thematic break. It challenges d4 directly, so Black must swap or let White capture on d4. [%cal Ge3d4]} Be7 {Black develops and lets White decide on the centre.}
+8. exd4 {Take it now. The e-file opens for White's rook, and Black's d4 pawn is left without pawn support. [%cal Gf1e1]} exd4 {Black recaptures with the pawn to keep space.}
+9. Na3 {The knight heads for c2 or b5, where it attacks d4. On c3 it would just be hit by the d4 pawn. [%cal Ga3c2,Ga3b5] [%csl Rd4]} *

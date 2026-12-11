@@ -11,7 +11,7 @@ type Hooks = {
     read: () => ProgressState;
     replace: (next: ProgressState) => void; // save locally + notify, without pushing
     merge: (local: ProgressState, remote: ProgressState) => ProgressState;
-    fromRows: (rows: unknown[], lastOpened: unknown) => ProgressState;
+    fromRows: (rows: unknown[], lastOpened: unknown, repertoire: unknown) => ProgressState;
     toRow: (key: string, p: ProgressState["lines"][string]) => LineRow;
 };
 
@@ -55,19 +55,27 @@ async function pullAndMerge(id: string): Promise<void> {
     if (!client || !hooks || user !== id) return;
     const [lines, learner] = await Promise.all([
         client.from("line_progress").select("line_key, learned_at, card, last_drill"),
-        client.from("learner").select("last_opened").maybeSingle(),
+        client.from("learner").select("last_opened, repertoire").maybeSingle(),
     ]);
     if (lines.error || learner.error || user !== id) {
         setTimeout(() => user === id && void pullAndMerge(id), RETRY_MS);
         return;
     }
-    const remote = hooks.fromRows(lines.data ?? [], learner.data?.last_opened ?? null);
+    const remote = hooks.fromRows(
+        lines.data ?? [],
+        learner.data?.last_opened ?? null,
+        learner.data?.repertoire ?? null,
+    );
     const merged = hooks.merge(hooks.read(), remote);
     hooks.replace(merged);
     // Push everything the account doesn't have yet (or has older).
     for (const [k, p] of Object.entries(merged.lines))
         if (JSON.stringify(p) !== JSON.stringify(remote.lines[k])) pendingKeys.add(k);
-    if (merged.lastOpened && merged.lastOpened.at !== remote.lastOpened?.at) pendingLearner = true;
+    if (
+        (merged.lastOpened && merged.lastOpened.at !== remote.lastOpened?.at) ||
+        JSON.stringify(merged.repertoire ?? {}) !== JSON.stringify(remote.repertoire ?? {})
+    )
+        pendingLearner = true;
     schedule(0);
 }
 
@@ -89,9 +97,12 @@ async function push(): Promise<void> {
     const results = await Promise.all([
         rows.length ? client.from("line_progress").upsert(rows) : null,
         learnerToo
-            ? client
-                  .from("learner")
-                  .upsert({ user_id: id, last_opened: state.lastOpened ?? null, updated_at: now })
+            ? client.from("learner").upsert({
+                  user_id: id,
+                  last_opened: state.lastOpened ?? null,
+                  repertoire: state.repertoire ?? {},
+                  updated_at: now,
+              })
             : null,
     ]);
     if (results.some((r) => r?.error) && user === id) {

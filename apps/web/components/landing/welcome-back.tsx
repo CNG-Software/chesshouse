@@ -4,13 +4,18 @@
 // server and on a first visit, so it never shifts the page for new visitors.
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { dueKeys, useProgress } from "@/lib/progress";
+import { dueKeys, repertoireSlugs, useProgress } from "@/lib/progress";
 import { useNow } from "@/lib/use-now";
 
 export function WelcomeBack({ names }: { names: Record<string, string> }) {
     const progress = useProgress();
     const now = useNow();
-    if (!now || (Object.keys(progress.lines).length === 0 && !progress.lastOpened)) return null;
+    const mine = repertoireSlugs(progress).flatMap((slug) => names[slug] ?? []);
+    if (
+        !now ||
+        (Object.keys(progress.lines).length === 0 && !progress.lastOpened && mine.length === 0)
+    )
+        return null;
 
     const due = dueKeys(progress, now).length;
     const last = progress.lastOpened;
@@ -38,6 +43,14 @@ export function WelcomeBack({ names }: { names: Record<string, string> }) {
                         </Button>
                     )}
                 </div>
+                {mine.length > 0 && (
+                    <Link
+                        href="/openings?mine=1"
+                        className="basis-full text-sm text-muted-foreground hover:text-foreground"
+                    >
+                        Your repertoire: {mine.join(", ")}
+                    </Link>
+                )}
             </div>
         </section>
     );

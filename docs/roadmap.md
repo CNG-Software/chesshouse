@@ -7,7 +7,7 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 ## Phase A: The trainer (current)
 
 - [x] Content pipeline: annotated PGN → typed lessons, Lichess catalog (CC0), `check-openings` with mutation tests
-- [x] 14 openings, 42 lines: 8 for White (incl. Vienna Game, Alapin Sicilian), 4 against 1.e4, 2 against 1.d4
+- [x] 22 openings, 66 lines: 10 for White, 6 against 1.e4, 6 against 1.d4
 - [x] Learn (guided walkthrough), Drill (from memory), Review (FSRS spaced repetition), Explore (catalog + board)
 - [x] Progress in localStorage through `lib/progress.ts`; `check-progress`
 - [x] Browser playthrough at desktop width and 375px
@@ -27,6 +27,11 @@ Review every explanation (start with the lines flagged in the pivot summary), ad
 
 ## Phase D: Depth
 
-- More openings and lines, and a "my repertoire" builder (pick your White, your vs 1.e4 and your vs 1.d4)
+- [x] "My repertoire": star openings into three slots (White, vs 1.e4, vs 1.d4), synced when signed in
+- [x] Repertoire drill (`/review/repertoire`): the opponent picks one of your starred lines; you recognise it
+- More openings, in waves of about 8 (full lessons for the ~40 most-played openings; each wave audited with `pnpm audit:theory` and reviewed by the owner):
+    - [x] Wave 1: Petrov's, Pirc, Queen's Gambit Declined, Slav, Grünfeld, Dutch, Catalan, Réti
+    - [ ] Wave 2 onward: pick from Alekhine, Modern, Philidor, Semi-Slav, Queen's Indian, Benoni, Benko, Bogo-Indian, King's Indian Attack, Bird, King's Gambit, Evans Gambit, Smith-Morra, Two Knights
+    - [x] Review pages fetch lessons on demand, so the page size doesn't grow with the catalog
 - Sidelines: what to do when the opponent leaves the book early
 - Move statistics or engine evaluation. Decide the licence first: Stockfish is GPL-3.0, and the Lichess explorer API has its own terms.

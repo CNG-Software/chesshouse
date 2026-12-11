@@ -6,6 +6,8 @@
 // so it survives Back and can be shared.
 import { useEffect, useState } from "react";
 import { OpeningRow } from "@/components/openings/opening-row";
+import { RepertoirePanel } from "@/components/openings/repertoire-panel";
+import { repertoireSlugs, useProgress } from "@/lib/progress";
 import type { OpeningSummary } from "@/lib/summaries";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +30,9 @@ const levelOk = (o: OpeningSummary, level: Level) => level === "all" || o.level 
 export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     const [side, setSide] = useState<Side>("all");
     const [level, setLevel] = useState<Level>("all");
+    const [mine, setMine] = useState(false); // only the learner's starred openings
     const all = shelves.flatMap((s) => s.items);
+    const starred = new Set(repertoireSlugs(useProgress()));
 
     // Read the filters from the URL after mount (the page itself is static).
     useEffect(() => {
@@ -37,23 +41,29 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
         const l = q.get("level") as Level | null;
         if (s && SIDES.includes(s)) setSide(s);
         if (l && LEVELS.includes(l)) setLevel(l);
+        if (q.get("mine") === "1") setMine(true);
     }, []);
 
-    function update(next: { side?: Side; level?: Level }) {
+    function update(next: { side?: Side; level?: Level; mine?: boolean }) {
         const s = next.side ?? side;
         const l = next.level ?? level;
+        const m = next.mine ?? mine;
         setSide(s);
         setLevel(l);
+        setMine(m);
         const q = new URLSearchParams();
+        if (m) q.set("mine", "1");
         if (s !== "all") q.set("side", s);
         if (l !== "all") q.set("level", l);
         const search = q.toString();
         window.history.replaceState(null, "", search ? `?${search}` : window.location.pathname);
     }
 
-    const count = (s: Side, l: Level) => all.filter((o) => sideOk(o, s) && levelOk(o, l)).length;
+    const mineOk = (o: OpeningSummary, m: boolean) => !m || starred.has(o.slug);
+    const count = (s: Side, l: Level, m = mine) =>
+        all.filter((o) => sideOk(o, s) && levelOk(o, l) && mineOk(o, m)).length;
     const shown = count(side, level);
-    const filtered = side !== "all" || level !== "all";
+    const filtered = side !== "all" || level !== "all" || mine;
     // The White shelf holds White's openings; the other two are Black's replies.
     const visibleShelves = shelves.filter(
         (shelf) => side === "all" || (shelf.id === "white") === (side === "white"),
@@ -61,7 +71,18 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
 
     return (
         <>
+            <RepertoirePanel shelves={shelves} />
             <div className="mt-8 grid gap-x-5 gap-y-3 sm:grid-cols-[auto_1fr] sm:items-center">
+                <Segmented
+                    name="mine"
+                    label="Show"
+                    value={mine ? "mine" : "all"}
+                    onChange={(v) => update({ mine: v === "mine" })}
+                    options={[
+                        { value: "all", text: "All openings", count: count(side, level, false) },
+                        { value: "mine", text: "My repertoire", count: count(side, level, true) },
+                    ]}
+                />
                 <Segmented
                     name="side"
                     label="Play as"
@@ -109,7 +130,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                 {filtered && (
                     <button
                         type="button"
-                        onClick={() => update({ side: "all", level: "all" })}
+                        onClick={() => update({ side: "all", level: "all", mine: false })}
                         className="rounded px-1 text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         Clear filters
@@ -118,7 +139,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
             </p>
 
             {visibleShelves.map((shelf) => {
-                const items = shelf.items.filter((o) => levelOk(o, level));
+                const items = shelf.items.filter((o) => levelOk(o, level) && mineOk(o, mine));
                 return (
                     <section key={shelf.id} className="mt-10" aria-labelledby={`shelf-${shelf.id}`}>
                         <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-3">
@@ -137,13 +158,17 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                             </ul>
                         ) : (
                             <p className="mt-4 text-muted-foreground">
-                                No {level} openings here yet.{" "}
+                                {mine
+                                    ? "You haven't starred an opening here yet."
+                                    : `No ${level} openings here yet.`}{" "}
                                 <button
                                     type="button"
-                                    onClick={() => update({ level: "all" })}
+                                    onClick={() =>
+                                        mine ? update({ mine: false }) : update({ level: "all" })
+                                    }
                                     className="rounded text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    Show every level
+                                    {mine ? "Show all openings" : "Show every level"}
                                 </button>
                             </p>
                         )}
@@ -187,7 +212,7 @@ function Segmented<T extends string>({
                         <label
                             key={o.value}
                             className={cn(
-                                "flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors",
+                                "flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2 py-1.5 text-sm transition-colors sm:gap-2 sm:px-3",
                                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                                 checked
                                     ? "bg-primary text-primary-foreground"
