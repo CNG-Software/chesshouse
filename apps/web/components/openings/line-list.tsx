@@ -23,7 +23,7 @@ export function LineList({
     const now = useNow();
 
     return (
-        <ul className="mt-3 divide-y divide-border/60">
+        <ul className="mt-3 divide-y divide-border">
             {lines.map((l) => {
                 const p = progress.lines[lineKey(slug, l.id)];
                 const status = now ? statusOf(p, now) : null;

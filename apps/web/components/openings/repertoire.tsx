@@ -125,7 +125,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                     // Pinned from sm up; on phones it would take too much of the screen.
                     "-mx-4 flex flex-wrap items-center gap-2 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-16 sm:z-30",
                     "border-b border-transparent transition-colors",
-                    stuck && "sm:border-border/60",
+                    stuck && "sm:border-border",
                 )}
             >
                 <label className="relative block w-full lg:w-auto lg:min-w-64 lg:flex-1">
@@ -234,7 +234,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                             <p className="text-sm text-muted-foreground">{BLURB[shelf.id]}</p>
                         </div>
                         {items.length > 0 ? (
-                            <ul className="mt-2 divide-y divide-border/60">
+                            <ul className="mt-2 divide-y divide-border">
                                 {items.map((o) => (
                                     <li key={o.slug}>
                                         <OpeningRow opening={o} />
@@ -317,14 +317,15 @@ function FilterChip({
                 pressed
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                empty && "cursor-not-allowed opacity-50 hover:bg-transparent",
+                empty &&
+                    "cursor-not-allowed text-faint-foreground hover:bg-transparent hover:text-faint-foreground [&>[aria-hidden]]:opacity-50",
             )}
         >
             {children}
             <span
                 className={cn(
                     "text-xs tabular-nums",
-                    pressed ? "text-primary-foreground/75" : "opacity-70",
+                    pressed ? "text-primary-foreground/75" : "text-faint-foreground",
                 )}
             >
                 {count}

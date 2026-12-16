@@ -6,7 +6,8 @@ import { Move } from "@/components/figurine";
 import { cn } from "@/lib/utils";
 
 // Moves in numbered pairs. `upTo` = how many plies are on the board; the learner's own moves
-// are shown in the theme accent. Pass onJump to make moves clickable (learn mode).
+// are shown in the theme accent, moves still to come in faint text. Pass onJump to make moves
+// clickable (learn mode).
 export function MoveList({
     steps,
     upTo,
@@ -46,10 +47,13 @@ export function MoveList({
                                 onClick={() => onJump?.(s.ply)}
                                 className={cn(
                                     "rounded px-2 py-1 text-left font-serif text-base transition-colors",
-                                    s.color === side ? "text-primary" : "text-foreground",
-                                    !played && "opacity-40",
-                                    isCurrent && "bg-primary/20 ring-1 ring-primary/50",
-                                    onJump && "hover:bg-card",
+                                    !played
+                                        ? "text-faint-foreground"
+                                        : s.color === side
+                                          ? "text-primary"
+                                          : "text-foreground",
+                                    isCurrent && "bg-secondary ring-1 ring-primary/60",
+                                    onJump && !isCurrent && "hover:bg-muted",
                                 )}
                             >
                                 <Move san={s.san} />

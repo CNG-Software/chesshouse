@@ -22,8 +22,8 @@ export const MODES: readonly { id: Mode; name: string }[] = [
 // Each resolved mode's page background as plain hex, for <meta name="theme-color">. Keep in
 // step with --background in globals.css (check-themes checks the drift).
 export const MODE_BACKGROUND: Record<ResolvedMode, string> = {
-    dark: "#173226",
-    light: "#fcfaf6",
+    dark: "#171310",
+    light: "#f7f9fa",
 };
 
 export const DEFAULT_MODE: Mode = "dark";

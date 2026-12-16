@@ -76,7 +76,7 @@ function Settings() {
 
                 <fieldset className="w-full min-w-0">
                     <legend className="mb-2 text-sm font-medium">Appearance</legend>
-                    <div className="flex w-full gap-0.5 rounded-lg border border-border bg-card p-0.5">
+                    <div className="flex w-full gap-0.5 rounded-lg border border-border bg-muted p-0.5">
                         {MODES.map((m) => {
                             const checked = m.id === mode;
                             return (
@@ -87,7 +87,7 @@ function Settings() {
                                         "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                                         checked
                                             ? "bg-primary text-primary-foreground"
-                                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                                            : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                                     )}
                                 >
                                     <input
@@ -216,7 +216,9 @@ function Tile({
             className={cn(
                 "flex min-w-0 cursor-pointer select-none flex-col gap-1.5 rounded-md p-1 transition-colors sm:p-1.5",
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                checked ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60",
+                checked
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
         >
             <input
@@ -232,7 +234,7 @@ function Tile({
                 className={cn(
                     "block rounded-[4px] transition-colors",
                     checked
-                        ? "ring-2 ring-primary ring-offset-2 ring-offset-muted"
+                        ? "ring-2 ring-primary ring-offset-2 ring-offset-secondary"
                         : "ring-1 ring-border",
                 )}
             >

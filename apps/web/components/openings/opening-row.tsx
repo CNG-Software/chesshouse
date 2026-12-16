@@ -22,7 +22,7 @@ export function OpeningRow({ opening }: { opening: OpeningSummary }) {
         <div className="relative">
             <Link
                 href={`/openings/${opening.slug}`}
-                className="group grid grid-cols-[5.5rem_1fr] items-center gap-x-5 gap-y-1 rounded-lg py-4 pl-3 pr-12 transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[6.5rem_1fr_auto]"
+                className="group grid grid-cols-[5.5rem_1fr] items-center gap-x-5 gap-y-1 rounded-lg py-4 pl-3 pr-12 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[6.5rem_1fr_auto]"
             >
                 <MiniBoard
                     fen={opening.key.fen}

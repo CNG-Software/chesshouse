@@ -55,7 +55,10 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - **Keep lesson data out of client bundles.** `"use client"` files import only `@chesshouse/openings/keys` (`lineKey`), `import type` from `@chesshouse/openings`. Importing `@chesshouse/openings` or `@/lib/summaries` pulls in every lesson. Server pages pass a component exactly the line or summaries it needs. Pages that learn only in the browser which lines they need (`/review`, `/review/repertoire`) fetch them from the static `/data/openings/<slug>` route through `lib/opening-lines.ts`. Only `/explore` imports `@chesshouse/openings/catalog`.
 - **Hydration**: progress (`useProgress`) and time (`useNow`) are empty or null on the server and on the first client render. Anything due-dependent renders after mount.
 - **Themes**: three separate choices, made in the header's "Board and theme" dialog (palette button):
-    - **Appearance**: Dark (the default; green felt, walnut, brass), Light, or System (follows the OS, live).
+    - **Appearance**: Dark (the default; warm charcoal with brass), Light (cool white with deep bronze), or System (follows the OS, live).
+        - **Surface ladder** in each mode: background → card → muted → secondary, each visibly distinct; a hover goes one step up where there is one. Popover (menus, dialogs) is a step above card in Dark and equal to card (white) in Light; controls inside it sit on muted.
+        - **`text-faint-foreground`** is for readable but de-emphasised text (upcoming moves, counts, disabled labels), not `opacity-*` (a disabled button or input may still use `opacity-50`). `bg-overlay` is the dialog scrim.
+        - **Tailwind `dark:` follows the site's mode, not the OS** (`@custom-variant dark` in `globals.css`).
     - **Board**: flat-colour boards (Walnut is the default; Tan, Green, Blue, Slate, Purpleheart, Ebony & Maple, Rosewood). Each sets the squares, the frame, the hint ink and `--board-highlight` (last move, selection, drop target, Y arrow).
     - **Pieces**: SVG piece sets in `apps/web/public/pieces/<id>/` (Classic is the default). **Only licences that allow commercial use without copyleft or share-alike** (MIT, BSD, Apache-2.0, CC0, CC BY). Every set has a `LICENSE` in its folder, and the dialog credits the chosen set.
     - **Where they live.** All three are data attributes on `<html>`:
@@ -132,7 +135,8 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - repertoire stars and their merge; the repertoire drill's line picking and branch matching
     - **`check-themes`**:
         - the CSS blocks match `MODES`, `BOARDS` and `PIECE_SETS`
-        - WCAG AA text contrast in Dark and Light; the `theme-color` hex hasn't drifted from the CSS
+        - WCAG AA text contrast in Dark and Light on every surface (and success/destructive); faint text at least 3:1 and fainter than muted; the `theme-color` hex hasn't drifted from the CSS
+        - the surface ladder stays distinct, borders stay visible, and the overlay is translucent
         - every board defines all its variables, its squares contrast, and its highlight stands out from both squares
         - every piece set points at 12 existing files and has a `LICENSE`
         - no CSS gradients anywhere in `apps/web`
@@ -145,10 +149,16 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     **"Done" means these passed, not that the code looks right.**
 
 - **Commits**: a one-line lowercase subject. Reasoning for non-obvious choices goes in the commit body.
-- **Agents**:
+- **Agents** (owner's standing request: **use teams of agents to help out**):
+    - **Default to a team** for any feature or content change that touches more than a couple of files. Small, single-file fixes stay solo.
     - **Auditing.** When you don't know what a change will affect, audit first with up to 3 `Explore` agents, each with a narrow scope, each told to quote `file:line`.
-    - **Parallel work.** Implement in parallel only when the work splits by FILE. Content splits naturally, one PGN per agent.
-    - **Verification.** An agent's report is evidence, not truth, so verify any claim you would act on, and run the checks yourself.
+    - **The team's shape:**
+        1. **The lead writes the contract first**: shared types, lists, CSS variable names and function names, in the one file everyone imports. Teammates build against it in parallel.
+        2. **Teammates split by FILE.** Name each one (`styles`, `board`, `settings`, …) and give it an explicit write scope. It edits only those files, lists errors it finds in other teammates' files without fixing them, and reports contract problems to the lead instead of changing the contract. Content splits naturally, one PGN per agent.
+        3. **A fresh reviewer goes last.** It hasn't seen the work, checks the whole diff against the contract and CLAUDE.md, reports ranked findings with `file:line`, and edits nothing. For content, the reviewer checks every claim against the board and changes wording only.
+        4. **The lead integrates:** fixes what the reviewer confirms, runs the gates, and drives the app in a browser.
+    - **Brief teammates fully.** Each prompt gives the goal, the files it owns, the contract, and what "done" means. Tell them to run commands in the foreground and never wait on a Monitor (one agent stalled that way). Tell them not to start a dev server while the lead is testing.
+    - **Verification.** An agent's report is evidence, not truth, so verify any claim you would act on, and run the checks yourself. Passing type checks don't prove a page works: the theme split's agents all passed `tsc` while the board showed no pieces, and only the lead's browser test caught it.
 
 ## Self-heal / self-improve rules
 

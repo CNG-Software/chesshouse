@@ -2,8 +2,15 @@
 // apps/web/app/globals.css and apps/web/app/pieces.css against apps/web/lib/theme-config.ts:
 //   - modes: Dark is the site :root block, Light is [data-theme="light"] on top of it; no other
 //     [data-theme] block exists and site blocks set no board variable
-//   - text contrast in both modes (WCAG AA, 4.5:1): foreground, muted text and the accent on the
-//     page and on cards, and text on the accent (buttons)
+//   - text contrast in both modes (WCAG AA, 4.5:1): foreground on every surface, muted text on
+//     the page, cards and muted fills, the accent on the page and on cards, text on the accent
+//     (buttons), and success and destructive on the page and on cards
+//   - faint text (--faint-foreground) reads (>= 3:1) on the page and on cards, and is fainter
+//     than muted text
+//   - the surface ladder: card, muted and secondary each sit a visible OKLab step from the
+//     surface below
+//   - the translucent --border, composited over the page, is a visible hairline; --overlay (the
+//     dialog scrim) is translucent
 //   - MODE_BACKGROUND (the <meta name="theme-color"> hex) is close to each mode's --background
 //   - boards: one block per BOARDS id (the default as ":root, [data-board=<id>]", first), each
 //     defining every BOARD_VARS entry; the squares read (>= 1.8:1) and the highlight is visibly
@@ -91,6 +98,33 @@ function oklchToLinear(value: string): Rgb {
     ];
 }
 const isOpaque = (value: string) => /^oklch\([^/]*\)$/.test(value);
+// The alpha of an oklch colour, 1 when it has none.
+function alpha(value: string): number {
+    const m = /\/\s*([\d.]+)(%?)\s*\)$/.exec(value);
+    if (!m) return 1;
+    return m[2] ? Number(m[1]) / 100 : Number(m[1]);
+}
+// Linear sRGB -> OKLab (Ottosson's matrices), for colours that were blended in sRGB.
+function linearToOklab([r, g, b]: Rgb): Rgb {
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+}
+const encode = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
+const decode = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+// A translucent colour painted over an opaque one, in OKLab. The blend is done the way
+// browsers composite: in gamma-encoded sRGB (not linear light, not OKLab).
+function over(top: string, under: string): Rgb {
+    const a = alpha(top);
+    const [t, u] = [oklchToLinear(top).map(encode), oklchToLinear(under).map(encode)];
+    return linearToOklab(u.map((x, i) => decode(x + a * (t[i]! - x))) as Rgb);
+}
+const distance = (x: Rgb, y: Rgb) => Math.hypot(...x.map((v, i) => v - y[i]!));
 
 const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 function contrast(x: Rgb, y: Rgb): number {
@@ -102,6 +136,26 @@ const toSrgb8 = (c: Rgb) =>
 const fromHex = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 // --- Modes (site colours) -----------------------------------------------------------------------
+
+// Faint text is for de-emphasised words that still have to be read (upcoming moves, counts,
+// disabled labels): WCAG's 3:1 for large or non-essential text, and below muted text.
+const FAINT_CONTRAST = 3;
+// The surface ladder, as OKLab distances (about a step in L, since the surfaces are near-neutral).
+// Cards also carry a hairline border, so a small step is enough to read them as a raised
+// surface; muted fills (progress ticks, pills, hovers) have no border, so they need a larger
+// one. 1.5 points of L is about the smallest step that still reads on a good display, and a
+// surface copied from the one below (distance 0) or nudged by half a point fails. The palette
+// sits at card/background 0.035 (dark) and 0.020 (light), muted/card 0.055 and 0.050,
+// secondary/muted 0.020 and 0.025.
+const LADDER: [string, string, number][] = [
+    ["--card", "--background", 0.015],
+    ["--muted", "--card", 0.035],
+    ["--secondary", "--muted", 0.015],
+];
+// --border composited over the page must move the colour by at least this much (OKLab ΔE), so
+// a hairline reads without looking drawn on. The palette sits at 0.091 (dark) and 0.074
+// (light); a border at 3% alpha (0.02-0.03) fails.
+const BORDER_DELTA = 0.05;
 
 export function checkModes(css: string): string[] {
     const errors: string[] = [];
@@ -151,12 +205,62 @@ export function checkModes(css: string): string[] {
                 ["--primary", "--background"],
                 ["--primary", "--card"],
                 ["--primary-foreground", "--primary"],
+                ["--foreground", "--popover"],
+                ["--foreground", "--muted"],
+                ["--foreground", "--secondary"],
+                ["--muted-foreground", "--muted"],
+                ["--success", "--background"],
+                ["--success", "--card"],
+                ["--destructive", "--background"],
+                ["--destructive", "--card"],
+                ["--muted-foreground", "--popover"],
+                ["--muted-foreground", "--secondary"],
+                ["--primary", "--secondary"], // the current learner move in the move list
             ];
             for (const [fg, bg] of pairs) {
                 const r = contrast(color(fg), color(bg));
                 if (r < 4.5) {
                     errors.push(`${mode}: ${fg} on ${bg} is ${r.toFixed(2)}:1 (needs 4.5:1)`);
                 }
+            }
+
+            // Faint text also sits on muted (row and chip hovers).
+            for (const bg of ["--background", "--card", "--muted"]) {
+                const r = contrast(color("--faint-foreground"), color(bg));
+                if (r < FAINT_CONTRAST) {
+                    errors.push(
+                        `${mode}: --faint-foreground on ${bg} is ${r.toFixed(2)}:1 (needs ${FAINT_CONTRAST}:1)`,
+                    );
+                }
+            }
+            const faint = contrast(color("--faint-foreground"), color("--background"));
+            const muted = contrast(color("--muted-foreground"), color("--background"));
+            if (faint >= muted) {
+                errors.push(
+                    `${mode}: --faint-foreground (${faint.toFixed(2)}:1) must be fainter than --muted-foreground (${muted.toFixed(2)}:1) on --background`,
+                );
+            }
+
+            const lab = (name: string) => oklab(resolve(name, vars));
+            for (const [top, below, min] of LADDER) {
+                const d = distance(lab(top), lab(below));
+                if (d < min) {
+                    errors.push(
+                        `${mode}: ${top} is too close to ${below} (OKLab ${d.toFixed(3)}, needs ${min})`,
+                    );
+                }
+            }
+
+            const border = resolve("--border", vars);
+            const bg = resolve("--background", vars);
+            const edge = distance(over(border, bg), oklab(bg));
+            if (edge < BORDER_DELTA) {
+                errors.push(
+                    `${mode}: --border over --background is ΔE ${edge.toFixed(3)} (needs ${BORDER_DELTA})`,
+                );
+            }
+            if (alpha(resolve("--overlay", vars)) >= 1) {
+                errors.push(`${mode}: --overlay must be translucent (oklch with / alpha)`);
             }
             const want = toSrgb8(color("--background"));
             const got = fromHex(MODE_BACKGROUND[mode]);
@@ -352,7 +456,10 @@ const report = (errors: string[], msg: string) => {
 console.log("check-themes");
 const css = readFileSync(CSS_PATH, "utf8");
 const piecesCss = readFileSync(PIECES_PATH, "utf8");
-report(checkModes(css), "dark and light: blocks, contrast and theme-color");
+report(
+    checkModes(css),
+    "dark and light: blocks, contrast, surface ladder, borders, overlay and theme-color",
+);
 report(checkBoards(css), `${BOARDS.length} boards: blocks, variables, squares and highlight`);
 report(
     checkPieces(css, piecesCss, existsSync),
@@ -392,6 +499,83 @@ caught(
         ),
     ),
     /light: --foreground on --background/,
+);
+// One swap inside a mode block: the light block when `light`, else the dark :root block.
+const inMode = (light: boolean, name: string, value: string) =>
+    swap(
+        css,
+        new RegExp(`(${light ? '\\[data-theme="light"\\]' : ":root"}\\s*\\{[^}]*?${name}:)[^;]+;`),
+        `$1 ${value};`,
+    );
+caught(
+    "unreadable text on a muted fill",
+    checkModes(inMode(false, "--muted", "oklch(0.8 0.012 60)")),
+    /dark: --foreground on --muted/,
+);
+caught(
+    "unreadable text on a popover",
+    checkModes(inMode(true, "--popover", "oklch(0.3 0.01 250)")),
+    /light: --foreground on --popover/,
+);
+caught(
+    "unreadable text on a secondary fill",
+    checkModes(inMode(true, "--secondary", "oklch(0.4 0.01 250)")),
+    /light: --foreground on --secondary/,
+);
+caught(
+    "unreadable muted text on a muted fill",
+    checkModes(inMode(false, "--muted-foreground", "oklch(0.4 0.015 75)")),
+    /dark: --muted-foreground on --muted/,
+);
+caught(
+    "an unreadable success colour",
+    checkModes(inMode(true, "--success", "oklch(0.8 0.13 155)")),
+    /light: --success on --background/,
+);
+caught(
+    "an unreadable destructive colour",
+    checkModes(inMode(false, "--destructive", "oklch(0.35 0.19 25)")),
+    /dark: --destructive on --card/,
+);
+caught(
+    "faint text that cannot be read",
+    checkModes(inMode(true, "--faint-foreground", "oklch(0.8 0.012 260)")),
+    /light: --faint-foreground on --background .*needs 3:1/,
+);
+caught(
+    "faint text that is not fainter than muted text",
+    checkModes(inMode(false, "--faint-foreground", "oklch(0.8 0.012 70)")),
+    /dark: --faint-foreground .* must be fainter/,
+);
+caught(
+    "a missing faint text colour",
+    checkModes(swap(css, /(:root\s*\{[^}]*?)--faint-foreground:[^;]+;/, "$1")),
+    /dark: --faint-foreground is not defined/,
+);
+caught(
+    "a card that matches the page",
+    checkModes(inMode(true, "--card", "oklch(0.985 0.003 250)")),
+    /light: --card is too close to --background/,
+);
+caught(
+    "a muted fill that matches the card",
+    checkModes(inMode(false, "--muted", "oklch(0.235 0.01 60)")),
+    /dark: --muted is too close to --card/,
+);
+caught(
+    "a secondary fill that matches the muted one",
+    checkModes(inMode(true, "--secondary", "oklch(0.948 0.005 250)")),
+    /light: --secondary is too close to --muted/,
+);
+caught(
+    "an invisible border",
+    checkModes(inMode(false, "--border", "oklch(0.93 0.012 80 / 3%)")),
+    /dark: --border over --background/,
+);
+caught(
+    "an opaque overlay",
+    checkModes(inMode(true, "--overlay", "oklch(0.2 0.02 260)")),
+    /light: --overlay must be translucent/,
 );
 caught(
     "a missing light block",

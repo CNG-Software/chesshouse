@@ -175,13 +175,13 @@ export function ExploreView({ course }: { course: Record<string, CourseHit[]> })
                         <h3 id="next-moves" className="font-display text-2xl">
                             Named moves from here
                         </h3>
-                        <ul className="mt-3 divide-y divide-border/60">
+                        <ul className="mt-3 divide-y divide-border">
                             {continuations.map(([san, e]) => (
                                 <li key={san}>
                                     <button
                                         type="button"
                                         onClick={() => load([...sans, san])}
-                                        className="flex w-full items-baseline gap-4 rounded px-2 py-2 text-left hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="flex w-full items-baseline gap-4 rounded px-2 py-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         <Move
                                             san={san}
@@ -220,7 +220,7 @@ export function ExploreView({ course }: { course: Record<string, CourseHit[]> })
                                     <button
                                         type="button"
                                         onClick={() => load(sansOf(e))}
-                                        className="w-full rounded px-2 py-2 text-left hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="w-full rounded px-2 py-2 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     >
                                         <span className="block">{e.name}</span>
                                         <span className="block truncate font-serif text-muted-foreground">

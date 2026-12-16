@@ -2,8 +2,12 @@
 
 // Figurine notation, as chess books print moves: ♘f3 instead of Nf3. The piece is drawn
 // from the Classic set (react-chessboard's defaultPieces) whatever set the board uses, since
-// figurines are typography; it looks the same on every system, with no symbol font to load. The piece is drawn as a solid
-// silhouette in the text colour, like book figurines. Screen readers get plain SAN.
+// figurines are typography; it looks the same on every system, with no symbol font to load.
+// The piece is a solid silhouette in the text colour, like book figurines. Screen readers get
+// plain SAN. The set's SVGs carry inline fill/stroke styles (white bodies, black outlines, the
+// knight's black eye) and the queen's crown balls are <circle>s, so every descendant is forced
+// to currentColor with !important; the inner detail lines vanish into the silhouette. Stroke
+// width 1 (of 45) keeps the king's cross legible at text size without bloating the shape.
 import { defaultPieces } from "react-chessboard";
 import { cn } from "@/lib/utils";
 
@@ -19,9 +23,9 @@ export function Move({ san, className }: { san: string; className?: string }) {
         <span className={cn("whitespace-nowrap", className)} aria-label={san}>
             <span
                 aria-hidden
-                className="mr-[0.04em] inline-block size-[1.1em] align-[-0.18em] [&_path]:fill-current [&_path]:stroke-current [&_path]:[stroke-width:0.6]"
+                className="mr-[0.04em] inline-block size-[1.1em] align-[-0.18em] [&_*]:fill-current! [&_*]:stroke-current! [&_*]:[stroke-width:1]"
             >
-                {draw?.()}
+                {draw?.({ fill: "currentColor" })}
             </span>
             <span aria-hidden>{san.slice(1)}</span>
         </span>

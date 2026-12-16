@@ -6,20 +6,31 @@
  * choices, each a data attribute listed in lib/theme-config.ts:
  *   - Appearance: Dark is :root, Light is [data-theme="light"] overriding the SAME site
  *     variables (System resolves to one of them before paint). Site blocks never set a board
- *     variable.
+ *     variable. Each mode is one neutral family with a brass accent: Dark is warm charcoal
+ *     (hue ~60) with brass, Light is cool white (hue ~250) with deep bronze.
+ *     Surfaces climb a ladder, each step visibly distinct, and a hover takes the next step up:
+ *     background -> card -> muted (= accent) -> secondary. Popover (menus, dialogs) sits a step
+ *     above card in Dark and equals card in Light; controls inside it sit on muted.
+ *     Text has three steps: foreground, muted-foreground, and faint-foreground (de-emphasised
+ *     but readable, >= 3:1: upcoming moves, counts, disabled labels). --overlay is the dialog
+ *     scrim. --border and --input are the foreground at low alpha, so they suit any surface.
  *   - Board: one block per board, defining exactly BOARD_VARS (squares, highlight, hint ink and
  *     the wooden frame). Walnut, the default, is ":root, [data-board="walnut"]" and comes
  *     first, so a later [data-board] block wins at equal specificity. The board selectors are
  *     not tied to <html>, so <div data-board="blue"> previews a board anywhere.
  *   - Pieces: app/pieces.css, the same pattern with --piece-<key> image URLs.
+ * Tailwind's dark: variant follows the SITE mode (no data-theme="light"), not the device's
+ * setting (@custom-variant below).
  * Components use semantic utilities only (bg-card, text-primary, text-foreground, ...), never
  * a colour's own name, so they work in every combination. scripts/check-themes.ts checks the
- * contrast of both modes, every board and piece set, and that the CSS and lib/theme-config.ts
- * agree.
+ * contrast of both modes, the surface ladder and border visibility, every board and piece
+ * set, and that the CSS and lib/theme-config.ts agree.
  * Type: Newsreader (font-display / font-serif) for headings and the move explanations, which
  * read like an annotated chess book; Inter (font-sans) for UI. Moves use figurine notation
  * (components/figurine.tsx). Flat colour only: check-themes rejects any CSS gradient.
  */
+
+@custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
 
 @theme inline {
     --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -38,12 +49,14 @@
     --color-secondary-foreground: var(--secondary-foreground);
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
+    --color-faint-foreground: var(--faint-foreground);
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
     --color-destructive: var(--destructive);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-overlay: var(--overlay);
 
     --color-success: var(--success);
     --color-square-light: var(--square-light);
@@ -111,50 +124,53 @@
 /* ---- Appearance ---- */
 
 :root {
-    /* Dark (default): green felt room, walnut surfaces, cream text, brass accents. */
+    /* Dark (default): warm charcoal, cream text, brass accent. */
     --radius: 0.625rem;
-    --background: oklch(0.24 0.05 160);
-    --foreground: oklch(0.94 0.03 88);
-    --card: oklch(0.27 0.038 55);
+    --background: oklch(0.19 0.008 60);
+    --foreground: oklch(0.93 0.012 80);
+    --card: oklch(0.225 0.01 60);
     --card-foreground: var(--foreground);
-    --popover: oklch(0.25 0.035 55);
+    --popover: oklch(0.25 0.011 60);
     --popover-foreground: var(--foreground);
-    --primary: oklch(0.78 0.11 80);
-    --primary-foreground: oklch(0.22 0.04 60);
-    --secondary: oklch(0.36 0.045 55);
+    --primary: oklch(0.79 0.11 80);
+    --primary-foreground: oklch(0.2 0.02 60);
+    --secondary: oklch(0.3 0.014 60);
     --secondary-foreground: var(--foreground);
-    --muted: oklch(0.33 0.04 55);
-    --muted-foreground: oklch(0.8 0.03 85);
-    --accent: oklch(0.37 0.05 158);
+    --muted: oklch(0.28 0.012 60);
+    --muted-foreground: oklch(0.73 0.015 75);
+    --faint-foreground: oklch(0.58 0.012 70);
+    --accent: var(--muted);
     --accent-foreground: var(--foreground);
-    --destructive: oklch(0.62 0.2 25);
-    --success: oklch(0.78 0.15 155);
-    --border: oklch(0.94 0.03 88 / 12%);
-    --input: oklch(0.94 0.03 88 / 16%);
+    --destructive: oklch(0.67 0.19 25);
+    --success: oklch(0.76 0.14 155);
+    --border: oklch(0.93 0.012 80 / 10%);
+    --input: oklch(0.93 0.012 80 / 16%);
     --ring: var(--primary);
+    --overlay: oklch(0.1 0.01 60 / 60%);
 
-    --shadow-tint: oklch(0.1 0.02 150 / 70%);
+    --shadow-tint: oklch(0.1 0.01 60 / 70%);
     color-scheme: dark;
 }
 
 [data-theme="light"] {
-    /* Light: warm white paper, dark brown text, a brown accent. */
-    --background: oklch(0.97 0.01 85);
-    --foreground: oklch(0.25 0.025 55);
-    --card: oklch(0.995 0.003 85);
-    --popover: oklch(0.995 0.003 85);
-    --primary: oklch(0.48 0.11 60);
-    --primary-foreground: oklch(0.99 0.003 85);
-    --secondary: oklch(0.92 0.02 80);
-    --muted: oklch(0.93 0.015 80);
-    --muted-foreground: oklch(0.45 0.025 55);
-    --accent: oklch(0.92 0.025 80);
-    --destructive: oklch(0.55 0.2 25);
+    /* Light: cool white, ink-blue text, a deep bronze accent. */
+    --background: oklch(0.98 0.003 250);
+    --foreground: oklch(0.21 0.014 260);
+    --card: oklch(1 0 0);
+    --popover: oklch(1 0 0);
+    --primary: oklch(0.47 0.115 55);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.925 0.007 250);
+    --muted: oklch(0.95 0.005 250);
+    --muted-foreground: oklch(0.47 0.015 260);
+    --faint-foreground: oklch(0.61 0.012 260);
+    --destructive: oklch(0.54 0.2 25);
     --success: oklch(0.5 0.13 155);
-    --border: oklch(0.25 0.025 55 / 14%);
-    --input: oklch(0.25 0.025 55 / 20%);
+    --border: oklch(0.21 0.014 260 / 11%);
+    --input: oklch(0.21 0.014 260 / 18%);
+    --overlay: oklch(0.2 0.02 260 / 35%);
 
-    --shadow-tint: oklch(0.3 0.03 60 / 22%);
+    --shadow-tint: oklch(0.3 0.02 255 / 22%);
     color-scheme: light;
 }
 
@@ -256,8 +272,17 @@
     * {
         @apply border-border outline-ring/50;
     }
+    html {
+        /* The scrollbar thumb sits about one ladder step (secondary) above the page. */
+        scrollbar-color: color-mix(in oklab, var(--foreground) 16%, var(--background)) transparent;
+    }
     body {
         @apply bg-background text-foreground font-sans antialiased;
+    }
+    ::selection {
+        /* Opaque, so foreground text keeps its contrast on any surface. */
+        background-color: color-mix(in oklab, var(--primary) 30%, var(--background));
+        color: var(--foreground);
     }
 }
 

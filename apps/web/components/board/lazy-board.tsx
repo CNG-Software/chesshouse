@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export const LazyBoard = dynamic(() => import("./board").then((m) => m.Board), {
     ssr: false,
-    loading: () => <div className="aspect-square w-full animate-pulse rounded bg-card/60" />,
+    loading: () => <div className="aspect-square w-full animate-pulse rounded bg-muted" />,
 });
 
 // The frame every board sits in (shadow-board, built from the chosen board's --frame vars).
