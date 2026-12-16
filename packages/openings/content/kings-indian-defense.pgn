@@ -48,3 +48,54 @@
 9. Nd2 c5 {Grabs space on the queenside and gives Black a pawn to support ...b5 later. White's d5 pawn is now fixed in place.}
 10. Qc2 Rb8 {The rook supports ...b5.}
 11. b3 b5 {Black opens the b-file. [%cal Gb5c4]} *
+
+[Line "Bayonet Attack, 9.b4"]
+[Plans "After dxe6, play ...fxe4 to open the f-file for the rook, then surround the pawn on e6. It is bold but far from its friends, and if it falls Black's position is healthy."]
+
+{White skips Ne1 and lunges with b4 at once, racing for c5 before Black's kingside play starts.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7
+9. b4 {The Bayonet: White grabs space and prepares c5 to break open Black's queenside. [%cal Rc4c5]} Nh5 {The knight clears the f-pawn's path, so Black can break with ...f5 right away. From h5 it also eyes the f4 square. [%cal Gf7f5]}
+10. Re1 {The rook frees f1, so the bishop can drop back there if a black knight lands on f4.} f5 {The key break: Black hits e4 and gets the f-pawn moving toward White's king. [%cal Gf5e4]}
+11. Ng5 {With the f3 knight gone, the e2 bishop now sees h5. White threatens Bxh5, which would wreck Black's kingside pawns, and the knight eyes e6.} Nf6 {The knight steps back out of the bishop's reach and now hits e4 a second time, alongside the f5 pawn. [%cal Gf6e4]}
+12. Bf3 {The bishop adds a defender to e4.} c6 {Black strikes at d5 from the side. If the pawns are traded, the c-file opens and White's grip on the centre loosens. [%cal Gc6d5]}
+13. Be3 {White develops and supports the c5 push.} h6 {Black kicks the g5 knight. Apart from a passive retreat to h3, its only active square is e6.}
+14. Ne6 {The knight lands on e6, attacking the queen, the f8 rook and the g7 bishop all at once.} Bxe6 {Black takes the knight before it can do damage. White's dxe6 trades the space-gaining d5 pawn for a lone pawn on e6, which Black will try to surround and win.} *
+
+[Line "Gligoric System, 7.Be3"]
+[Plans "Win back the f5 pawn with ...Nxf5 and use the f-file. The g3 bishop is hemmed in by Black's pawns on e5 and g5, so keep it that way."]
+
+{White develops the bishop before castling, so Black chases it straight away with the knight.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5
+7. Be3 {The Gligoric: White develops and adds a guard to d4, keeping the king in the centre for now.} Ng4 {Black attacks the e3 bishop at once. Trading knight for bishop would give Black the bishop pair, so White moves it again. [%cal Gg4e3]}
+8. Bg5 {The bishop escapes and attacks the queen.} f6 {The pawn blocks the bishop's line to the queen, attacks the bishop again and adds a guard to e5.}
+9. Bh4 {The bishop stays on the diagonal toward d8, eyeing the f6 pawn.} g5 {Black gains space and pushes the bishop away again. It loosens the king a little, but on g3 the bishop just bites on the e5 pawn, which d6 and f6 defend.}
+10. Bg3 Nh6 {The knight steps back before h3 can kick it. From h6 it supports the ...f5 break. [%cal Gf6f5]}
+11. d5 {White closes the centre, as in most King's Indian lines.} Nd7 {The queen's knight comes out. From d7 it can jump to c5, and it adds a guard to e5.}
+12. Nd2 {The knight reroutes and opens the e2 bishop's diagonal toward h5.} f5 {Black hits e4 at last. The h6 knight backs up the pawn, and the g5 pawn already controls f4 for a later ...f4. [%cal Gf5e4]}
+13. exf5 {White takes, hoping to use e4 for a knight.} Nf6 {Instead of taking back at once, Black brings the knight to f6 to fight for e4, White's best square. The h6 knight is ready to recapture on f5 later. [%cal Gf6e4,Gh6f5]} *
+
+[Line "Petrosian System, 7.d5"]
+[Plans "Keep the bishop active on h6 and look for ...Be3+ or a trade of White's dark-squared bishop. Then bring the knight to c5 and play ...f5 when the pieces are ready."]
+
+{White closes the centre at once and pins the f6 knight with Bg5, so Black first stops White's queenside play and unpins.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5
+7. d5 {The Petrosian System: White closes the centre right away and keeps Bg5 in reserve.} a5 {Black stops b4, the move White needs before pushing c5. It also prepares ...Na6-c5, where no pawn can chase the knight. [%csl Gb4]}
+8. Bg5 {The bishop pins the f6 knight to the queen.} h6 {Black asks the bishop to decide. If it stays on the diagonal at h4, ...g5 can break the pin later.}
+9. Bh4 Na6 {The knight heads for c5, where it hits e4. [%cal Ga6c5]}
+10. Nd2 {The knight defends e4 in advance and frees the f-pawn to advance.} Qe8 {The queen steps out of the pin, so the f6 knight is free to move again.}
+11. O-O Nh7 {The knight clears the f-pawn's path and guards g5. Black now has ...f5 ready as a break. [%cal Gf7f5]}
+12. a3 {White still wants b4 and puts a first guard on it. Black's a5 pawn and a6 knight both hit b4, so White needs more support before pushing.} Bd7 {The last minor piece develops and watches b5 and a4, the squares White needs for queenside play.}
+13. b3 {White stops ...a4 and gets ready for Rb1 and b4.} h5 {The pawn takes g4 away from White and clears h6 for the dark-squared bishop.}
+14. f3 {White shores up e4.} Bh6 {The bishop leaves the long diagonal, where the e5 pawn blocks it, for the c1-h6 diagonal. It hits the d2 knight and eyes e3, where ...Be3+ would now be check because f2 is empty. [%cal Gh6e3]} *
+
+[Line "Averbakh Variation, 6.Bg5"]
+[Plans "Put a rook on c8 and bring the knight to c5, aiming at e4 and down the open c-file. Black's queenside play must be quick if White starts g4 and h4 against the king."]
+
+{White puts the bishop on g5 before the knight comes to f3, and Black answers with ...Na6 to prepare ...e5.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6
+5. Be2 {White develops the bishop but holds back Nf3, keeping the f-pawn free to come to f3 later.} O-O {King to safety first, before the centre opens.}
+6. Bg5 {The Averbakh: the bishop takes an active post on g5 and makes Black's usual ...e5 harder to arrange.} Na6 {The knight prepares ...e5. From a6 it guards c7 and can later jump to c5. [%cal Ge7e5]}
+7. Qd2 {White lines up queen and bishop, with Bh6 in mind to trade off Black's g7 bishop.} e5 {The main King's Indian break. If White trades on e5 and swaps queens, the a6 knight covers c7, a square White's knights would love to reach.}
+8. d5 {White closes the centre.} c6 {Black hits the d5 pawn from the side. [%cal Gc6d5]}
+9. f3 {White supports e4 and keeps g4 and h4 in mind against Black's king.} cxd5 {Black trades on d5 to open the c-file, a highway for Black's rooks and queen.}
+10. cxd5 Bd7 {The bishop develops and clears c8, so a rook can take the open c-file next. [%cal Ga8c8]} *

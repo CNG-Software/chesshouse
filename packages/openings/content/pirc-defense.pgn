@@ -12,7 +12,7 @@
 1. e4 d6 {A modest first move that prepares ...Nf6 without letting the knight be chased by e5 straight away.}
 2. d4 {White takes the full centre.} Nf6 {Develops and attacks e4, so White has to spend a move defending it. [%cal Gf6e4]}
 3. Nc3 {Defends e4 with a developing move.} g6 {The Pirc set-up: the bishop will go to g7 and press on White's centre from long range. [%cal Gf8g7]}
-4. f4 {The Austrian Attack. White grabs more space and plans e5 to push the f6 knight away. [%cal Rf4f5,Re4e5]} Bg7 {Finishes the fianchetto. From g7 the bishop eyes d4 and will be strong if White's centre ever opens.}
+4. f4 {The Austrian Attack. White grabs more space and plans e5 to push the f6 knight away. [%cal Rf4f5,Re4e5]} Bg7 {Finishes the fianchetto. The bishop sits behind its own f6 knight for now, but it aims at d4 and will be strong if White's centre ever opens.}
 5. Nf3 {Develops and backs up the e5 push.} O-O {Get the king safe first. Castling early matters here because White's pawns can roll forward quickly.}
 6. Bd3 {The bishop guards e4 and aims at the black king.} Na6 {The knight goes to the edge on purpose: it supports ...c5 and can jump to b4 to hit the d3 bishop, or to c7 later. [%cal Ga6b4,Gc7c5]}
 7. O-O {White tucks the king away.} c5 {The key counterattack: Black hits d4 from the side, opening the long diagonal for the g7 bishop. [%cal Gc5d4,Gg7d4]}
@@ -45,3 +45,58 @@
 7. Qxh6 {White's queen lands near Black's king, but alone it doesn't threaten much yet.} Qa5 {The queen comes out with tempo ideas: it eyes the c3 knight, pins it to the white king along the a5-e1 diagonal, and can swing to h5 to offer a queen trade. [%cal Ga5c3]}
 8. Bd3 {Develops and gets ready to castle either way.} c5 {Strikes at d4 now that White's queen is far away on h6. Black spends a second move on the c-pawn, but it hits the centre hard. [%cal Gc5d4]}
 9. d5 {White keeps the centre closed and grabs space.} Nbd7 {Develops and heads for e5, a fine square now that White's dark-squared bishop is gone. Masters find this a hard line for Black, so keep pieces active and the king flexible. [%csl Ge5]} *
+
+[Line "Austrian Attack, 5...c5"]
+[Plans "Keep checking from f2 and e3: White's king can't escape, so the position repeats and the game is drawn. Learn the move order exactly: from move 7 almost everything is forced, and one slip costs material."]
+
+{Black skips castling and hits d4 straight away. White's sharpest answer starts a forcing sequence that ends in a draw by repeated checks.}
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7 5. Nf3
+c5 {Strikes at d4 before castling. If the d-pawn goes, the g7 bishop's long diagonal opens up. [%cal Gc5d4]}
+6. Bb5+ {White checks to disrupt Black's development.} Bd7 {Blocks the check and offers to trade bishops.}
+7. e5 {Kicks the f6 knight.} Ng4 {The knight jumps forward instead of retreating. From g4 it attacks the e5 pawn. [%cal Gg4e5]}
+8. e6 {A pawn sacrifice: the pawn now attacks d7 and f7. [%cal Re6d7,Re6f7]} fxe6 {Takes the pawn before it can capture on d7 or f7. Black's kingside is loosened, but the pawn had to go.}
+9. Ng5 {The knight hits e6, and moving it uncovers the d1 queen's attack on the g4 knight. [%cal Rg5e6,Rd1g4]} Bxb5 {Black grabs a whole piece and lets White have the queen.}
+10. Nxe6 {The knight attacks the queen on d8.} Bxd4 {Ignores the threat. The bishop now eyes f2, right next to White's king. [%cal Gd4f2]}
+11. Nxd8 {White takes the queen.} Bf2+ {Check. The g4 knight guards f2, and the b5 bishop covers e2 and f1, so the king's only square is d2. [%cal Gg4f2,Gb5f1]}
+12. Kd2 {Forced.} Be3+ {Check again. The king can't take on e3 because the g4 knight guards it. [%cal Gg4e3]}
+13. Ke1 {The only move: the b5 bishop covers d3 and e2, and the g4 knight guards e3.} Bf2+ {Back to f2. The checks repeat and the game is drawn.} *
+
+[Line "Classical, 6...Bg4"]
+[Plans "The position is level and nearly symmetrical. Bring the last rook to d8 to contest the open file, and look for ...Bxf3 when it leaves White's light-squared bishop with little to do."]
+
+{Against the quiet Classical set-up, Black develops the light-squared bishop to g4, adds ...Nc6 and then strikes with ...e5.}
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O
+Bg4 {Develops and puts pressure on the f3 knight, one of the pieces guarding d4. [%cal Gg4f3]}
+7. Be3 {Defends d4 again.} Nc6 {Adds a piece aimed at d4 and backs up the ...e5 push. [%cal Gc6d4]}
+8. Qd2 {Connects the rooks and backs up the e3 bishop.} e5 {The central break. The pawn hits d4 straight away. [%cal Ge5d4]}
+9. dxe5 {White opens the d-file.} dxe5 {Recapture with the pawn. Now the queens face each other down the open d-file.}
+10. Rad1 {The rook lines up behind the queen on the d-file. [%cal Rd1d8]} Qc8 {Steps off the d-file and adds a second guard to the g4 bishop. Next ...Rd8 challenges the file. [%cal Gf8d8]}
+11. Qc1 {White's queen also leaves the d-file, where ...Rd8 would have hit it.} Rd8 {Contests the open file. The rook is defended by the queen and the c6 knight.}
+12. Rxd8+ {White trades rooks with check.} Qxd8 {Recaptures with the queen, keeping the c6 knight where it is.}
+13. Rd1 {The other rook attacks the queen.} Qf8 {Leaves the d-file again. On f8 the queen guards the king and covers c5, so White's bishop can't use that square. [%csl Gc5]} *
+
+[Line "Byrne Variation, 4.Bg5"]
+[Plans "Use ...Bxf3 to weaken White's grip on d4 and keep pressing the pinned pawn. Push ...b4 when it drives the c3 knight away from e4, and watch out for White's e5 and f5 pawn pushes against your king. This is a hard line for Black at master level, so keep pieces active."]
+
+{White develops the bishop to g5 before the king's knight and plans Qd2. Black finishes the fianchetto and grabs queenside space with ...c6 and ...b5.}
+1. e4 d6 2. d4 Nf6 3. Nc3 g6
+4. Bg5 {The Byrne Variation. The bishop eyes the f6 knight, and Qd2 with long castling often follows.} Bg7 {Finishes the fianchetto as usual. The bishop will press on d4 along the long diagonal.}
+5. Qd2 {The queen backs up a later Bh6, which would trade off Black's g7 bishop.} c6 {Prepares ...b5 to gain space on the queenside, and keeps an eye on d5. [%cal Gb7b5]}
+6. f4 {White grabs more space and gets ready for e5.} b5 {Gains space and threatens ...b4, which would chase away the c3 knight, the only piece defending e4. [%cal Gb5b4,Gf6e4]}
+7. Bd3 {The bishop gives e4 a second defender.} O-O {King to safety now that the centre is held.}
+8. Nf3 {Develops and backs up the e5 push.} Bg4 {Hits the f3 knight, which guards both d4 and e5. Black is ready to trade it off. [%cal Gg4f3]}
+9. O-O {White castles short.} Qb6 {The queen lines up on the b6-g1 diagonal. The d4 pawn is now pinned to White's king, so it can't advance. [%cal Gb6g1]} *
+
+[Line "Fianchetto, 4.g3"]
+[Plans "Play ...Rb8 and ...b5 to gain queenside space, and keep the rook and the f6 knight pressing e4. Trading knights with ...Nxd4 can help: after Bxd4, ...Bc6 adds another attacker to e4."]
+
+{White fianchettoes too and keeps a quiet, solid centre. Black strikes with ...e5, opens the e-file and puts pressure on e4.}
+1. e4 d6 2. d4 Nf6 3. Nc3 g6
+4. g3 {White plans Bg2, where the bishop backs up e4 from long range.} Bg7 {Black fianchettoes too. Both bishops sit on long diagonals.}
+5. Bg2 {Finishes White's fianchetto.} O-O {Castles before opening the centre.}
+6. Nge2 {The knight goes to e2 so it doesn't block the g2 bishop or the f-pawn.} e5 {Hits d4 at once, while White's king is still in the centre. [%cal Ge5d4]}
+7. h3 {Takes g4 away from Black's bishop and knight.} Nc6 {A second attacker on d4. [%cal Gc6d4]}
+8. Be3 {A third defender for d4.} exd4 {Black releases the tension on its own terms. The e-file opens, and White's e4 pawn becomes a target.}
+9. Nxd4 {The knight recaptures and takes up a central post.} Bd7 {Develops and defends the c6 knight, so Nxc6 can be met by ...Bxc6 without damaging Black's pawns.}
+10. O-O {White castles.} Re8 {The rook goes to the half-open e-file and presses on e4. [%cal Ge8e4]}
+11. Re1 {White puts a rook on the e-file too.} a6 {Takes b5 away from White's knights and prepares ...b5 to gain queenside space. [%csl Gb5]} *

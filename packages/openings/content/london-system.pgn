@@ -28,7 +28,7 @@
 {Black fianchettoes the bishop and aims for ...e5, the typical King's Indian break.}
 1. d4 Nf6
 2. Nf3 {Develop and stop ...e5 for now. [%cal Gf3e5]} g6 {Black prepares a fianchetto, with the bishop on g7.}
-3. Bf4 {The London bishop, out before e3. [%cal Gc1f4]} Bg7 {The bishop on the long diagonal aims at d4 and b2.}
+3. Bf4 {The London bishop, out before e3. [%cal Gc1f4]} Bg7 {The bishop goes to the long diagonal. Once the f6 knight moves, it aims at d4 and b2.}
 4. e3 {Support d4 and free the f1 bishop.} d6 {Prepares ...e5 to challenge the bishop.}
 5. h3 {Gives the bishop a retreat on h2, so it won't be harassed by ...Nh5. [%cal Gf4h2]} O-O {Black castles.}
 6. Be2 {A modest square. Against the g7 bishop, White keeps it solid rather than aiming at a well-defended kingside.} Nbd7 {Black prepares ...e5.}
@@ -45,9 +45,45 @@
 {Black attacks b2, which the bishop on f4 no longer defends.}
 1. d4 d5 2. Bf4 Nf6 3. e3 c5 {Black hits d4 straight away.}
 4. c3 {Hold d4 with a pawn. The triangle is complete. [%csl Gd4]} Nc6 {Black develops with more pressure on d4.}
-5. Nd2 {Develop the knight to d2, where it supports e4 and keeps the c3 pawn protected.} Qb6 {The queen hits b2. The bishop on f4 can't defend it. [%cal Rb6b2]}
+5. Nd2 {Develop the knight to d2, where it supports e4 and stays out of the way of the c3 pawn.} Qb6 {The queen hits b2. The bishop on f4 can't defend it. [%cal Rb6b2]}
 6. Qb3 {Defend b2 and offer a queen trade. If Black takes, White recaptures towards the centre with the a-pawn. [%cal Gb3b6]} c4 {Black avoids the trade and grabs space with tempo.}
 7. Qc2 {The queen keeps an eye on e4 and stays away from the c4 pawn. [%cal Gc2e4]} g6 {Black plans ...Bg7, aiming the bishop at d4 and b2.}
 8. e4 {Strike at the pawn chain. With the d5 pawn gone, nothing would protect c4. [%cal Ge4d5,Gf1c4]} Nxe4 {Black takes, hoping to keep the extra pawn.}
 9. Nxe4 {Recapture and clear the way for the f1 bishop.} dxe4 {Black keeps material level for now, but c4 has lost its defender.}
 10. Bxc4 {Win the pawn back with a lead in development. The bishop eyes f7, and the queen on c2 now hits the loose pawn on e4. [%cal Gc4f7,Gc2e4]} *
+
+[Line "Steinitz Countergambit, 2...c5"]
+[Plans "Black wants ...b4 to open lines on the queenside. White answers in the centre: Ne5 hits the d7 queen and the c6 knight, and the e4 break, prepared with Re1 or f3, opens files while Black's king is still in the middle."]
+
+{Black strikes at d4 on move two, before the knight even comes to f6.}
+1. d4 d5 2. Bf4 c5 {Black hits d4 at once, the most active reply to the early bishop.}
+3. e3 {Back up d4 with a pawn and open the way for the f1 bishop. The f4 bishop is already outside the pawn chain. [%csl Gd4]} Nc6 {Black adds a second attacker on d4.}
+4. c3 {Complete the pawn triangle. Now d4 is held by two pawns, so ...cxd4 can always be met by a pawn recapture. [%csl Gc3,Gd4,Ge3]} Nf6 {Black develops and covers e4.}
+5. Nd2 {The knight goes to d2, since the pawn already stands on c3. From there it supports e4 and f3.} Bf5 {Black brings the light-squared bishop out before ...e6 can shut it in. But b7 has lost its defender.}
+6. Qb3 {Hit b7, which the c8 bishop used to guard, and add pressure on d5. [%cal Gb3b7]} Qd7 {The queen covers b7 along the seventh rank.}
+7. Ngf3 {Develop the last knight and watch e5. Castling is one bishop move away. [%cal Gf3e5]} c4 {Black gains space on the queenside and hits the queen. [%cal Rc4b3]}
+8. Qd1 {The queen goes home. On c2 she would walk into the f5 bishop, and on b3 she was only a target. [%cal Yb3d1]} e6 {Black opens the f8 bishop and supports d5.}
+9. Be2 {The bishop can't use d3, because the c4 pawn would take it, so it settles on e2 and clears the way for castling. [%csl Rd3]} b5 {Black backs up c4 and prepares ...b4 to open the queenside.}
+10. O-O {Castle, away from Black's queenside pawns. White's play comes in the centre, with Ne5 and the e4 break.} *
+
+[Line "Against the ...Bd6 challenge"]
+[Plans "Castle short, then aim the pieces at Black's king with Qe2, Rfe1 and the d3 bishop pointing at h7. If Black ever takes on g3, recapture hxg3 and use the half-open h-file."]
+
+{Black puts a bishop on d6 to challenge White's London bishop.}
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nf3 Bd6 {Black offers to trade off White's best minor piece. [%cal Rd6f4]}
+5. Bg3 {Keep the bishop. If Black takes on g3, hxg3 brings a pawn towards the centre and gives the h1 rook a half-open file. [%cal Gf4g3]} O-O {Black castles.}
+6. Nbd2 {The knight supports e4 and f3, and leaves c3 for the pawn.} c5 {Black strikes at d4.}
+7. c3 {Hold d4 with a pawn and complete the triangle. [%csl Gc3,Gd4,Ge3]} Qc7 {The queen lines up behind the bishop on the diagonal towards g3 and h2. [%cal Rd6g3]}
+8. dxc5 {Take on c5, and the pawn attacks the d6 bishop. Black can't recapture with the bishop, because Bxc5 would uncover the g3 bishop on the c7 queen. [%cal Gc5d6,Gg3c7]} Qxc5 {The queen recaptures, but she is a little exposed on c5.}
+9. Bd3 {Develop the bishop towards h7 and clear f1 so White can castle. [%cal Gd3h7]} Nbd7 {Black develops and supports ...e5.}
+10. e4 {Break in the centre. If Black takes with ...dxe4, Nxe4 lands with an attack on the c5 queen and the d6 bishop. [%cal Ge3e4]} *
+
+[Line "Against the King's Indian with ...c5"]
+[Plans "Finish developing with Nbd2 and a queen move, keeping the c3-d4-e3 triangle solid. Black's two fianchettoed bishops aim at the centre, so keep the e4 square under control."]
+
+{Black fianchettoes, castles and then hits d4 with ...c5 instead of preparing ...e5.}
+1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 O-O {Black castles before choosing a pawn set-up.}
+5. Be2 {A modest, solid square. The bishop gets out of the way so White can castle quickly.} c5 {Black hits d4 with a pawn, a sharper plan than ...d6 and ...e5.}
+6. c3 {Support d4 with a pawn, so the centre holds even if Black exchanges on d4. [%csl Gc3,Gd4,Ge3]} b6 {Black prepares ...Bb7, a second bishop on a long diagonal.}
+7. O-O {Castle and finish the kingside before the centre opens.} Bb7 {The bishop aims down the long diagonal at the f3 knight and the e4 square. [%cal Rb7f3]}
+8. h3 {Give the f4 bishop a safe retreat on h2. Then ...Nh5 can be met by Bh2, and the London bishop stays on the board. [%cal Gf4h2]} *

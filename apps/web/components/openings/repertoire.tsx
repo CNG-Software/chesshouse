@@ -1,11 +1,12 @@
 "use client";
 
 // The openings, shelved the way a repertoire is built: one for White, one against 1.e4,
-// one against 1.d4. A search box and segmented controls narrow the list by name, side and
-// level. Each option shows how many openings it would leave, and the choice is kept in the URL
+// one against 1.d4. A sticky toolbar (search plus filter chips) narrows the list by name,
+// side, level and the learner's stars. Each option shows how many openings it would leave, and the choice is kept in the URL
 // (?q=&mine=&side=&level=) so it survives Back and can be shared.
-import { useEffect, useState } from "react";
-import { Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Search, Star, X } from "lucide-react";
+import { defaultPieces } from "react-chessboard";
 import { OpeningRow } from "@/components/openings/opening-row";
 import { RepertoirePanel } from "@/components/openings/repertoire-panel";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,9 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     const [level, setLevel] = useState<Level>("all");
     const [mine, setMine] = useState(false); // only the learner's starred openings
     const [query, setQuery] = useState("");
+    const [stuck, setStuck] = useState(false); // the toolbar is pinned under the header
+    const sentinel = useRef<HTMLDivElement>(null);
+    const searchBox = useRef<HTMLInputElement>(null);
     const all = shelves.flatMap((s) => s.items);
     const starred = new Set(repertoireSlugs(useProgress()));
 
@@ -57,6 +61,30 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
         if (l && LEVELS.includes(l)) setLevel(l);
         if (q.get("mine") === "1") setMine(true);
         setQuery(q.get("q") ?? "");
+    }, []);
+
+    // The toolbar gets its bottom border only once it is stuck (64px is the header's height).
+    useEffect(() => {
+        const el = sentinel.current;
+        if (!el) return;
+        const io = new IntersectionObserver(([e]) => setStuck(!e!.isIntersecting), {
+            rootMargin: "-64px 0px 0px 0px",
+        });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+
+    // "/" jumps to the search box, unless the learner is already typing somewhere.
+    useEffect(() => {
+        function onKey(e: KeyboardEvent) {
+            const t = e.target as HTMLElement | null;
+            const typing = t?.closest("input, textarea, select, [contenteditable='true']");
+            if (e.key !== "/" || typing || e.metaKey || e.ctrlKey || e.altKey) return;
+            e.preventDefault();
+            searchBox.current?.focus();
+        }
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
     }, []);
 
     function update(next: { side?: Side; level?: Level; mine?: boolean; query?: string }) {
@@ -91,80 +119,89 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     return (
         <>
             <RepertoirePanel shelves={shelves} />
-            <label className="relative mt-8 block max-w-md">
-                <span className="sr-only">Find an opening</span>
-                <Search
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden
-                />
-                <Input
-                    type="search"
-                    value={query}
-                    onChange={(e) => update({ query: e.target.value })}
-                    placeholder="Find an opening or line, like Najdorf"
-                    className="pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
-                />
-                {query && (
-                    <button
-                        type="button"
-                        onClick={() => update({ query: "" })}
-                        aria-label="Clear search"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        <X className="size-4" aria-hidden />
-                    </button>
+            {/* Sentinel: when it scrolls out of view, the toolbar below is stuck under the header. */}
+            <div ref={sentinel} className="mt-8 h-px" aria-hidden />
+            <div
+                className={cn(
+                    // Pinned from sm up; on phones it would take too much of the screen.
+                    "-mx-4 flex flex-wrap items-center gap-2 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-16 sm:z-30",
+                    "border-b border-transparent transition-colors",
+                    stuck && "sm:border-border/60",
                 )}
-            </label>
-            <div className="mt-5 grid gap-x-5 gap-y-3 sm:grid-cols-[auto_1fr] sm:items-center">
-                <Segmented
-                    name="mine"
-                    label="Show"
-                    value={mine ? "mine" : "all"}
-                    onChange={(v) => update({ mine: v === "mine" })}
-                    options={[
-                        { value: "all", text: "All openings", count: count(side, level, false) },
-                        { value: "mine", text: "My repertoire", count: count(side, level, true) },
-                    ]}
-                />
-                <Segmented
-                    name="side"
-                    label="Play as"
-                    value={side}
-                    onChange={(v) => update({ side: v })}
-                    options={[
-                        { value: "all", text: "Either side", count: count("all", level) },
-                        {
-                            value: "white",
-                            text: "White",
-                            count: count("white", level),
-                            mark: <SideDot side="white" />,
-                        },
-                        {
-                            value: "black",
-                            text: "Black",
-                            count: count("black", level),
-                            mark: <SideDot side="black" />,
-                        },
-                    ]}
-                />
-                <Segmented
-                    name="level"
-                    label="Level"
-                    value={level}
-                    onChange={(v) => update({ level: v })}
-                    options={[
-                        { value: "all", text: "Any level", count: count(side, "all") },
-                        { value: "beginner", text: "Beginner", count: count(side, "beginner") },
-                        {
-                            value: "intermediate",
-                            text: "Intermediate",
-                            count: count(side, "intermediate"),
-                        },
-                    ]}
-                />
+            >
+                <label className="relative block w-full lg:w-auto lg:min-w-64 lg:flex-1">
+                    <span className="sr-only">Find an opening</span>
+                    <Search
+                        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden
+                    />
+                    <Input
+                        ref={searchBox}
+                        type="search"
+                        value={query}
+                        onChange={(e) => update({ query: e.target.value })}
+                        placeholder="Find an opening or line"
+                        className="peer h-9 pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+                    />
+                    {query ? (
+                        <button
+                            type="button"
+                            onClick={() => update({ query: "" })}
+                            aria-label="Clear search"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            <X className="size-4" aria-hidden />
+                        </button>
+                    ) : (
+                        <kbd
+                            aria-hidden
+                            className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-border px-1.5 font-sans text-xs leading-5 text-muted-foreground peer-focus:hidden sm:block [@media(pointer:coarse)]:hidden"
+                        >
+                            /
+                        </kbd>
+                    )}
+                </label>
+                {/* On phones the chips stay on one row that scrolls sideways. */}
+                <div className="-mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
+                    <ChipGroup label="Play as">
+                        {(["white", "black"] as const).map((s) => (
+                            <FilterChip
+                                key={s}
+                                pressed={side === s}
+                                count={count(s, level)}
+                                onClick={() => update({ side: side === s ? "all" : s })}
+                            >
+                                <SidePiece side={s} />
+                                {s === "white" ? "White" : "Black"}
+                            </FilterChip>
+                        ))}
+                    </ChipGroup>
+                    <ChipGroup label="Level">
+                        {(["beginner", "intermediate"] as const).map((l) => (
+                            <FilterChip
+                                key={l}
+                                pressed={level === l}
+                                count={count(side, l)}
+                                onClick={() => update({ level: level === l ? "all" : l })}
+                            >
+                                {l === "beginner" ? "Beginner" : "Intermediate"}
+                            </FilterChip>
+                        ))}
+                    </ChipGroup>
+                    <ChipGroup label="Show">
+                        <FilterChip
+                            pressed={mine}
+                            count={count(side, level, true)}
+                            onClick={() => update({ mine: !mine })}
+                        >
+                            <Star aria-hidden className={cn("size-3.5", mine && "fill-current")} />
+                            My repertoire
+                        </FilterChip>
+                    </ChipGroup>
+                </div>
             </div>
 
-            <p className="mt-5 flex min-h-8 flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+            <p className="mt-2 flex min-h-8 flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
                 <span aria-live="polite">
                     {filtered
                         ? `Showing ${shown} of ${all.length} openings.`
@@ -240,85 +277,69 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     );
 }
 
-// A row of radio buttons drawn as one segmented control. Native radios give arrow-key
-// movement between options and announce "1 of 3, selected" to screen readers.
-function Segmented<T extends string>({
-    name,
-    label,
-    value,
-    options,
-    onChange,
-}: {
-    name: string;
-    label: string;
-    value: T;
-    options: { value: T; text: string; count: number; mark?: React.ReactNode }[];
-    onChange: (v: T) => void;
-}) {
-    const id = `filter-${name}`;
+// Chips that belong together (White/Black, Beginner/Intermediate) share one border. The group
+// is named for screen readers; the chips say what they are, so there is no visible label.
+function ChipGroup({ label, children }: { label: string; children: React.ReactNode }) {
     return (
-        <>
-            <span id={id} className="text-sm text-muted-foreground">
-                {label}
-            </span>
-            <div
-                role="radiogroup"
-                aria-labelledby={id}
-                className="inline-flex w-fit max-w-full flex-wrap gap-0.5 rounded-lg border border-border bg-card p-0.5"
-            >
-                {options.map((o) => {
-                    const checked = o.value === value;
-                    const empty = o.count === 0 && !checked;
-                    return (
-                        <label
-                            key={o.value}
-                            className={cn(
-                                "flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2 py-1.5 text-sm transition-colors sm:gap-2 sm:px-3",
-                                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                                checked
-                                    ? "bg-primary text-primary-foreground"
-                                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                                empty && "cursor-not-allowed opacity-50 hover:bg-transparent",
-                            )}
-                        >
-                            <input
-                                type="radio"
-                                name={name}
-                                value={o.value}
-                                checked={checked}
-                                disabled={empty}
-                                onChange={() => onChange(o.value)}
-                                className="sr-only"
-                            />
-                            {o.mark}
-                            {o.text}
-                            <span
-                                className={cn(
-                                    "tabular-nums",
-                                    checked ? "text-primary-foreground/80" : "opacity-70",
-                                )}
-                            >
-                                {o.count}
-                            </span>
-                        </label>
-                    );
-                })}
-            </div>
-        </>
+        <div
+            role="group"
+            aria-label={label}
+            className="inline-flex shrink-0 divide-x divide-border overflow-hidden rounded-full border border-border bg-card"
+        >
+            {children}
+        </div>
     );
 }
 
-// The side's own colour as a small disc, the same in every theme, since it carries meaning.
-function SideDot({ side }: { side: "white" | "black" }) {
+// A filter that is on while pressed and off when pressed again. Only pressed chips use the
+// accent, so the brass shows exactly what is narrowing the list. A chip that would leave no
+// openings is disabled.
+function FilterChip({
+    pressed,
+    count,
+    onClick,
+    children,
+}: {
+    pressed: boolean;
+    count: number;
+    onClick: () => void;
+    children: React.ReactNode;
+}) {
+    const empty = count === 0 && !pressed;
     return (
-        <span
-            aria-hidden
+        <button
+            type="button"
+            aria-pressed={pressed}
+            disabled={empty}
+            onClick={onClick}
             className={cn(
-                "size-2.5 rounded-full border",
-                side === "white"
-                    ? "border-neutral-400 bg-white"
-                    : "border-neutral-500 bg-neutral-900",
+                "flex h-9 select-none items-center gap-1.5 whitespace-nowrap px-3.5 text-sm transition-colors",
+                "focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                pressed
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                empty && "cursor-not-allowed opacity-50 hover:bg-transparent",
             )}
-        />
+        >
+            {children}
+            <span
+                className={cn(
+                    "text-xs tabular-nums",
+                    pressed ? "text-primary-foreground/75" : "opacity-70",
+                )}
+            >
+                {count}
+            </span>
+        </button>
+    );
+}
+
+// The board's own king for each side, in its real colours (the same in every theme, since the
+// colour is the meaning).
+function SidePiece({ side }: { side: "white" | "black" }) {
+    return (
+        <span aria-hidden className="-ml-1 inline-block size-5">
+            {defaultPieces[side === "white" ? "wK" : "bK"]?.()}
+        </span>
     );
 }
