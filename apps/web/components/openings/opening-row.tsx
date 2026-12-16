@@ -43,9 +43,7 @@ export function OpeningRow({ opening }: { opening: OpeningSummary }) {
                     </p>
                 </div>
                 <div className="col-start-2 flex items-center gap-3 text-sm text-muted-foreground sm:col-start-3 sm:flex-col sm:items-end sm:gap-1">
-                    <span>
-                        {opening.lines.length} lines, {opening.level}
-                    </span>
+                    <span>{lineCount(opening)}</span>
                     <span className={p && p.due > 0 ? "text-primary" : undefined}>
                         {!p || p.drilled === 0
                             ? "Not started"
@@ -62,4 +60,17 @@ export function OpeningRow({ opening }: { opening: OpeningSummary }) {
             />
         </div>
     );
+}
+
+// "3 lines, 2 sidelines, beginner"; the sideline count only when there are some.
+function lineCount(o: OpeningSummary): string {
+    const sides = o.lines.filter((l) => l.kind === "sideline").length;
+    const mains = o.lines.length - sides;
+    return [
+        mains === 1 ? "1 line" : `${mains} lines`,
+        sides === 0 ? null : sides === 1 ? "1 sideline" : `${sides} sidelines`,
+        o.level,
+    ]
+        .filter(Boolean)
+        .join(", ");
 }

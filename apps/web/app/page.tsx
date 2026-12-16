@@ -114,7 +114,12 @@ export default function Home() {
                                         >
                                             <span>{o.name}</span>
                                             <span className="text-sm text-muted-foreground tabular-nums">
-                                                {o.lines.length} lines
+                                                {(() => {
+                                                    const n = o.lines.filter(
+                                                        (l) => l.kind !== "sideline",
+                                                    ).length;
+                                                    return `${n} ${n === 1 ? "line" : "lines"}`;
+                                                })()}
                                             </span>
                                         </Link>
                                     </li>

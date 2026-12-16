@@ -48,3 +48,42 @@
 11. Nc3 {Develop the last minor piece and cover d5. [%cal Gc3d5]} Bd6 {Black develops and keeps an eye on the kingside.}
 12. Be3 {Finish development and hit c5. [%cal Ge3c5]} b6 {Black protects c5 with a pawn.}
 13. a4 {Threatens a5 to undermine b6 and fix Black's queenside pawns. [%cal Ga4a5]} *
+
+[Kind "sideline"]
+[Line "Schliemann Defense, 3...f5"]
+[Plans "Keep the extra pawn and finish development. When Black plays ...d6, drop the knight back to d3, where it hits the c5 bishop, and follow with Be3 to trade off that bishop. Black's compensation is the bishop pair and open lines, so swap pieces where you can and keep an eye on f2."]
+
+{Black hits back at once with ...f5, attacking e4 and hoping to open the f-file towards White's king.}
+1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 {The Schliemann: a gambit-style counterattack on e4 instead of the usual ...a6.}
+4. d3 {Simply support e4. If Black takes, White recaptures with a pawn and keeps a firm centre, and ...f5 has loosened the squares around Black's king. [%csl Ge4]} fxe4 {Black opens the f-file.}
+5. dxe4 {Recapture with the pawn. With Black's f-pawn gone, the diagonal from c4 to g8 now leads straight towards Black's king. [%cal Gc4g8]} Nf6 {Develops and attacks e4.}
+6. O-O {Castle before anything opens up. If Black grabs e4, Re1 hits the knight while Black's king is still on the e-file.} Bc5 {The bishop aims at f2, the weak point next to White's king. [%cal Rc5f2]}
+7. Bxc6 {Give up the bishop to remove the defender of e5. [%cal Gb5c6,Gf3e5]} bxc6 {Black takes with the b-pawn and lets e5 go. Taking with the d-pawn would allow a queen trade on d8 followed by Nxe5.}
+8. Nxe5 {Take the pawn. White is a pawn up; Black is counting on the bishop pair and pressure against f2.} O-O {Black castles. The rook now stands on the f-file, and once the f6 knight moves it bears down on f2.}
+9. Nc3 {Develop and defend e4, which the f6 knight is attacking. The e5 knight can drop back to d3 or f3 once Black plays ...d6. [%csl Ge4]} *
+
+[Kind "sideline"]
+[Line "Classical Defense, 3...Bc5"]
+[Plans "Bring the queen's knight to d2 and the rooks to d1 and e1, keeping the d4 and e4 pawns firm. If Black releases the tension with ...exd4, recapture with the c-pawn for a full pawn centre. The b6 bishop keeps pressing on d4, with f2 behind it on the same diagonal, so don't loosen either."]
+
+{Black puts the bishop on its most active square at once, aiming at f2, instead of asking the b5 bishop a question with ...a6.}
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 {The Classical Defence: the bishop eyes f2.}
+4. c3 {Prepare d4, which will hit the c5 bishop and take over the centre. The pawn also takes the d4 square away from Black's knight, which is Black's main idea after 4.O-O. [%cal Gd2d4]} Nf6 {Develops and attacks e4.}
+5. O-O {Castle first. If Black grabs e4, Qe2 hits the knight down the e-file and White wins the pawn back while Black's king is still in the centre.} O-O {Black castles too.}
+6. d4 {The planned strike. The pawn attacks both the c5 bishop and e5. [%cal Gd4c5,Gd4e5]} Bb6 {The bishop steps back but keeps aiming at d4, with f2 behind it on the same diagonal.}
+7. Bg5 {Develop with a pin: the f6 knight can't move without exposing Black's queen. It also sets up dxe5, which would hit that pinned knight. [%cal Gg5d8]} h6 {Black asks the bishop whether it wants to trade on f6.}
+8. Bh4 {Keep the pin. Trading on f6 would hand Black the bishop pair and release the pressure.} d6 {Black supports e5 and opens the c8 bishop.}
+9. Qd3 {From d3 the queen guards both e4 and d4, which frees the queen's knight to go to d2 and the rooks to come to the centre. [%csl Ge4,Gd4]} *
+
+[Kind "sideline"]
+[Line "Modern Steinitz, 4...d6"]
+[Plans "Follow the familiar Ruy Lopez regrouping: Nbd2, Nf1 and Ng3, with Be3 to support d4. Keep the centre pawns on d4 and e4; if Black plays ...exd4, the g7 bishop wakes up against d4, so make sure that square always has enough defenders."]
+
+{Black supports e5 with ...d6 before developing the kingside: a solid set-up that gives White a free hand in the centre.}
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 {The Modern Steinitz. Black shores up e5 first; with ...b5 always available, the pin on c6 doesn't worry Black.}
+5. O-O {Castle first. Against 5.c3, Black often lashes out with the sharp ...f5. With White already castled, that push is riskier, since Re1 and d4 can quickly open lines against Black's uncastled king.} Bd7 {Breaks the pin, so the c6 knight is free to move.}
+6. c3 {Prepare d4 and give the bishop a retreat square on c2. [%cal Gc3d4]} g6 {Black fianchettoes: the bishop goes to g7, behind its pawn on g6.}
+7. d4 {Take the full centre now that c3 supports it. [%cal Gd4e5]} Bg7 {The bishop is blocked by e5 for now, but if Black ever plays ...exd4 it will bear down on d4.}
+8. Re1 {Defend e4 in advance, since Black's knight is about to come to f6 to attack it. The rook also frees f1 for the knight's trip via d2. [%csl Ge4]} Nf6 {Develops and attacks e4.}
+9. h3 {The same key move as in the main line: it stops ...Bg4, which would pin the f3 knight and add pressure to d4. [%csl Gg4]} O-O {Black's king is safe.}
+10. Bc2 {Step back before ...b5 can hit the bishop. On c2 it adds another defender to e4 and stays out of reach of Black's queenside pawns. [%cal Gc2e4]} *

@@ -1,7 +1,7 @@
 // Light versions of the lessons for lists and cards: no move-by-move steps, so client
 // components that only need names don't ship every position to the browser. Server-only
 // (it imports every lesson); pass the results to client components as props.
-import { lineKey, openings, type Opening } from "@chesshouse/openings";
+import { lineKey, openings, type LineKind, type Opening } from "@chesshouse/openings";
 import { uciSquares } from "@chesshouse/shared/chess";
 
 export type LineSummary = {
@@ -9,6 +9,11 @@ export type LineSummary = {
     name: string;
     catalogName: string;
     sans: string[];
+    // "sideline": a short lesson for an early deviation by the opponent. branchPly (1-based,
+    // like Step.ply; 0 for main lines) is where it leaves every main line, so its branch move
+    // is sans[branchPly - 1].
+    kind: LineKind;
+    branchPly: number;
 };
 
 export type OpeningSummary = Omit<Opening, "lines"> & {
@@ -20,7 +25,7 @@ export type OpeningSummary = Omit<Opening, "lines"> & {
 
 export function summarize(o: Opening): OpeningSummary {
     const { lines, ...rest } = o;
-    const first = lines[0]!;
+    const first = lines.find((l) => l.kind !== "sideline") ?? lines[0]!;
     const keySteps = first.steps.slice(0, Math.max(1, first.familyPly));
     const last = keySteps[keySteps.length - 1]!;
     return {
@@ -31,6 +36,8 @@ export function summarize(o: Opening): OpeningSummary {
             name: l.name,
             catalogName: l.catalogName,
             sans: l.steps.map((s) => s.san),
+            kind: l.kind,
+            branchPly: l.branchPly,
         })),
     };
 }

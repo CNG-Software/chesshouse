@@ -48,3 +48,38 @@
 9. Ngf3 Bd6 {Offers a trade of dark-squared bishops. White's f4 bishop is one of its best pieces, and swapping it eases Black's game.}
 10. Bxd6 Qxd6 {The queen recaptures and takes a central post.}
 11. O-O O-O {King safe. Black is fully developed and equal, with play on the queenside.} *
+
+[Kind "sideline"]
+[Line "Panov Attack, 4.c4"]
+[Plans "Bring out the c8 bishop, drop the b4 bishop back to e7 when it is chased, then trade pieces and keep a piece planted on d5. White's d4 pawn is isolated, so it needs constant protection and tends to become a weakness in the endgame. If White aims for h7, a knight on f6 is the key defender."]
+
+{White turns the Exchange Variation into a fight for d5: c4 gives White active pieces, but often leaves an isolated pawn on d4.}
+1. e4 c6 2. d4 d5 3. exd5 cxd5
+4. c4 {The Panov Attack: White hits d5 again and plans Nc3 for quick, open play.} Nf6 {Defends d5 with a developing move. The knight also covers e4 and guards h7. [%cal Gf6d5]}
+5. Nc3 {A second attacker on d5, next to the c4 pawn.} e6 {Gives d5 a pawn defender and opens the f8 bishop. The trade-off: the c8 bishop stays behind the e6 pawn for now.}
+6. Nf3 Bb4 {Pins the c3 knight to the king, so it can't capture on d5. [%cal Gb4e1]}
+7. cxd5 {White releases the tension.} Nxd5 {Recapture with the knight. White's d4 pawn now has no neighbours on the c- or e-files, so no pawn can defend it: an isolated pawn. The knight on d5 blocks it in place. [%csl Gd5]}
+8. Bd2 {Breaks the pin, so the c3 knight is free to move again.} Nc6 {Develops and hits d4 straight away. The isolated pawn will be Black's target for the rest of the game. [%cal Gc6d4]}
+9. Bd3 {The bishop aims at h7, White's usual attacking idea with an isolated pawn.} O-O {King safe. The d5 knight can drop back to f6 whenever h7 needs a guard. [%cal Gd5f6]} *
+
+[Kind "sideline"]
+[Line "Two Knights, 2.Nc3"]
+[Plans "Develop with ...Ngf6 or ...g6 and ...Bg7, then castle short. White has the two bishops, so keep the centre closed: your pawns on c6, d5 and e6 stand on light squares and blunt White's light-squared bishop."]
+
+{White brings the knights out before playing d4, keeping the centre flexible and avoiding the main lines.}
+1. e4 c6
+2. Nc3 {The Two Knights: development first, d4 can wait.} d5 {Strikes at e4 at once, the same idea as against 2.d4. [%cal Gd5e4]}
+3. Nf3 {The second knight comes out, still without d4.} Bg4 {Develops the bishop outside the pawn chain before ...e6 and pins the f3 knight to the queen. [%cal Gg4d1]}
+4. h3 {White asks the bishop to make up its mind.} Bxf3 {Takes the knight. Black gives up the bishop pair (two bishops together cover both square colours, a small long-term asset), but avoids the bishop being chased by g4 after a retreat, and White's queen has to come out early to recapture.}
+5. Qxf3 e6 {Builds the pawn chain c6, d5, e6 and opens the f8 bishop. With the pawns on light squares, White's light-squared bishop has little to bite on. [%csl Gc6,Gd5,Ge6]}
+6. d3 {White keeps e4 solid and plans to build up quietly.} Nd7 {Develops and covers e5. Black keeps the choice between ...Ngf6 and a fianchetto with ...g6 and ...Bg7 (the bishop goes to g7 behind its pawn).} *
+
+[Kind "sideline"]
+[Line "Fantasy Variation, 3.f3"]
+[Plans "Castle short, then challenge White's centre with ...c5 or ...dxe4 when it suits you; ...Ng6 can chase the f4 bishop. The f3 pawn has taken the g1 knight's best square and loosened White's kingside, so while White's king stays in the centre or on the kingside, the more lines Black opens, the more awkward it becomes."]
+
+{White props up e4 with the f-pawn so that ...dxe4 can be met by fxe4 and a broad centre, at the cost of some king safety.}
+1. e4 c6 2. d4 d5
+3. f3 {The Fantasy Variation: if Black takes on e4, White recaptures with the pawn and keeps two big centre pawns.} e6 {Keeps the tension and supports d5, so Black can capture on e4 only when it helps. The c8 bishop stays home for now; that is the price of a solid centre.}
+4. Nc3 {White adds a second defender of e4.} Bb4 {Pins the c3 knight to the king, so it can't recapture on e4. White's centre now rests on the f3 pawn alone. [%cal Gb4e1,Gd5e4]}
+5. Bf4 {White develops the bishop to an active square, covering e5 and d6.} Ne7 {The knight goes to e7 rather than f6, where e4-e5 would kick it. From e7 it can jump to g6 and hit the f4 bishop. [%cal Ge7g6]} *

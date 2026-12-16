@@ -31,8 +31,19 @@ export type Line = {
     // The first ply at which the line reaches a position named after its opening family
     // (e.g. 3.Bc4 for the Italian): the position that "is" the opening.
     familyPly: number;
+    // "main": a full lesson line. "sideline": a short lesson for an early deviation by the
+    // opponent ([Kind "sideline"] in the PGN; see docs/decisions/content.md).
+    kind: LineKind;
+    // The first ply (1-based, like Step.ply) where this line leaves every main line of its
+    // opening. 0 for main lines.
+    branchPly: number;
     steps: Step[];
 };
+
+export type LineKind = "main" | "sideline";
+export const LINE_KINDS: readonly LineKind[] = ["main", "sideline"];
+// A sideline's maximum length, in learner moves.
+export const SIDELINE_MAX_LEARNER_MOVES = 12;
 
 export type Opening = {
     slug: string; // the PGN file name

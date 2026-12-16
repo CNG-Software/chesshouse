@@ -6,7 +6,8 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildAll } from "../packages/openings/src/build";
+import { buildAll, type BuildResult } from "../packages/openings/src/build";
+import { SIDELINE_MAX_LEARNER_MOVES } from "../packages/openings/src/types";
 
 let failed = false;
 const say = (ok: boolean, msg: string) => {
@@ -32,19 +33,29 @@ say(
     ),
     "every learner move has an explanation",
 );
+say(
+    real.openings.every((o) =>
+        o.lines.every((l) =>
+            l.kind === "main"
+                ? l.branchPly === 0
+                : l.branchPly > 0 && l.branchPly <= l.steps.length,
+        ),
+    ),
+    "every line has a kind and a branch ply",
+);
 
 // --- Mutation tests: each breakage below must be reported. -----------------------------------
 const CONTENT = join(import.meta.dirname, "../packages/openings/content");
 // Pinned, so a new file sorting first can't silently change what the mutations hit.
 const sample = "italian-game.pgn";
 
-function mutated(edit: (pgn: string) => string): string[] {
+function mutated(edit: (pgn: string) => string): BuildResult {
     const dir = mkdtempSync(join(tmpdir(), "check-openings-"));
     try {
         cpSync(CONTENT, dir, { recursive: true });
         const path = join(dir, sample!);
         writeFileSync(path, edit(readFileSync(path, "utf8")));
-        return buildAll(dir).errors;
+        return buildAll(dir);
     } finally {
         rmSync(dir, { recursive: true, force: true });
     }
@@ -52,7 +63,7 @@ function mutated(edit: (pgn: string) => string): string[] {
 
 if (sample) {
     const caught = (label: string, edit: (p: string) => string, expect: RegExp) => {
-        const errors = mutated(edit);
+        const { errors } = mutated(edit);
         say(
             errors.some((e) => expect.test(e)),
             `catches ${label}`,
@@ -76,6 +87,119 @@ if (sample) {
         "a line outside its opening",
         (p) => p.replace(/\[Family "[^"]*"\]/, '[Family "Grob Opening"]'),
         /never passes through/,
+    );
+
+    // Sidelines: each is appended to the scratch copy as an extra game. 3...Be7 (the Hungarian
+    // Defence) is ply 6 and no Italian main line plays it. White's first three moves carry no
+    // comment, so they must inherit one from the main lines.
+    const sideline = (tags: string, moves: string) =>
+        `${tags}\n[Line "Test sideline"]\n[Plans "Test plans."]\n\n${moves} *\n`;
+    const append = (game: string) => (p: string) => `${p.trimEnd()}\n\n${game}`;
+    const HUNGARIAN =
+        "1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 4. d4 {Take the centre.} d6 5. Nc3 {Develop.}";
+    const valid = mutated(append(sideline('[Kind "sideline"]', HUNGARIAN)));
+    const added = valid.openings
+        .find((o) => o.slug === sample.replace(/\.pgn$/, ""))
+        ?.lines.find((l) => l.name === "Test sideline");
+    say(
+        valid.errors.length === 0 &&
+            added?.kind === "sideline" &&
+            added.branchPly === 6 &&
+            added.steps[5]?.san === "Be7" &&
+            added.steps.every((s) => s.color !== "white" || s.comment),
+        `builds a valid sideline (kind ${added?.kind}, branch ply ${added?.branchPly})` +
+            (valid.errors.length ? `: ${valid.errors[0]}` : ""),
+    );
+
+    // A sideline with its own [Family] (it leaves the Italian before 3.Bc4) builds too.
+    const philidor = mutated(
+        append(
+            sideline(
+                '[Kind "sideline"]\n[Family "Philidor Defense"]',
+                "1. e4 e5 2. Nf3 d6 3. d4 {Strike the centre.} exd4 4. Nxd4 {Recapture.}",
+            ),
+        ),
+    );
+    const phil = philidor.openings
+        .find((o) => o.slug === sample.replace(/\.pgn$/, ""))
+        ?.lines.find((l) => l.name === "Test sideline");
+    say(
+        philidor.errors.length === 0 && phil?.branchPly === 4,
+        `builds a sideline with its own Family (branch ply ${phil?.branchPly})` +
+            (philidor.errors.length ? `: ${philidor.errors[0]}` : ""),
+    );
+
+    caught(
+        "a sideline that continues a main line past its end",
+        // The whole Giuoco Pianissimo, then one more pair of moves.
+        (p) => {
+            const main = p.split(/\n\n(?=\[)/)[0]!;
+            const moves = main.slice(main.indexOf("\n\n") + 2).replace(/\s*\*\s*$/, "");
+            return append(sideline('[Kind "sideline"]', `${moves} Rb8 11. Nf1 {x}`))(p);
+        },
+        /continues main line "Giuoco Pianissimo" past its end/,
+    );
+    caught(
+        "two sidelines with the same moves",
+        (p) =>
+            append(sideline('[Kind "sideline"]', HUNGARIAN).replace("Test sideline", "Twin"))(
+                append(sideline('[Kind "sideline"]', HUNGARIAN))(p),
+            ),
+        /has the same moves as the sideline/,
+    );
+    caught(
+        "an unknown Kind",
+        append(sideline('[Kind "side"]', HUNGARIAN)),
+        /\[Kind "side"\] must be one of/,
+    );
+    caught(
+        "a sideline that never leaves the main lines",
+        // The first nine plies of the Giuoco Pianissimo.
+        append(
+            sideline(
+                '[Kind "sideline"]',
+                "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 {Solid.}",
+            ),
+        ),
+        /duplicates main line "Giuoco Pianissimo"/,
+    );
+    caught(
+        "a sideline with a wrong Family",
+        append(sideline('[Kind "sideline"]\n[Family "Grob Opening"]', HUNGARIAN)),
+        /Test sideline.*never passes through Grob Opening/,
+    );
+    // Quiet pawn and king moves after the Hungarian, enough for one more learner move than
+    // the maximum.
+    const LONG = `${HUNGARIAN} Nf6 6. h3 {x} O-O 7. O-O {x} h6 8. a3 {x} a6 9. b3 {x} b6
+        10. Re1 {x} Re8 11. Kh1 {x} Kh8 12. Kh2 {x} Kh7 13. g3 {x}`;
+    caught(
+        `a sideline over ${SIDELINE_MAX_LEARNER_MOVES} learner moves`,
+        append(sideline('[Kind "sideline"]', LONG)),
+        /a sideline has at most \d+ learner moves \(this one has 13\)/,
+    );
+    caught(
+        "a Family tag on a later main line",
+        (p) =>
+            p.replace(
+                '[Line "Central break with d4"]',
+                '[Line "Central break with d4"]\n[Family "Italian Game"]',
+            ),
+        /only the first game or a sideline may carry a \[Family\]/,
+    );
+    caught(
+        "a sideline as the first game",
+        (p) => `[Kind "sideline"]\n${p}`,
+        /the first game must be a main line/,
+    );
+    caught(
+        "a sideline that branches on the learner's move",
+        append(
+            sideline(
+                '[Kind "sideline"]\n[Family "Scotch Game"]',
+                "1. e4 e5 2. Nf3 Nc6 3. d4 {Strike.} exd4 4. Nxd4 {Recapture.}",
+            ),
+        ),
+        /leaves the main lines with the learner's own move/,
     );
 }
 

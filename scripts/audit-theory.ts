@@ -18,6 +18,10 @@ const MIN_GAMES = 20; // a learner move needs at least this many master games
 const TOP_N = 3; // ...and must be among the N most played
 const SCORE_GAP = 0.08; // ...and must not score this much worse than the main move
 const MIN_REPLY_SHARE = 0.1; // an opponent reply should be at least this common
+// A sideline's deviating opponent move (at its branchPly) needs only this share or this many
+// master games: rarer deviations aren't worth a lesson.
+const MIN_BRANCH_SHARE = 0.03;
+const MIN_BRANCH_GAMES = 300;
 const THIN = 50; // positions with fewer master games are "thin": decided by a second source
 
 type ExplorerMove = { uci: string; san: string; white: number; draws: number; black: number };
@@ -120,7 +124,13 @@ for (const o of openings) {
 
             // Moves up to the one that enters the named opening are the repertoire choice itself
             // (1.c4 for the English, 1...c6 for the Caro-Kann), not something to second-guess.
-            if (learner && step.ply <= line.familyPly) {
+            // A sideline's own [Family] can be reached after its branch, so its exemption stops
+            // before the branch: the moves after it are the sideline's own choices.
+            const exemptTo =
+                line.kind === "sideline"
+                    ? Math.min(line.familyPly, line.branchPly - 1)
+                    : line.familyPly;
+            if (learner && step.ply <= exemptTo) {
                 verified++;
             } else if (learner) {
                 const best = moves[0];
@@ -138,8 +148,15 @@ for (const o of openings) {
                 else verified++;
             } else {
                 const share = positionGames ? games / positionGames : 0;
+                const branch = line.kind === "sideline" && step.ply === line.branchPly;
                 if (positionGames < THIN) add("thin data");
-                else if (share < MIN_REPLY_SHARE) add(`reply played in ${pct(share)} of games`);
+                else if (branch) {
+                    if (share >= MIN_BRANCH_SHARE || games >= MIN_BRANCH_GAMES) verified++;
+                    else
+                        add(
+                            `sideline branch played in ${(share * 100).toFixed(1)}% (needs ${pct(MIN_BRANCH_SHARE)} or ${MIN_BRANCH_GAMES} games)`,
+                        );
+                } else if (share < MIN_REPLY_SHARE) add(`reply played in ${pct(share)} of games`);
                 else verified++;
             }
         }
@@ -172,7 +189,8 @@ lessons and run it again. Decisions for flagged moves that stay are recorded und
 - Flagged: ${findings.length}
 
 Rules: a learner move needs ${MIN_GAMES}+ master games, a top-${TOP_N} rank and a score within ${pct(SCORE_GAP)} of
-the main move. An opponent reply should be played in ${pct(MIN_REPLY_SHARE)}+ of master games. Positions with
+the main move. An opponent reply should be played in ${pct(MIN_REPLY_SHARE)}+ of master games, except a sideline's
+deviating move, which needs ${pct(MIN_BRANCH_SHARE)}+ or ${MIN_BRANCH_GAMES}+ master games. Positions with
 under ${THIN} master games are "thin" and are decided by a second source.
 
 | Opening | Line | Move | Side | Why flagged | Master games | Top master moves | Position |

@@ -52,3 +52,42 @@
 10. e4 {White grabs the centre, gaining time on the f5 bishop. [%cal Ge4f5]} Bg6 {The bishop steps back and stays on its good diagonal.}
 11. Bd3 {Protects e4 and gets ready for e5.} Bh5 {Black pins the f3 knight against the queen.}
 12. e5 {Gain space and push the f6 knight off its best square. [%cal Ge5f6]} *
+
+[Kind "sideline"]
+[Line "Chigorin Defense, 2...Nc6"]
+[Plans "Castle, which also unpins the c3 knight, keep e4 protected and use the big centre: d4-d5 at the right moment drives the c6 knight away. Black wants to trade on f3 and c3 and then attack the centre with pieces, so keep d4 and e4 well defended."]
+
+{Black blocks the c-pawn with a knight and aims for quick piece play against d4 instead of holding d5 with pawns.}
+1. d4 d5 2. c4 Nc6 {The Chigorin Defense: Black plans ...Bg4 to pin a knight on f3, a key defender of d4.}
+3. Nc3 {Develop with pressure on d5 and keep e4 in reserve to build a big centre. [%cal Gc3d5]} dxc4 {Black gives up the centre to fight for d4 with pieces.}
+4. Nf3 {Develop and guard d4 before taking the pawn back. The knight also stops ...e5. [%cal Gf3e5]} Nf6 {Develops and eyes e4.}
+5. e4 {Take the whole centre. The c4 pawn won't run away, so build first and collect it later. [%csl Gd4,Ge4]} Bg4 {Black pins the f3 knight to the queen, so it no longer really guards d4. [%cal Rg4d1]}
+6. Be3 {Defend d4 with the bishop, so the pin on f3 can't cost the d-pawn. [%cal Ge3d4]} e6 {Opens the f8 bishop.}
+7. Bxc4 {Win the pawn back. Material is level, and White has the centre and the freer game.} Bb4 {Pins the c3 knight to the king, so it can't defend e4, and the f6 knight is already attacking it. [%cal Rb4e1,Rf6e4]}
+8. Qc2 {The queen guards e4 along the diagonal and supports the pinned knight. Next White castles and the centre stands firm. [%cal Gc2e4]} *
+
+[Kind "sideline"]
+[Line "Albin Countergambit, 2...e5"]
+[Plans "After ...Nxe5, go after the d4 pawn: b3 and Bb2, or a knight to d2 and f3 hitting both e5 and d4. Black's pawn on d4 is far advanced, and once White's queenside pieces join in it becomes a target."]
+
+{Black strikes back in the centre at once, giving a pawn to cramp White with a pawn on d4.}
+1. d4 d5 2. c4 e5 {The Albin Countergambit: a pawn for space and fast development.}
+3. dxe5 {Take the pawn. White is a pawn up, and Black's e-pawn is gone from the centre.} d4 {The point: the pawn on d4 controls c3 and e3, so White's knight and e-pawn can't develop comfortably. [%csl Rc3,Re3]}
+4. Nf3 {Develop and protect e5. Avoid e3 for now: after ...Bb4+ and ...dxe3, Black's pawn hits f2 and d2, right next to White's king. [%cal Gf3e5]} Nc6 {Black attacks e5 and supports d4.}
+5. g3 {Prepare to put the bishop on g2, where it will aim down the long diagonal at Black's queenside once the f3 knight moves.} Nge7 {The knight heads for g6 to win back e5.}
+6. Bg2 {Finish the fianchetto and get ready to castle.} Ng6 {Now e5 is attacked twice and defended only once.}
+7. O-O {Castle and let the pawn go. Holding on to e5 would cost time, and safe development matters more.} Ngxe5 {Black wins the pawn back, so material is level.}
+8. Nxe5 {Trade knights. Once Black takes back on e5, the g2 bishop sees all the way to b7, and with fewer pieces left the d4 pawn is easier to attack. [%cal Gg2b7]} *
+
+[Kind "sideline"]
+[Line "Tarrasch Defense, 3...c5"]
+[Plans "Aim everything at d5: after ...cxd4, take back with the knight, which sits on d4 right in front of the pawn and opens the g2 bishop's diagonal. Add Rc1, Qb3 or Bxf6 to win or tie down d5, and trade pieces, because the isolated pawn gets weaker as the board empties."]
+
+{Black accepts an isolated pawn on d5 (a pawn with no friendly pawns on the files beside it, so only pieces can defend it) in exchange for free, active pieces.}
+1. d4 d5 2. c4 e6 3. Nc3 c5 {The Tarrasch Defense: Black hits d4 at once and is ready to take an isolated d-pawn for open lines.}
+4. cxd5 {Trade on d5 straight away. Black's natural recapture is with the e-pawn, since ...Qxd5 would run into Nc3.} exd5 {The c8 bishop is free, but once Black's c5 pawn is traded off, d5 will be an isolated pawn.}
+5. Nf3 {Develop and defend d4, which the c5 pawn attacks.} Nc6 {Black adds pressure to d4.}
+6. g3 {The main plan against the Tarrasch: the bishop goes to g2 to aim along the long diagonal at d5.} Nf6 {Develops and defends d5.}
+7. Bg2 {Finish the fianchetto. The bishop will hit d5 the moment the f3 knight moves. [%cal Gg2d5]} Be7 {Black prepares to castle.}
+8. O-O {King safety first. The pressure on d5 isn't going anywhere.} O-O {Black castles too.}
+9. Bg5 {Attack the f6 knight, a key defender of d5. If White gets to take on f6, the d5 pawn runs short of protectors. [%cal Gg5f6,Rf6d5]} *

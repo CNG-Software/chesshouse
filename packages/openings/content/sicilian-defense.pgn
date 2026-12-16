@@ -54,3 +54,42 @@
 9. Be3 cxd4 {Now Black trades, so White ends up with an isolated d-pawn.}
 10. cxd4 Be7 {Develops and prepares to castle. The isolated d4 pawn will be a long-term target.}
 11. Nc3 Qd6 {The queen steps away from the knight's attack. On d6 it stays active and watches b4 and the kingside.} *
+
+[Kind "sideline"]
+[Line "Closed Sicilian, 2.Nc3"]
+[Plans "Push ...b4 to drive the c3 knight away, then put the c6 knight on d4, a strong central post. Develop the g8 knight, castle short and keep pressing on the queenside with ...a5-a4."]
+
+{White keeps the centre closed with 2.Nc3 and g3, aiming for a slow build-up and a later kingside attack instead of opening the game with d4.}
+1. e4 c5
+2. Nc3 {The Closed Sicilian: White skips d4 and plans g3, Bg2, d3 and later f4 or Be3 with Qd2.} Nc6 {Develops and controls d4, the square White chose not to fight for with a pawn. [%csl Gd4]}
+3. g3 {White prepares a fianchetto: the bishop goes to g2, behind its pawn.} g6 {Black copies the idea, so the g7 bishop can match White's g2 bishop.}
+4. Bg2 Bg7 {Completes the fianchetto. The bishop presses along the long diagonal at the c3 knight and the b2 pawn behind it. [%cal Gg7c3]}
+5. d3 d6 {Controls e5 and opens the c8 bishop. Black keeps the pawns flexible, just as White does.}
+6. Be3 {White develops and prepares Qd2 and Bh6, to trade off Black's strong g7 bishop.} Rb8 {The rook steps behind the b-pawn to support ...b5-b4. Black's play is on the queenside, where the c5 pawn already gains space.}
+7. Qd2 {The queen supports Bh6 and clears d1, so White can now castle long.} b5 {The pawn heads for b4 to chase the c3 knight away from the centre and the d5 square. [%cal Gb5b4,Gb4c3]} *
+
+[Kind "sideline"]
+[Line "Smith-Morra Gambit, 2.d4"]
+[Plans "If White plays Bg5, it eyes the d8 queen through the e7 knight, so kick it with ...h6 or block it with ...f6 before ...Ng6. Then ...Be7, castle short and follow with ...b5 and ...Bb7. Once Black's king is safe, the extra pawn starts to count."]
+
+{White gives up a pawn, sometimes two, for fast development and open lines; taking it is the principled answer, as long as Black develops carefully.}
+1. e4 c5
+2. d4 {The Smith-Morra Gambit: White offers the d-pawn to open the position early.} cxd4 {Takes the pawn. Black's c-pawn removes White's central d-pawn, which is what the Sicilian always aims for.}
+3. c3 {The gambit proper: after ...dxc3 Nxc3, White's knight develops, the c-file opens and the d-file half-opens for White's rooks.} dxc3 {Black accepts and is a pawn up. In return White gets a lead in development, so Black must spend the next moves developing, not grabbing more.}
+4. Nxc3 Nc6 {Develops and covers d4 and e5, two squares White's pieces would like to use. [%csl Gd4,Ge5]}
+5. Nf3 e6 {Opens the f8 bishop and covers d5, so White's c3 knight can't jump there. It also blunts a bishop on c4 aimed at f7.}
+6. Bc4 {The bishop aims at the e6 pawn, with f7 behind it if the pawn ever moves.} a6 {Takes b5 from the c3 knight, which would otherwise go to b5 and d6, checking the king and forcing off Black's dark-squared bishop. It also prepares ...b5 to gain space with tempo on the bishop. [%csl Gb5]}
+7. O-O Nge7 {The knight goes to e7 rather than f6, where e4-e5 would kick it. From e7 it heads for g6 to guard e5 and f4. [%cal Ge7g6]} *
+
+[Kind "sideline"]
+[Line "Chekhover, 4.Qxd4"]
+[Plans "Castle short, then counterattack against White's king with ...Qa5, ...b5 and ...Rfc8. Watch the d6 pawn: White's queen and d1 rook both aim at it, so keep it defended."]
+
+{White recaptures with the queen to avoid the Open Sicilian main lines, planning Bb5, Nc3, Bg5 and long castling.}
+1. e4 c5 2. Nf3 d6 3. d4 cxd4
+4. Qxd4 {The Chekhover: White's queen takes back and hopes to develop quickly before Black can harass it.} Nc6 {Develops with tempo by attacking the queen. [%cal Gc6d4]}
+5. Bb5 {Pins the knight, so the queen can stay on d4.} Bd7 {Breaks the pin. If White takes on c6, Black recaptures with the bishop.}
+6. Bxc6 Bxc6 {Recapture with the bishop. Black now has the bishop pair, and the c6 bishop hits e4 along the long diagonal. [%cal Gc6e4]}
+7. Nc3 Nf6 {Develops and adds a second attacker on e4, which White's knight and queen defend.}
+8. Bg5 {White develops and prepares long castling; Bxf6, damaging Black's pawns, is also possible.} e6 {Opens the f8 bishop so Black can castle, and takes the d5 square from White's c3 knight.}
+9. O-O-O {White castles long, and the rook now stands on the d-file behind the queen, aimed at the d6 pawn.} Be7 {Develops, so Bxf6 can be met by ...Bxf6 with the pawns intact, and the bishop still guards d6 together with the queen. Black is ready to castle.} *

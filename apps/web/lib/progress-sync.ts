@@ -54,7 +54,7 @@ async function pullAndMerge(id: string): Promise<void> {
     const client = await getSupabase();
     if (!client || !hooks || user !== id) return;
     const [lines, learner] = await Promise.all([
-        client.from("line_progress").select("line_key, learned_at, card, last_drill"),
+        client.from("line_progress").select("line_key, learned_at, card, last_drill, trouble"),
         client.from("learner").select("last_opened, repertoire").maybeSingle(),
     ]);
     if (lines.error || learner.error || user !== id) {

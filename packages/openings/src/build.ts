@@ -9,12 +9,15 @@ import { parseGames } from "@mliebelt/pgn-parser";
 import { epdOf, isSquare, newGame, trySan } from "@chesshouse/shared/chess";
 import {
     LEVELS,
+    LINE_KINDS,
+    SIDELINE_MAX_LEARNER_MOVES,
     type Arrow,
     type ArrowColor,
     type CatalogEntry,
     type Highlight,
     type Level,
     type Line,
+    type LineKind,
     type Opening,
     type Side,
     type Step,
@@ -145,6 +148,7 @@ function buildOpening(
     // move from the same position, so shared openings moves are written once.
     const explained = new Map<string, Pick<Step, "comment" | "arrows" | "highlights">>();
     const lines: Line[] = [];
+    const labels = new Map<Line, string>(); // "line 4 \"Name\"", for errors found after the loop
     const ids = new Set<string>();
 
     games.forEach((g, i) => {
@@ -157,6 +161,25 @@ function buildOpening(
         ids.add(id);
         const plans = typeof lineTags.Plans === "string" ? lineTags.Plans.trim() : "";
         if (!plans) fail(`${at}: needs a [Plans "..."] tag`);
+
+        // [Kind]: absent means a main line; "sideline" is a short lesson for an early deviation.
+        const kindTag = typeof lineTags.Kind === "string" ? lineTags.Kind.trim() : "";
+        const kind: LineKind = kindTag === "sideline" ? "sideline" : "main";
+        if (kindTag && !LINE_KINDS.includes(kindTag as LineKind)) {
+            fail(`${at}: [Kind "${kindTag}"] must be one of ${LINE_KINDS.join(", ")}`);
+        }
+        if (i === 0 && kind === "sideline") {
+            fail(`${at}: the first game must be a main line (it defines the opening)`);
+        }
+        // A per-game [Family] is allowed only on a sideline that leaves the opening before its
+        // defining position (1.e4 e5 2.Nf3 d6 is the Philidor, not the Italian). The first
+        // game's [Family] is the opening's.
+        const ownFamily = typeof lineTags.Family === "string" ? lineTags.Family.trim() : "";
+        if (i > 0 && ownFamily && kind !== "sideline") {
+            fail(`${at}: only the first game or a sideline may carry a [Family] tag`);
+        }
+        const lineFamilies =
+            i > 0 && kind === "sideline" && ownFamily ? splitList(ownFamily) : families;
 
         const game = newGame();
         const steps: Step[] = [];
@@ -215,7 +238,7 @@ function buildOpening(
             const hit = byEpd.get(epdOf(applied.fenAfter));
             if (hit) {
                 deepest = hit;
-                if (!inFamily && families.some((f) => hit.name.startsWith(f))) {
+                if (!inFamily && lineFamilies.some((f) => hit.name.startsWith(f))) {
                     inFamily = true;
                     familyPly = ply;
                 }
@@ -223,27 +246,97 @@ function buildOpening(
         }
 
         if (steps.length < 4) fail(`${at}: a line needs at least 4 moves`);
+        const learnerMoves = steps.filter((s) => s.color === side).length;
+        if (kind === "sideline" && learnerMoves > SIDELINE_MAX_LEARNER_MOVES) {
+            fail(
+                `${at}: a sideline has at most ${SIDELINE_MAX_LEARNER_MOVES} learner moves ` +
+                    `(this one has ${learnerMoves}); end it where the learner has a clear plan`,
+            );
+        }
         if (steps.length > 0 && steps[steps.length - 1]!.color !== side) {
             fail(`${at}: should end on the learner's move, so the drill ends on their move`);
         }
         if (!deepest) fail(`${at}: never reaches a named position in the Lichess catalog`);
         else if (!inFamily) {
             fail(
-                `${at}: never passes through ${families.join(" / ")} in the Lichess catalog ` +
+                `${at}: never passes through ${lineFamilies.join(" / ")} in the Lichess catalog ` +
                     `(deepest match: ${deepest.name}). Wrong move order, or [Family] is off.`,
             );
         }
 
-        lines.push({
+        const line: Line = {
             id,
             name: lineName,
             intro: clean(g.gameComment?.comment ?? null),
             plans,
             catalogName: deepest?.name ?? "",
             familyPly,
+            kind,
+            branchPly: 0, // set below, once every main line is known
             steps,
-        });
+        };
+        lines.push(line);
+        labels.set(line, at);
     });
+
+    // A sideline branches at the first ply where it differs from every main line. One that
+    // matches a main line for its whole length teaches nothing new. Transpositions are out of
+    // scope: lines are compared move by move.
+    const mains = lines.filter((l) => l.kind === "main");
+    for (const line of lines) {
+        if (line.kind !== "sideline") continue;
+        const at = labels.get(line)!;
+        let shared = 0;
+        let duplicate: Line | null = null;
+        let extends_: Line | null = null; // runs on past the end of a main line
+        for (const main of mains) {
+            let n = 0;
+            while (
+                n < line.steps.length &&
+                n < main.steps.length &&
+                line.steps[n]!.uci === main.steps[n]!.uci
+            )
+                n++;
+            if (n === line.steps.length) duplicate ??= main;
+            else if (n === main.steps.length) extends_ ??= main;
+            shared = Math.max(shared, n);
+        }
+        if (duplicate) {
+            fail(
+                `${at}: duplicates main line "${duplicate.name}"; a sideline must leave the main lines`,
+            );
+            continue;
+        }
+        // Playing on after a main line's last move isn't an early deviation; it belongs in the
+        // main line.
+        if (extends_) {
+            fail(
+                `${at}: continues main line "${extends_.name}" past its end; a sideline starts ` +
+                    `with an opponent deviation inside the main lines`,
+            );
+            continue;
+        }
+        const twin = lines.find(
+            (o) =>
+                o !== line &&
+                o.kind === "sideline" &&
+                lines.indexOf(o) < lines.indexOf(line) &&
+                o.steps.length === line.steps.length &&
+                o.steps.every((s, i) => s.uci === line.steps[i]!.uci),
+        );
+        if (twin) {
+            fail(`${at}: has the same moves as the sideline "${twin.name}"`);
+            continue;
+        }
+        line.branchPly = shared + 1;
+        const branch = line.steps[shared]!;
+        if (branch.color === side) {
+            fail(
+                `${at}: leaves the main lines with the learner's own move ` +
+                    `(ply ${branch.ply}, ${branch.san}); a sideline starts with an opponent deviation`,
+            );
+        }
+    }
 
     if (lines.length === 0) return null;
     const first = lines[0]!;

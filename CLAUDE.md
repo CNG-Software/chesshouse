@@ -46,8 +46,8 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - **Formatting**: 4 spaces, print width 100, Prettier (`.prettierrc.json`) + `.editorconfig`. `pnpm format` / `pnpm format:check`.
 - **TypeScript**: strict plus `noUncheckedIndexedAccess`, from `tsconfig.base.json`. `scripts/tsconfig.json` covers the check scripts (Node types), and `pnpm typecheck` checks them too, so editor errors there fail CI. The packages ship TS source, and `apps/web` transpiles them (`transpilePackages`).
 - **Content** (full rules in `docs/decisions/content.md`):
-    - **Files.** `packages/openings/content/<slug>.pgn`, one game per line. The first game carries the opening's tags: `Opening`, `Side`, `Level`, `Order`, `Family`, `Summary`, `Ideas`. Every game carries `Line` and `Plans`.
-    - **Moves.** Main line only, with no variations. A line ends on the learner's move.
+    - **Files.** `packages/openings/content/<slug>.pgn`, one game per line. The first game carries the opening's tags: `Opening`, `Side`, `Level`, `Order`, `Family`, `Summary`, `Ideas`. Every game carries `Line` and `Plans`. A **sideline** (a short lesson for an early deviation by the opponent) is a game appended with `[Kind "sideline"]`; it may carry its own `[Family]` when it leaves the opening before its defining position.
+    - **Moves.** Main line only, with no variations. A line ends on the learner's move. A sideline is at most 12 learner moves and must leave every main line on an opponent move (`branchPly`, derived).
     - **Comments.** Every learner move has a `{comment}` of 1-3 sentences that says _why_. A repeated move from the same position may inherit its comment from an earlier line.
     - **Derived data.** Full Lichess names are derived, never typed in. ECO codes are not used anywhere.
     - **Theory.** Moves are checked against the Lichess Masters database with `pnpm audit:theory` (manual, needs network), which writes `docs/content-audit.md`. A flagged move is fixed, or kept with a second reputable source recorded there.
@@ -95,7 +95,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - `apps/web/components/`:
         - `board/`: `board.tsx`, plus `lazy-board.tsx`, which wraps it with `ssr: false` and adds the wooden `BoardFrame`, and `mini-board.tsx` (static SVG thumbnails).
         - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
-        - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx`, `move-list.tsx`, `ply-ticks.tsx`.
+        - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx` (full drills and trouble-spot practice), `drill-page.tsx` (reads `?from=` after mount), `move-list.tsx`, `ply-ticks.tsx`.
         - `openings/`: `repertoire.tsx` (three shelves and filters), `repertoire-panel.tsx` (the learner's starred openings in three slots), `star-button.tsx`, `opening-row.tsx`, `line-list.tsx`.
         - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
     - `apps/web/lib/`:
@@ -125,7 +125,8 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - all content builds cleanly
         - every learner move is explained
         - the Lichess catalog loads
-        - it then breaks a copy of the content on purpose (an illegal move, a missing comment, a bad arrow, a missing tag, a wrong family) and confirms each is caught
+        - every line has a kind and a branch ply; a valid sideline (with and without its own `[Family]`) builds with the right `branchPly`
+        - it then breaks a copy of the content on purpose (an illegal move, a missing comment, a bad arrow, a missing tag, a wrong family, and for sidelines: an unknown kind, a duplicate of a main line, one that only continues a main line, two identical sidelines, a wrong family, too long, a family tag on a main line, a sideline first, a branch on the learner's move) and confirms each is caught
     - **`check-progress`** (fake clock):
         - grading
         - FSRS spacing grows on clean reviews and resets on a lapse
@@ -133,6 +134,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - the storage round trip
         - junk or unknown-version storage starts fresh
         - repertoire stars and their merge; the repertoire drill's line picking and branch matching
+        - trouble spots: misses add, two clean passes resolve, practice never reschedules, the later `trouble.at` wins a merge (an empty `spots` is a tombstone); 8 mutated copies of the rules must each fail
     - **`check-themes`**:
         - the CSS blocks match `MODES`, `BOARDS` and `PIECE_SETS`
         - WCAG AA text contrast in Dark and Light on every surface (and success/destructive); faint text at least 3:1 and fainter than muted; the `theme-color` hex hasn't drifted from the CSS

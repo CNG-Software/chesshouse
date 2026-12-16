@@ -29,6 +29,13 @@ Scope: `packages/openings/**`, `scripts/check-openings.ts`.
     - If an earlier line in the same file already explained the same move from the same position, you may leave it out, and the comment is inherited.
 - **Arrows and highlights:** `[%cal Ge2e4,Rd7d5]` and `[%csl Gf7]` inside a comment. Colours are G (good, our idea), R (threat or danger), Y and B. Use them sparingly: one or two per move, only where they make the idea clearer.
 
+## Sidelines
+
+- **A sideline is a short lesson for an early deviation by the opponent**, appended as a game with `[Kind "sideline"]` (no tag means a main line). Existing games are never reordered or renamed, so saved progress keeps its line ids. (sidelines commit)
+- **At most 12 learner moves (aim for 3–6), ending where the learner has a clear plan.** The build derives `branchPly`, the first ply where the sideline leaves every main line, and fails a sideline that never leaves them, leaves on the learner's own move, only continues a main line past its last move, or repeats another sideline's moves. In the audit, a sideline's own `[Family]` exempts learner moves only up to the branch. The first game must be a main line: it defines the opening and its thumbnail. (sidelines commit)
+- **A sideline may carry its own `[Family]`** when it leaves the opening before its defining position (1.e4 e5 2.Nf3 d6 never reaches the Italian; it's a Philidor), so the family check still catches typos. Main lines other than the first may not. (sidelines commit)
+- **Chosen from master games:** at each opponent move in the main lines' first ~8 plies, the replies with 5%+ share or 300+ games that no line covers, 2–3 per opening, skipping deviations that are simply another opening taught in full from the same side. In the audit, the branch move is exempt from the 10% reply rule if it has 3%+ share or 300+ games. (sidelines commit)
+
 ## Writing style
 
 - Say **why**, not just what. One to three short sentences. Name the square, the piece and the plan ("the knight heads for g3 to support a kingside attack").

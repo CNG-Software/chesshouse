@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { getLine, openings } from "@chesshouse/openings";
-import { DrillView } from "@/components/lesson/drill-view";
+import { DrillPage } from "@/components/lesson/drill-page";
 
 type Params = { params: Promise<{ slug: string; line: string }> };
 
@@ -32,13 +32,7 @@ export default async function Page({ params }: Params) {
             >
                 <ChevronLeft className="size-4" aria-hidden /> {opening.name}
             </Link>
-            <h1 className="mb-8 mt-3 font-display text-4xl sm:text-5xl">
-                {line.name}
-                <span className="ml-3 align-middle text-base text-muted-foreground">
-                    Drill from memory
-                </span>
-            </h1>
-            <DrillView slug={slug} side={opening.side} line={line} openingName={opening.name} />
+            <DrillPage slug={slug} side={opening.side} line={line} openingName={opening.name} />
         </main>
     );
 }

@@ -43,3 +43,43 @@
 5. O-O {Castle first, then decide where everything else goes.} O-O
 6. Re1 {Supports e4 and clears f1 for the knight, the same regrouping as in the main line.} d6 {Supports e5 and opens the c8 bishop.}
 7. c3 {Gives the bishop a retreat on c2 later and prepares d4 when the moment is right.} *
+
+[Kind "sideline"]
+[Line "Against the Petrov, 2...Nf6"]
+[Family "Petrov's Defense"]
+[Plans "With the kings on opposite wings, push the h- and g-pawns toward Black's king, playing Kb1 first if the queenside needs tidying. The doubled c-pawns are not a worry here: they add cover in front of White's own king."]
+
+{Black ignores the attack on e5 and hits e4 instead: the Petrov, one of Black's most solid defences, so it pays to know a clear plan against it.}
+1. e4 e5 2. Nf3 Nf6 {The Petrov: Black counterattacks e4 rather than defending e5.}
+3. Nxe5 {Take the pawn. Black will win back the e4 pawn, but first has to spend a move chasing our knight. [%cal Gf3e5]} d6 {Black kicks the knight before taking on e4.}
+4. Nf3 {The knight's safest square. From f3 it guards the kingside and still watches d4 and e5.} Nxe4 {Material is level again.}
+5. Nc3 {Offer a knight trade. Black's e4 knight is the most active piece on the board, and swapping it off leaves Black with nothing in the centre. [%cal Gc3e4]} Nxc3 {Black accepts the trade.}
+6. dxc3 {Take back with the d-pawn. The doubled c-pawns are a small price: the c1 bishop and the queen get open lines, and White can castle queenside quickly. [%cal Gc1e3]} Be7
+7. Be3 {Develop the bishop. Only the queen now stands between the king and the a1 rook, so castling queenside is two moves away.} O-O
+8. Qd2 {Clears d1 for castling. The queen and bishop now share the diagonal toward h6, which matters once White goes after Black's castled king.} Nd7 {Black's queenside knight heads for f6; the c8 bishop is still at home.}
+9. O-O-O {Castle on the other side. The rook lands on the half-open d-file, and with the kings on opposite wings White's kingside pawns are free to march. [%cal Gh2h4,Gg2g4]} *
+
+[Kind "sideline"]
+[Line "Against the Philidor, 2...d6"]
+[Family "Philidor Defense"]
+[Plans "Push the kingside pawns toward Black's king, often f3 first to support e4, then g4 and h4. Keep pressing on the d6 pawn with the rook on d1 and the bishop on f4."]
+
+{Black defends e5 with the d-pawn: the Philidor, solid but a little cramped, because the f8 bishop is shut in behind d6.}
+1. e4 e5 2. Nf3 d6 {The Philidor: e5 is held, but the dark-squared bishop is limited to e7.}
+3. d4 {Hit e5 at once. Black's setup is slow, so White claims the centre before Black gets organised. [%cal Gd4e5]} exd4 {Black gives up the centre to free the pieces.}
+4. Nxd4 {Take back with the knight, which stands well in the centre. White's e4 pawn gives more space than Black's pawn on d6.} Nf6 {Develops and hits e4.}
+5. Nc3 {Defends e4 and develops another piece.} Be7 {The bishop comes out, though only to a modest square.}
+6. Bf4 {The bishop aims at d6, the weak point in Black's position, and clears the way for Qd2 and castling queenside. [%cal Gf4d6]} O-O
+7. Qd2 {Clears the last piece from between the king and the a1 rook, so White can castle queenside next.} Nc6 {Black challenges the d4 knight.}
+8. O-O-O {Castle long, by far the most popular choice. If Black trades on d4, the queen takes back, and the rook behind it on d1 joins the pressure on d6.} *
+
+[Kind "sideline"]
+[Line "Hungarian Defense, 3...Be7"]
+[Plans "White is more comfortable in a queenless middlegame: play Be3, castle and bring a rook to d1 to take the open file. The c4 bishop keeps eyeing f7, and Black's d8 bishop stays awkward. The edge is small but easy to play."]
+
+{Black puts the bishop on e7 instead of c5, a modest move that avoids every sharp line and heads for a solid ...d6.}
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7 {The Hungarian Defence: safe but passive, since from e7 the bishop does not eye f2 the way it would from c5.}
+4. d4 {Black's last move did nothing for the centre, so White takes it at once. The d4 pawn hits e5. [%cal Gd4e5]} d6 {Black holds e5 the solid way.}
+5. dxe5 {Trade pawns. Once Black takes back with the d-pawn, the d-file opens and the queens face each other.} dxe5 {Black keeps a pawn on e5.}
+6. Qxd8+ {Trade queens. Taking back with the king would cost Black the right to castle, so Black takes with a piece, here the bishop. On d8 it is clumsy and stands in the way of Black's rooks on the back rank. [%cal Gd1d8]} Bxd8
+7. Nc3 {Develop toward the centre. From c3 the knight can jump to d5 or b5, where it eyes c7, so Black has to keep the d8 bishop on guard. [%cal Gc3d5,Gc3b5]} *

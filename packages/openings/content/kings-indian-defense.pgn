@@ -11,7 +11,7 @@
 {The classical KID: Black closes the centre and races to attack on the kingside.}
 1. d4 Nf6 {Develops and controls e4 and d5.}
 2. c4 g6 {Prepares the fianchetto, the bishop goes to g7 behind the pawn.}
-3. Nc3 Bg7 {The bishop on g7 points down the long diagonal. [%cal Gg7a1]}
+3. Nc3 Bg7 {The fianchetto: the bishop sits on g7 behind the f6 knight. Once the knight moves, it looks down the long diagonal at d4 and b2.}
 4. e4 {White takes the big centre.} d6 {Stops e5 and prepares ...e5.}
 5. Nf3 O-O {King to safety first, before the fight starts.}
 6. Be2 e5 {Black strikes at the centre. White must decide whether to keep the tension, trade or close it. [%cal Ge5d4]}
@@ -99,3 +99,43 @@
 8. d5 {White closes the centre.} c6 {Black hits the d5 pawn from the side. [%cal Gc6d5]}
 9. f3 {White supports e4 and keeps g4 and h4 in mind against Black's king.} cxd5 {Black trades on d5 to open the c-file, a highway for Black's rooks and queen.}
 10. cxd5 Bd7 {The bishop develops and clears c8, so a rook can take the open c-file next. [%cal Ga8c8]} *
+
+[Kind "sideline"]
+[Line "Four Pawns Attack, 5.f4"]
+[Plans "When h3 comes, trade the g4 bishop for the f3 knight, a key guard of e5, so White's e4-e5 push loses support. Then ...Re8 presses on e4 while the queenside pawns advance with ...a6 and ...b5."]
+
+{White grabs the centre with four pawns and hopes to push e5 before Black's pieces are ready, so Black must hit back quickly.}
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6
+5. f4 {The Four Pawns Attack: pawns on c4, d4, e4 and f4 take as much space as possible, with e5 in mind to kick the f6 knight. [%cal Re4e5]} O-O {Castle first. A centre this big leaves squares behind it, and Black needs the king safe before hitting it.}
+6. Nf3 c5 {Black strikes at d4 straight away, before White finishes developing. A big centre is only strong while it stays steady. [%cal Gc5d4]}
+7. d5 {White gains more space and keeps the centre closed.} e6 {Black challenges d5 at once to open the e-file, where White's king still stands. [%cal Ge6d5]}
+8. Be2 exd5 {Black trades now, so the e-file is half-open for Black's rook. Once White takes back with the c-pawn, White has more pawns in the centre and Black an extra pawn on the queenside.}
+9. cxd5 Bg4 {The bishop attacks the f3 knight, which guards e5. Trading it would leave White's e4-e5 push with less support. [%cal Gg4f3]}
+10. O-O {White castles. The e5 push can wait until the pieces are ready.} Nbd7 {The knight develops and adds a second guard to e5, next to the d6 pawn, so the e4-e5 push gets harder to arrange.} *
+
+[Kind "sideline"]
+[Family "Trompowsky Attack"]
+[Line "Against the Trompowsky, 2.Bg5"]
+[Plans "If White plays a3, keep the bishop with ...Ba5, which holds the pin. Then develop with ...Nd7 or ...Nc6, castle, and use the bishop pair once the position opens."]
+
+{White hits the f6 knight with Bg5 before Black can set up the King's Indian, ready to take it and spoil Black's pawns.}
+1. d4 Nf6
+2. Bg5 {The Trompowsky: if the bishop takes on f6, Black's pawns get doubled.} e6 {Now the queen guards f6, so Black can recapture with the queen and keep the pawns healthy. The move also opens the f8 bishop's diagonal.}
+3. e4 {White grabs the centre. The f6 knight is pinned to the queen, so e5 would hit it hard. [%cal Re4e5]} h6 {Black puts the question to the bishop before e5 comes. White nearly always takes on f6.}
+4. Bxf6 {White gives up the bishop to keep the big centre.} Qxf6 {The queen recaptures and Black's pawns stay healthy. Black keeps both bishops while White has only one, a long-term edge once the position opens.}
+5. Nc3 {White develops and defends e4.} Bb4 {The bishop pins the c3 knight to the white king, so it can't move, and White must spend time unpinning. [%cal Gb4e1]}
+6. Qd2 {The queen steps onto the diagonal and guards the knight, which is now pinned to the queen instead of the king. White may castle long next.} d6 {Black covers e5, so White can't push e4-e5 to kick the queen. The c8 bishop can now come out to d7. [%csl Ge5]} *
+
+[Kind "sideline"]
+[Family "London System"]
+[Line "Against the London, 2.Bf4"]
+[Plans "Against Qb3, play ...Be6 to hit the queen while developing. Then bring the knight to c6 or d7 and keep pressing on d4."]
+
+{White plays the London: an early Bf4, then e3, Nf3 and a solid set-up that avoids sharp theory. Black keeps the King's Indian set-up and hits d4 with ...c5.}
+1. d4 Nf6
+2. Bf4 {White develops the bishop before anything else and holds back c4.} g6 {Black keeps the King's Indian set-up. The bishop will go to g7 and aim down the long diagonal.}
+3. e3 {White builds a pawn chain behind the bishop.} Bg7 {The bishop takes the long diagonal. Once the f6 knight moves, it will bear down on d4 and the queenside.}
+4. Nf3 O-O {King to safety first. Black waits to see White's set-up before choosing a pawn break.}
+5. Be2 d6 {A flexible move: it opens the c8 bishop and prepares ...c5 or ...e5.}
+6. h3 {White makes room on h2 for the bishop, so ...Nh5 can't trade it off.} c5 {Black hits d4, the base of White's set-up, and gains space on the queenside. [%cal Gc5d4]}
+7. c3 {White holds d4 with another pawn.} Qb6 {The queen hits b2, which lost its defender when the bishop left c1. White must spend a move guarding it. [%cal Gb6b2]} *

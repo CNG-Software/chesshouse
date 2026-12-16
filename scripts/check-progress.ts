@@ -1,5 +1,11 @@
 // Gate for apps/web/lib/progress.ts: grading, FSRS scheduling, due ordering, and that
 // unreadable storage starts fresh instead of crashing. Uses a fake clock and a memory store.
+// The trouble-spot rules are also run against mutated copies of progress.ts, to prove each
+// rule's test fails when the rule is broken.
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as progress from "../apps/web/lib/progress";
 import {
     STORAGE_KEY,
     dueKeys,
@@ -99,6 +105,18 @@ say(
     "unknown version starts fresh",
 );
 say(Object.keys(parse(null).lines).length === 0, "no storage starts empty");
+{
+    // A junk line value (null, a number, an array) is dropped, so readers like troubleSpots,
+    // which the Review page calls on every render, can't crash on it.
+    const junk = parse(JSON.stringify({ version: 1, lines: { "a/x": null, "b/y": 7, "c/z": [] } }));
+    let threw = false;
+    try {
+        progress.troubleSpots(junk);
+    } catch {
+        threw = true;
+    }
+    say(Object.keys(junk.lines).length === 0 && !threw, "junk line values are dropped on load");
+}
 
 // "Continue" on the landing page: the last opening studied survives a round trip, and a
 // malformed value is dropped rather than trusted.
@@ -289,6 +307,328 @@ say(
         continuation(onlyItalian, opening, "f1b5") === null,
         "3.Bb5 is a mistake when the Ruy Lopez isn't starred",
     );
+}
+
+// --- Trouble spots: the moves a learner keeps missing (docs/decisions/learning.md). ----------
+// The suite takes the module, so the same tests also run against the mutants below.
+type Progress = typeof progress;
+type Result = [ok: boolean, msg: string];
+
+function troubleSuite(p: Progress): Result[] {
+    const out: Result[] = [];
+    const check = (ok: boolean, msg: string) => void out.push([ok, msg]);
+    const empty: ProgressState = { version: 1, lines: {} };
+    const r = (ply: number, uci = "e2e4", san = "e4") => ({ ply, uci, san });
+    const K = "a/x";
+    const spot = (st: ProgressState, ply: number) => st.lines[K]?.trouble?.spots[ply];
+    const iso = (ms: number) => at(ms).toISOString();
+
+    // Recording and resolving.
+    const s1 = p.withDrill(
+        empty,
+        K,
+        { mistakes: 1, revealed: 0, missed: [r(4)], played: [r(0), r(2), r(4)] },
+        t0,
+    );
+    const m1 = spot(s1, 4);
+    check(
+        m1?.misses === 1 &&
+            m1.clean === 0 &&
+            m1.at === t0.toISOString() &&
+            p.troubleSpots(s1).length === 1,
+        "trouble: a missed move becomes a trouble spot",
+    );
+    const s2 = p.withDrill(
+        s1,
+        K,
+        { mistakes: 0, revealed: 1, missed: [r(4)], played: [r(4)] },
+        at(day),
+    );
+    check(
+        spot(s2, 4)?.misses === 2 && spot(s2, 4)?.at === iso(day),
+        "trouble: missing it again counts one more miss",
+    );
+    const clean = { missed: [], played: [r(2), r(4)] };
+    const c1 = p.withPractice(s2, K, clean, at(2 * day));
+    const c2 = p.withPractice(c1, K, clean, at(3 * day));
+    check(
+        spot(c1, 4)?.clean === 1 &&
+            p.troubleSpots(c1).length === 1 &&
+            p.troubleSpots(c2).length === 0 &&
+            c2.lines[K]?.trouble?.at === iso(3 * day),
+        "trouble: two clean passes in a row resolve a spot",
+    );
+    const slip = p.withPractice(c1, K, { missed: [r(4)], played: [r(4)] }, at(3 * day));
+    const after = p.withPractice(slip, K, clean, at(4 * day));
+    check(
+        spot(slip, 4)?.clean === 0 &&
+            spot(slip, 4)?.misses === 3 &&
+            spot(after, 4)?.clean === 1 &&
+            p.troubleSpots(after).length === 1,
+        "trouble: a miss between clean passes restarts the streak",
+    );
+
+    // Practice touches trouble only; a plain drill behaves as before.
+    const fsrsPart = (st: ProgressState) => {
+        const l = st.lines[K];
+        return JSON.stringify([l?.card, l?.lastDrill, l?.learnedAt]);
+    };
+    check(
+        fsrsPart(c1) === fsrsPart(s2) &&
+            fsrsPart(slip) === fsrsPart(s2) &&
+            p.dueKeys(c1, at(30 * day)).join() === p.dueKeys(s2, at(30 * day)).join(),
+        "trouble: practice leaves the card, last drill and learned date untouched",
+    );
+    const plain = p.withDrill(empty, K, { mistakes: 1, revealed: 0 }, t0);
+    const kept = p.withDrill(s2, K, { mistakes: 0, revealed: 0 }, at(2 * day));
+    check(
+        JSON.stringify(Object.keys(plain.lines[K]!)) ===
+            JSON.stringify(["learnedAt", "card", "lastDrill"]) &&
+            JSON.stringify(plain.lines[K]!.lastDrill) ===
+                JSON.stringify({ at: t0.toISOString(), mistakes: 1, revealed: 0 }) &&
+            kept.lines[K]?.trouble === s2.lines[K]?.trouble &&
+            JSON.stringify(Object.keys(s1.lines[K]!.lastDrill!)) ===
+                JSON.stringify(["at", "mistakes", "revealed"]),
+        "trouble: a drill without move refs schedules as before and keeps the spots",
+    );
+    const fresh = p.withPractice(empty, K, { missed: [r(4)], played: [r(4)] }, t0);
+    check(
+        p.statusOf(fresh.lines[K], t0).kind === "new" &&
+            fresh.lines[K]?.learnedAt === null &&
+            spot(fresh, 4)?.misses === 1,
+        "trouble: practice on an untouched line records the miss without scheduling it",
+    );
+    check(
+        p.withPractice(empty, K, clean, t0) === empty &&
+            p.withPractice(s2, K, { missed: [], played: [r(2)] }, t0) === s2 &&
+            p.withoutTrouble(s2, K, 2, t0) === s2 &&
+            p.changedKeys(s2, p.withPractice(s2, K, { missed: [], played: [r(2)] }, t0)).length ===
+                0 &&
+            p.changedKeys(s2, c1).join() === K,
+        "trouble: a run that changes nothing returns the same state, so nothing is pushed",
+    );
+
+    // Lesson edits: a spot whose move changed is dropped, or restarts on a miss.
+    const dropped = p.withoutTrouble(s2, K, 4, at(2 * day));
+    const moved = p.withPractice(s2, K, { missed: [], played: [r(4, "d2d4", "d4")] }, at(2 * day));
+    const remissed = p.withPractice(
+        s2,
+        K,
+        { missed: [r(4, "d2d4", "d4")], played: [] },
+        at(2 * day),
+    );
+    check(
+        p.troubleSpots(dropped).length === 0 &&
+            dropped.lines[K]?.trouble?.at === iso(2 * day) &&
+            p.troubleSpots(moved).length === 0 &&
+            spot(remissed, 4)?.misses === 1 &&
+            spot(remissed, 4)?.uci === "d2d4",
+        "trouble: a stale spot (its move changed in the lesson) is dropped",
+    );
+
+    // Ordering: most missed first, then most recently missed.
+    const mark = (misses: number, ms: number) => ({
+        uci: "e2e4",
+        san: "e4",
+        misses,
+        clean: 0,
+        at: iso(ms),
+    });
+    const many: ProgressState = {
+        version: 1,
+        lines: {
+            "a/x": {
+                ...p.withDrill(empty, "a/x", { mistakes: 0, revealed: 0 }, t0).lines["a/x"]!,
+                trouble: { at: iso(0), spots: { "4": mark(3, 0) } },
+            },
+            "b/y": {
+                learnedAt: null,
+                card: null,
+                lastDrill: null,
+                trouble: {
+                    at: iso(5 * day),
+                    spots: { "2": mark(1, 5 * day), "6": mark(3, 2 * day) },
+                },
+            },
+            "c/z": {
+                learnedAt: null,
+                card: null,
+                lastDrill: null,
+                trouble: { at: iso(0), spots: {} },
+            },
+        },
+    };
+    check(
+        p
+            .troubleSpots(many)
+            .map((t) => `${t.key}:${t.ply}`)
+            .join() === "b/y:6,a/x:4,b/y:2",
+        "trouble: spots are listed most missed first, then most recent",
+    );
+
+    // Sync: the side with the later trouble.at wins, whole; resolved stays resolved.
+    const older = s2; // spot at ply 4, trouble.at = day 1
+    const resolved = c2; // resolved on another device at day 3 (a tombstone)
+    const newerMiss = p.withPractice(
+        s2,
+        K,
+        { missed: [r(6, "g1f3", "Nf3")], played: [] },
+        at(5 * day),
+    );
+    check(
+        p.troubleSpots(p.mergeProgress(resolved, older)).length === 0 &&
+            p.troubleSpots(p.mergeProgress(older, resolved)).length === 0,
+        "trouble: merge keeps a resolved spot resolved against an older device",
+    );
+    const mA = p.mergeProgress(resolved, newerMiss);
+    const mB = p.mergeProgress(newerMiss, resolved);
+    check(
+        JSON.stringify(mA.lines[K]?.trouble) === JSON.stringify(newerMiss.lines[K]?.trouble) &&
+            JSON.stringify(mB.lines[K]?.trouble) === JSON.stringify(newerMiss.lines[K]?.trouble) &&
+            p.troubleSpots(p.mergeProgress(plain, older)).length === 1 &&
+            p.troubleSpots(p.mergeProgress(older, plain)).length === 1 &&
+            mA.lines[K]?.lastDrill?.at === resolved.lines[K]?.lastDrill?.at,
+        "trouble: merge keeps the side with the later trouble.at, either way round",
+    );
+
+    // Untrusted data: the database and storage keep only well-formed trouble.
+    const rows = Object.entries(s2.lines).map(([k, l]) => p.toRow(k, l));
+    check(
+        JSON.stringify(p.fromRows(rows, null).lines) === JSON.stringify(s2.lines) &&
+            p.toRow(K, plain.lines[K]!).trouble === null &&
+            !("trouble" in p.fromRows([p.toRow(K, plain.lines[K]!)], null).lines[K]!),
+        "trouble: spots round-trip through database rows",
+    );
+    const good = mark(2, 0);
+    const junkTrouble = [
+        "nope",
+        [good],
+        { at: "never", spots: { "4": good } },
+        { at: iso(0), spots: [good] },
+        {
+            at: iso(0),
+            spots: {
+                "4": good,
+                x: good,
+                "-1": good,
+                "5": { ...good, misses: 0 },
+                "6": { ...good, clean: 2 },
+                "7": { ...good, uci: 3 },
+                "8": { ...good, at: "later" },
+                "9": null,
+            },
+        },
+    ];
+    const junkRows = p.fromRows(
+        junkTrouble.map((trouble, i) => ({ ...p.toRow(`j/${i}`, plain.lines[K]!), trouble })),
+        null,
+    );
+    const junkStore = p.parse(
+        JSON.stringify({
+            version: 1,
+            lines: Object.fromEntries(
+                junkTrouble.map((trouble, i) => [`j/${i}`, { ...plain.lines[K]!, trouble }]),
+            ),
+        }),
+    );
+    for (const [st, where] of [
+        [junkRows, "database rows"],
+        [junkStore, "storage"],
+    ] as const) {
+        check(
+            [0, 1, 2, 3].every((i) => !("trouble" in st.lines[`j/${i}`]!)) &&
+                p
+                    .troubleSpots(st)
+                    .map((t) => `${t.key}:${t.ply}`)
+                    .join() === "j/4:4" &&
+                st.lines["j/4"]?.card?.due === plain.lines[K]?.card?.due,
+            `trouble: malformed trouble data from ${where} is dropped, the rest kept`,
+        );
+    }
+    return out;
+}
+
+for (const [ok, msg] of troubleSuite(progress)) say(ok, msg);
+
+// Mutants: break one trouble rule in a copy of progress.ts; the named test must then fail.
+// The copy sits in apps/web/node_modules so it resolves the same packages (and no build or
+// typecheck sees it), and it is deleted afterwards.
+{
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const source = readFileSync(join(root, "apps/web/lib/progress.ts"), "utf8").replace(
+        'from "./progress-sync"',
+        'from "../../lib/progress-sync"',
+    );
+    const dir = join(root, `apps/web/node_modules/.check-progress-${process.pid}`);
+    const mutants: { rule: string; find: string; replace: string; test: string }[] = [
+        {
+            rule: "spots resolve after two clean passes",
+            find: "clean >= RESOLVE_AFTER) delete",
+            replace: "clean > RESOLVE_AFTER) delete",
+            test: "two clean passes in a row resolve a spot",
+        },
+        {
+            rule: "a miss restarts the clean streak",
+            find: "misses, clean: 0, at };",
+            replace: "misses, clean: old?.clean ?? 0, at };",
+            test: "a miss between clean passes restarts the streak",
+        },
+        {
+            rule: "a repeat miss counts",
+            find: "const misses = (old?.uci === m.uci ? old.misses : 0) + 1;",
+            replace: "const misses = 1;",
+            test: "missing it again counts one more miss",
+        },
+        {
+            rule: "practice never reschedules",
+            find: "[key]: { ...(prev ?? BLANK_LINE), trouble } }",
+            replace:
+                "[key]: { ...withDrill(state, key, { mistakes: 0, revealed: 0 }, now).lines[key]!, trouble } }",
+            test: "practice leaves the card, last drill and learned date untouched",
+        },
+        {
+            rule: "merge keeps the later trouble.at",
+            find: '(mine.trouble?.at ?? "") >= (theirs.trouble?.at ?? "")',
+            replace: '(mine.trouble?.at ?? "") <= (theirs.trouble?.at ?? "")',
+            test: "merge keeps the side with the later trouble.at, either way round",
+        },
+        {
+            rule: "resolving the last spot leaves a tombstone",
+            find: "return changed ? { at, spots } : prev;",
+            replace:
+                "return changed ? (Object.keys(spots).length ? { at, spots } : undefined) : prev;",
+            test: "merge keeps a resolved spot resolved against an older device",
+        },
+        {
+            rule: "a stale spot is dropped on a clean pass",
+            find: "old.uci !== p.uci || clean >= RESOLVE_AFTER",
+            replace: "clean >= RESOLVE_AFTER",
+            test: "a stale spot (its move changed in the lesson) is dropped",
+        },
+        {
+            rule: "malformed marks are dropped",
+            find: "isCount(mark.misses, 1) &&",
+            replace: "",
+            test: "malformed trouble data from storage is dropped, the rest kept",
+        },
+    ];
+    mkdirSync(dir, { recursive: true });
+    try {
+        for (const [i, m] of mutants.entries()) {
+            const broken = source.replace(m.find, m.replace);
+            if (broken === source) {
+                say(false, `mutation "${m.rule}" did not apply`);
+                continue;
+            }
+            const file = join(dir, `progress-${i}.ts`);
+            writeFileSync(file, broken);
+            const mod = (await import(file)) as Progress;
+            const hit = troubleSuite(mod).find(([, msg]) => msg === `trouble: ${m.test}`);
+            say(hit !== undefined && !hit[0], `breaking "${m.rule}" is caught`);
+        }
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 }
 
 if (failed) {

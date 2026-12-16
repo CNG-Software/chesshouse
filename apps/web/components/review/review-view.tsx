@@ -7,9 +7,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
+import { Move } from "@/components/figurine";
 import { DrillView } from "@/components/lesson/drill-view";
 import { Button } from "@/components/ui/button";
-import { dueKeys, repertoireSlugs, statusOf, useProgress } from "@/lib/progress";
+import {
+    dueKeys,
+    repertoireSlugs,
+    statusOf,
+    troubleSpots,
+    useProgress,
+    type ProgressState,
+} from "@/lib/progress";
 import { useOpeningLines } from "@/lib/opening-lines";
 import { inTime } from "@/lib/status";
 import { useNow } from "@/lib/use-now";
@@ -126,7 +134,63 @@ export function ReviewView({ names }: { names: LineNames }) {
                     </Button>
                 </div>
             </section>
+            <TroubleSpots progress={progress} names={names} />
         </>
+    );
+}
+
+// The moves the learner keeps missing, each with a short practice drill that starts a few moves
+// before it. Hidden when there are none. Progress is empty on the server and the first render,
+// so this only ever appears after mount. The list needs no lesson data: each spot stores its SAN.
+function TroubleSpots({ progress, names }: { progress: ProgressState; names: LineNames }) {
+    const spots = troubleSpots(progress)
+        .filter((s) => s.key in names)
+        .slice(0, 8);
+    if (spots.length === 0) return null;
+    return (
+        <section className="mt-12 max-w-xl">
+            <h2 className="font-display text-3xl">Trouble spots</h2>
+            <p className="mt-2 leading-relaxed text-muted-foreground">
+                Moves you've missed. Practise each from a few moves earlier; two clean runs clear
+                it.
+            </p>
+            <ul className="mt-4 divide-y divide-border border-y border-border">
+                {spots.map(({ key, ply, mark }) => {
+                    const l = names[key]!;
+                    // ply indexes line.steps, which start at White's first move.
+                    const number = `${Math.floor(ply / 2) + 1}${ply % 2 === 0 ? "." : "..."}`;
+                    const label = `${number}${mark.san}, ${l.openingName}: ${l.lineName}`;
+                    return (
+                        <li key={`${key}:${ply}`} className="flex items-center gap-4 py-3">
+                            <div className="min-w-0 flex-1">
+                                <p className="font-serif text-lg leading-snug">
+                                    <span className="whitespace-nowrap">
+                                        {number}
+                                        <Move san={mark.san} />
+                                    </span>{" "}
+                                    <span className="text-muted-foreground">
+                                        missed {mark.misses === 1 ? "once" : `${mark.misses} times`}
+                                    </span>
+                                </p>
+                                <p className="mt-0.5 text-sm text-muted-foreground">
+                                    {l.openingName}: {l.lineName}
+                                </p>
+                            </div>
+                            {/* key is lineKey(slug, lineId) = "<slug>/<lineId>", so it is
+                                the line's path segment as it stands. */}
+                            <Button asChild size="sm" variant="secondary" className="shrink-0">
+                                <Link
+                                    href={`/openings/${key}/drill?from=${ply}`}
+                                    aria-label={`Practise ${label}`}
+                                >
+                                    Practise
+                                </Link>
+                            </Button>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
     );
 }
 

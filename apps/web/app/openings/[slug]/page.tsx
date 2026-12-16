@@ -25,6 +25,8 @@ export default async function OpeningPage({ params }: Params) {
     const opening = getOpening((await params).slug);
     if (!opening) notFound();
     const summary = summarize(opening);
+    const mainLines = summary.lines.filter((l) => l.kind !== "sideline");
+    const sidelines = summary.lines.filter((l) => l.kind === "sideline");
     const role =
         opening.side === "white"
             ? "An opening for White"
@@ -82,12 +84,27 @@ export default async function OpeningPage({ params }: Params) {
                         ))}
                     </ul>
                 </section>
-                <section aria-labelledby="lines">
-                    <h2 id="lines" className="font-display text-3xl">
-                        {summary.lines.length} lines to learn
-                    </h2>
-                    <LineList slug={opening.slug} side={opening.side} lines={summary.lines} />
-                </section>
+                <div>
+                    <section aria-labelledby="lines">
+                        <h2 id="lines" className="font-display text-3xl">
+                            {mainLines.length === 1
+                                ? "1 line to learn"
+                                : `${mainLines.length} lines to learn`}
+                        </h2>
+                        <LineList slug={opening.slug} side={opening.side} lines={mainLines} />
+                    </section>
+                    {sidelines.length > 0 && (
+                        <section aria-labelledby="sidelines" className="mt-14">
+                            <h2 id="sidelines" className="font-display text-3xl">
+                                If your opponent leaves the book
+                            </h2>
+                            <p className="mt-2 text-muted-foreground">
+                                Short lines for the most common early surprises.
+                            </p>
+                            <LineList slug={opening.slug} side={opening.side} lines={sidelines} />
+                        </section>
+                    )}
+                </div>
             </div>
         </main>
     );
