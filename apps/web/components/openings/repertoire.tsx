@@ -6,7 +6,6 @@
 // (?q=&mine=&side=&level=) so it survives Back and can be shared.
 import { useEffect, useRef, useState } from "react";
 import { Search, Star, X } from "lucide-react";
-import { defaultPieces } from "react-chessboard";
 import { OpeningRow } from "@/components/openings/opening-row";
 import { RepertoirePanel } from "@/components/openings/repertoire-panel";
 import { Input } from "@/components/ui/input";
@@ -334,12 +333,13 @@ function FilterChip({
     );
 }
 
-// The board's own king for each side, in its real colours (the same in every theme, since the
-// colour is the meaning).
+// The chosen piece set's king for each side, in its real colours (the colour is the meaning).
 function SidePiece({ side }: { side: "white" | "black" }) {
     return (
-        <span aria-hidden className="-ml-1 inline-block size-5">
-            {defaultPieces[side === "white" ? "wK" : "bK"]?.()}
-        </span>
+        <span
+            aria-hidden
+            className="-ml-1 inline-block size-5 bg-contain bg-center bg-no-repeat"
+            style={{ backgroundImage: side === "white" ? "var(--piece-wK)" : "var(--piece-bK)" }}
+        />
     );
 }

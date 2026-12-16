@@ -1,0 +1,14 @@
+Totoy piece set
+Author: Kosal Sen
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Licence URL: https://creativecommons.org/licenses/by/4.0/
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+Source: https://github.com/lichess-org/lila/tree/master/public/piece/totoy
+  Added to Lichess by the author in commit 87ff903275 (PR https://github.com/lichess-org/lila/pull/20477:
+  "Add the Totoy piece set — 12 SVGs designed by Kosal Sen, licensed under CC BY 4.0.")
+  lichess-org/lila COPYING.md: "public/piece/totoy | [Kosal Sen](https://github.com/lichess-org/lila) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
+
+Attribution notice:
+"Totoy" chess pieces by Kosal Sen, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/).
+Changes: none; files as distributed by Lichess.

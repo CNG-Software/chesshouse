@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { DEFAULT_THEME, THEMES, THEME_BOOT_SCRIPT } from "@/lib/theme-config";
+import { DEFAULT_MODE, MODE_BACKGROUND, THEME_BOOT_SCRIPT } from "@/lib/theme-config";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -22,20 +22,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    // The default theme's colour; lib/theme.ts updates the tag when the theme changes.
-    themeColor: THEMES.find((t) => t.id === DEFAULT_THEME)!.swatch.background,
+    // The default mode's background; lib/theme.ts updates the tag when the mode changes.
+    themeColor: MODE_BACKGROUND[DEFAULT_MODE === "light" ? "light" : "dark"],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        // suppressHydrationWarning: the boot script sets data-theme before React hydrates.
+        // suppressHydrationWarning: the boot script sets data-theme, data-board and data-pieces
+        // before React hydrates.
         <html
             lang="en"
             className={`${inter.variable} ${newsreader.variable}`}
             suppressHydrationWarning
         >
             <head>
-                {/* Applies the saved theme before first paint, so it never flashes. */}
+                {/* Sets the saved mode, board and pieces before first paint. */}
                 <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
             </head>
             <body className="min-h-dvh">

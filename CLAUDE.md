@@ -54,22 +54,31 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - **Building.** `pnpm content` rebuilds `packages/openings/generated/*.json` (gitignored). `dev`, `build` and `typecheck` run it first through Turbo.
 - **Keep lesson data out of client bundles.** `"use client"` files import only `@chesshouse/openings/keys` (`lineKey`), `import type` from `@chesshouse/openings`. Importing `@chesshouse/openings` or `@/lib/summaries` pulls in every lesson. Server pages pass a component exactly the line or summaries it needs. Pages that learn only in the browser which lines they need (`/review`, `/review/repertoire`) fetch them from the static `/data/openings/<slug>` route through `lib/opening-lines.ts`. Only `/explore` imports `@chesshouse/openings/catalog`.
 - **Hydration**: progress (`useProgress`) and time (`useNow`) are empty or null on the server and on the first client render. Anything due-dependent renders after mount.
-- **Themes**: users pick one in the header (palette button). **Forest** is the default (green felt, walnut, brass). The others are Purpleheart (purpleheart, boxwood, gold), Tournament (the only light theme), Ebony & Maple, and Rosewood.
-    - **Where they live.** Forest is `:root` in `apps/web/app/globals.css`; each other theme is a `[data-theme="<id>"]` block overriding the **same** variables: the shadcn semantic set plus `success`, `square-light`/`square-dark`, `frame`/`frame-inlay`/`frame-edge`, `board-ink`, `glow-top`/`glow-bottom` and `shadow-tint`.
+- **Themes**: three separate choices, made in the header's "Board and theme" dialog (palette button):
+    - **Appearance**: Dark (the default; green felt, walnut, brass), Light, or System (follows the OS, live).
+    - **Board**: flat-colour boards (Walnut is the default; Tan, Green, Blue, Slate, Purpleheart, Ebony & Maple, Rosewood). Each sets the squares, the frame, the hint ink and `--board-highlight` (last move, selection, drop target, Y arrow).
+    - **Pieces**: SVG piece sets in `apps/web/public/pieces/<id>/` (Classic is the default). **Only licences that allow commercial use without copyleft or share-alike** (MIT, BSD, Apache-2.0, CC0, CC BY). Every set has a `LICENSE` in its folder, and the dialog credits the chosen set.
+    - **Where they live.** All three are data attributes on `<html>`:
+        - `data-theme="light"`: Dark is `:root` in `app/globals.css`, Light overrides the **same** semantic variables.
+        - `data-board="<id>"`: one block each in `globals.css`.
+        - `data-pieces="<id>"`: one block each in `app/pieces.css`, holding `--piece-wK` … `--piece-bP` as `url()`s.
+        - Board and piece blocks aren't tied to `<html>`, so any element previews one (`<div data-board="blue">`).
     - **Components use semantic utilities only** (`bg-card`, `text-primary`, `text-foreground`, `text-success`, …), never a theme's colour names. The learner's own moves are `text-primary`.
-    - **State.** `lib/theme-config.ts` holds `THEMES` (with picker swatches) and the pre-paint boot script, with no React, so the root layout can import it. `lib/theme.ts` is the only runtime module (`setTheme`, `useTheme`, `useThemeColor`), and it saves the choice to localStorage `chesshouse.theme`.
-    - **No flash on load.** The boot script in `<head>` sets `data-theme` before paint. `<html suppressHydrationWarning>`.
-    - **Adding a theme** = a CSS block + a `THEMES` entry + passing `check-themes`.
+    - **State.** `lib/theme-config.ts` holds `MODES`, `BOARDS`, `PIECE_SETS` (with credits) and the pre-paint boot script, with no React, so the root layout can import it. `lib/theme.ts` is the only runtime module (`setMode`/`useMode`/`useResolvedMode`, `setBoard`/`useBoard`, `setPieces`/`usePieces`, `useThemeColor`). The choices are saved to localStorage `chesshouse.theme`, `chesshouse.board` and `chesshouse.pieces`. The boot script migrates the old five-theme values.
+    - **No flash on load.** The boot script in `<head>` sets all three attributes before paint. `<html suppressHydrationWarning>`.
+    - **Pieces are drawn from the CSS variables** (react-chessboard's `pieces` option, `MiniBoard`, the promotion dialog), so server HTML and every board follow the choice. Move notation (`figurine.tsx`) keeps the Classic silhouettes on purpose.
+    - **Adding a board or piece set** = a CSS block + a list entry (a piece set also needs its 12 SVGs and a `LICENSE` in `public/pieces/<id>/`) + passing `check-themes`.
     - **Concept: an annotated chess book that plays itself.** The landing page's teaching board is the one memorable moment; everything else is quiet, typographic and flat.
     - **Fonts.** **Newsreader** (`font-display` and `font-serif`, optical sizes) is used for headings and for every move explanation (about 20px, 1.6 line height, at most 60ch). **Inter** (`font-sans`) is for UI, with `tabular-nums` for counts.
-    - **Figurine notation.** Moves are shown as ♘f3, not Nf3: `<Move>` and `<MoveLine>` in `components/figurine.tsx` draw the board's own piece set as a solid silhouette in the text colour, with plain SAN for screen readers.
+    - **Figurine notation.** Moves are shown as ♘f3, not Nf3: `<Move>` and `<MoveLine>` in `components/figurine.tsx` draw the Classic set (react-chessboard's `defaultPieces`) whatever set the board uses, as a solid silhouette in the text colour, with plain SAN for screen readers.
     - **Flat only: no CSS gradients anywhere** (owner's rule; `check-themes` enforces it). Cards have a hairline border, not a shadow; only the board casts a shadow. Board hint dots and rings are elements (`squareRenderer`), not gradients.
     - **No template chrome:** no all-caps or tracked labels, no middle-dot meta strings, no monospace, no "→" on buttons, no single accented word in headlines, numbering only for real sequences, lists as rows rather than identical cards. Copy is sentence case, with plain verbs that stay the same through a flow ("Drill again", "Back to the Italian Game").
     - **Motion:** one orchestrated moment (the teaching board's self-play). Every other animation answers the user: `animate-fade-in` when an explanation changes, `animate-shake` plus `navigator.vibrate` on a wrong drill move, `animate-inlay` (a single frame flash) on a perfect drill. `prefers-reduced-motion` turns all of them off, and the teaching board then waits for "Next move".
     - **Sound:** `lib/sound.ts` is the only sound module. WebAudio synthesises a wooden "tock" (a capture sounds fuller, a wrong move gives a low thud), so there are no audio files. It's on by default, toggled in the header and saved to localStorage `chesshouse.sound`. The `AudioContext` starts only after a user gesture. The board plays a sound on every position change.
-    - **Board colours** in `components/board/board.tsx` follow the theme through CSS variables. Arrows are SVG attributes, where `var()` doesn't resolve, so the Y (hint) arrow reads the computed accent through `useThemeColor`. G (our idea, green) and R (danger, red) stay fixed in every theme because their colour carries meaning.
+    - **Board colours** in `components/board/board.tsx` follow the board theme through CSS variables. Arrows are SVG attributes, where `var()` doesn't resolve, so the Y (hint) arrow reads the computed `--board-highlight` through `useThemeColor`. G (our idea, green) and R (danger, red) stay fixed in every theme because their colour carries meaning.
     - **shadcn.** The primitives in `components/ui/` are generated, and `cn` comes from `@/lib/utils`. The shadcn CLI once resolved `cn` to an unrelated npm package, so check its output.
 - **Directory shape**:
+    - `apps/web/public/pieces/<id>/`: one SVG per piece (`wK.svg` … `bP.svg`) plus the set's `LICENSE`. `apps/web/app/pieces.css`: the piece-set blocks.
     - `apps/web/app/` routes:
         - `/` (landing)
         - `openings/` (catalog with filters)
@@ -93,7 +102,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `status.ts`: status wording, per-opening progress.
         - `summaries.ts`: server only, light lesson summaries.
         - `sound.ts`: THE sound module.
-        - `theme-config.ts` (theme list, boot script) and `theme.ts` (runtime theme switching).
+        - `theme-config.ts` (appearance, board and piece-set lists, boot script) and `theme.ts` (runtime switching).
         - `opening-lines.ts`: fetches lessons on demand (`useOpeningLines`).
         - `use-now.ts`.
     - `packages/openings/`:
@@ -122,10 +131,10 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - junk or unknown-version storage starts fresh
         - repertoire stars and their merge; the repertoire drill's line picking and branch matching
     - **`check-themes`**:
-        - the CSS blocks match `THEMES`
-        - WCAG AA text contrast for every theme
-        - the board's square contrast
-        - the swatches haven't drifted from the CSS
+        - the CSS blocks match `MODES`, `BOARDS` and `PIECE_SETS`
+        - WCAG AA text contrast in Dark and Light; the `theme-color` hex hasn't drifted from the CSS
+        - every board defines all its variables, its squares contrast, and its highlight stands out from both squares
+        - every piece set points at 12 existing files and has a `LICENSE`
         - no CSS gradients anywhere in `apps/web`
         - it breaks a copy of the CSS on purpose and confirms each breakage is caught
     - **`check-rls`** (in-memory Postgres via PGlite, no Docker):

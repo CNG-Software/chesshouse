@@ -1,0 +1,99 @@
+/*
+ * Piece sets (docs/decisions/design-system-ui.md), imported from globals.css. One block per
+ * PIECE_SETS id in lib/theme-config.ts, each defining --piece-<key> for all 12 PIECE_KEYS as an
+ * image in public/pieces/<id>/ (with that set's LICENSE beside it). Classic, the default, is
+ * ":root, [data-pieces="classic"]" and comes first, so a later [data-pieces] block wins at equal
+ * specificity. The selectors are not tied to <html>, so <div data-pieces="celtic"> previews a
+ * set anywhere. scripts/check-themes.ts checks every block, URL, file and licence.
+ */
+
+:root,
+[data-pieces="classic"] {
+    --piece-wK: url("/pieces/classic/wK.svg");
+    --piece-wQ: url("/pieces/classic/wQ.svg");
+    --piece-wR: url("/pieces/classic/wR.svg");
+    --piece-wB: url("/pieces/classic/wB.svg");
+    --piece-wN: url("/pieces/classic/wN.svg");
+    --piece-wP: url("/pieces/classic/wP.svg");
+    --piece-bK: url("/pieces/classic/bK.svg");
+    --piece-bQ: url("/pieces/classic/bQ.svg");
+    --piece-bR: url("/pieces/classic/bR.svg");
+    --piece-bB: url("/pieces/classic/bB.svg");
+    --piece-bN: url("/pieces/classic/bN.svg");
+    --piece-bP: url("/pieces/classic/bP.svg");
+}
+
+[data-pieces="chessnut"] {
+    --piece-wK: url("/pieces/chessnut/wK.svg");
+    --piece-wQ: url("/pieces/chessnut/wQ.svg");
+    --piece-wR: url("/pieces/chessnut/wR.svg");
+    --piece-wB: url("/pieces/chessnut/wB.svg");
+    --piece-wN: url("/pieces/chessnut/wN.svg");
+    --piece-wP: url("/pieces/chessnut/wP.svg");
+    --piece-bK: url("/pieces/chessnut/bK.svg");
+    --piece-bQ: url("/pieces/chessnut/bQ.svg");
+    --piece-bR: url("/pieces/chessnut/bR.svg");
+    --piece-bB: url("/pieces/chessnut/bB.svg");
+    --piece-bN: url("/pieces/chessnut/bN.svg");
+    --piece-bP: url("/pieces/chessnut/bP.svg");
+}
+
+[data-pieces="celtic"] {
+    --piece-wK: url("/pieces/celtic/wK.svg");
+    --piece-wQ: url("/pieces/celtic/wQ.svg");
+    --piece-wR: url("/pieces/celtic/wR.svg");
+    --piece-wB: url("/pieces/celtic/wB.svg");
+    --piece-wN: url("/pieces/celtic/wN.svg");
+    --piece-wP: url("/pieces/celtic/wP.svg");
+    --piece-bK: url("/pieces/celtic/bK.svg");
+    --piece-bQ: url("/pieces/celtic/bQ.svg");
+    --piece-bR: url("/pieces/celtic/bR.svg");
+    --piece-bB: url("/pieces/celtic/bB.svg");
+    --piece-bN: url("/pieces/celtic/bN.svg");
+    --piece-bP: url("/pieces/celtic/bP.svg");
+}
+
+[data-pieces="fantasy"] {
+    --piece-wK: url("/pieces/fantasy/wK.svg");
+    --piece-wQ: url("/pieces/fantasy/wQ.svg");
+    --piece-wR: url("/pieces/fantasy/wR.svg");
+    --piece-wB: url("/pieces/fantasy/wB.svg");
+    --piece-wN: url("/pieces/fantasy/wN.svg");
+    --piece-wP: url("/pieces/fantasy/wP.svg");
+    --piece-bK: url("/pieces/fantasy/bK.svg");
+    --piece-bQ: url("/pieces/fantasy/bQ.svg");
+    --piece-bR: url("/pieces/fantasy/bR.svg");
+    --piece-bB: url("/pieces/fantasy/bB.svg");
+    --piece-bN: url("/pieces/fantasy/bN.svg");
+    --piece-bP: url("/pieces/fantasy/bP.svg");
+}
+
+[data-pieces="spatial"] {
+    --piece-wK: url("/pieces/spatial/wK.svg");
+    --piece-wQ: url("/pieces/spatial/wQ.svg");
+    --piece-wR: url("/pieces/spatial/wR.svg");
+    --piece-wB: url("/pieces/spatial/wB.svg");
+    --piece-wN: url("/pieces/spatial/wN.svg");
+    --piece-wP: url("/pieces/spatial/wP.svg");
+    --piece-bK: url("/pieces/spatial/bK.svg");
+    --piece-bQ: url("/pieces/spatial/bQ.svg");
+    --piece-bR: url("/pieces/spatial/bR.svg");
+    --piece-bB: url("/pieces/spatial/bB.svg");
+    --piece-bN: url("/pieces/spatial/bN.svg");
+    --piece-bP: url("/pieces/spatial/bP.svg");
+}
+
+[data-pieces="totoy"] {
+    --piece-wK: url("/pieces/totoy/wK.svg");
+    --piece-wQ: url("/pieces/totoy/wQ.svg");
+    --piece-wR: url("/pieces/totoy/wR.svg");
+    --piece-wB: url("/pieces/totoy/wB.svg");
+    --piece-wN: url("/pieces/totoy/wN.svg");
+    --piece-wP: url("/pieces/totoy/wP.svg");
+    --piece-bK: url("/pieces/totoy/bK.svg");
+    --piece-bQ: url("/pieces/totoy/bQ.svg");
+    --piece-bR: url("/pieces/totoy/bR.svg");
+    --piece-bB: url("/pieces/totoy/bB.svg");
+    --piece-bN: url("/pieces/totoy/bN.svg");
+    --piece-bP: url("/pieces/totoy/bP.svg");
+}

@@ -1,8 +1,7 @@
-"use client";
-
-// A small static board for lists and illustrations: plain SVG, the board's own piece set, and
-// the theme's square colours. Optional arrow and hint dots. Not interactive.
-import { defaultPieces } from "react-chessboard";
+// A small static board for lists and illustrations, rendered on the server with no hooks: SVG
+// squares in the chosen board's colours, the chosen piece set as HTML elements (an SVG <image>
+// can't read the --piece-* CSS variables), and an SVG overlay for the hint dots and arrow.
+// Not interactive.
 import { cn } from "@/lib/utils";
 
 const FILES = "abcdefgh";
@@ -41,39 +40,56 @@ export function MiniBoard({
     };
 
     return (
-        <svg
-            viewBox="0 0 8 8"
+        <div
             role="img"
             aria-label={label}
-            className={cn("block aspect-square rounded-[3px]", className)}
+            className={cn("relative block aspect-square overflow-hidden rounded-[3px]", className)}
         >
-            {Array.from({ length: 64 }, (_, i) => {
-                const x = i % 8;
-                const y = Math.floor(i / 8);
-                return (
-                    <rect
-                        key={i}
-                        x={x}
-                        y={y}
-                        width={1}
-                        height={1}
-                        style={{
-                            fill: (x + y) % 2 === 0 ? "var(--square-light)" : "var(--square-dark)",
-                        }}
-                    />
-                );
-            })}
+            <svg viewBox="0 0 8 8" aria-hidden className="absolute inset-0 size-full">
+                {Array.from({ length: 64 }, (_, i) => {
+                    const x = i % 8;
+                    const y = Math.floor(i / 8);
+                    return (
+                        <rect
+                            key={i}
+                            x={x}
+                            y={y}
+                            width={1}
+                            height={1}
+                            style={{
+                                fill:
+                                    (x + y) % 2 === 0
+                                        ? "var(--square-light)"
+                                        : "var(--square-dark)",
+                            }}
+                        />
+                    );
+                })}
+            </svg>
             {pieces.map((p, i) => (
-                <svg key={i} x={p.x} y={p.y} width={1} height={1} viewBox="0 0 45 45">
-                    {defaultPieces[p.key]?.()}
-                </svg>
+                <span
+                    key={i}
+                    aria-hidden
+                    className="absolute size-[12.5%] bg-contain bg-center bg-no-repeat"
+                    style={{
+                        left: `${p.x * 12.5}%`,
+                        top: `${p.y * 12.5}%`,
+                        backgroundImage: `var(--piece-${p.key})`,
+                    }}
+                />
             ))}
-            {dots.map((sq) => {
-                const c = at(sq);
-                return <circle key={sq} {...c} r={0.14} style={{ fill: "var(--board-ink)" }} />;
-            })}
-            {arrow && <ArrowLine from={at(arrow.from)} to={at(arrow.to)} />}
-        </svg>
+            {(dots.length > 0 || arrow) && (
+                <svg viewBox="0 0 8 8" aria-hidden className="absolute inset-0 size-full">
+                    {dots.map((sq) => {
+                        const c = at(sq);
+                        return (
+                            <circle key={sq} {...c} r={0.14} style={{ fill: "var(--board-ink)" }} />
+                        );
+                    })}
+                    {arrow && <ArrowLine from={at(arrow.from)} to={at(arrow.to)} />}
+                </svg>
+            )}
+        </div>
     );
 }
 
@@ -94,7 +110,10 @@ function ArrowLine({
     const px = -uy * head * 0.6;
     const py = ux * head * 0.6;
     return (
-        <g style={{ fill: "var(--primary)", stroke: "var(--primary)" }} opacity={0.9}>
+        <g
+            style={{ fill: "var(--board-highlight)", stroke: "var(--board-highlight)" }}
+            opacity={0.9}
+        >
             <line x1={from.cx} y1={from.cy} x2={end.x} y2={end.y} strokeWidth={0.16} />
             <polygon
                 points={`${to.cx - ux * 0.05},${to.cy - uy * 0.05} ${end.x + px},${end.y + py} ${end.x - px},${end.y - py}`}

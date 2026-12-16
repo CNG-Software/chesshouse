@@ -1,8 +1,8 @@
 "use client";
 
 // Figurine notation, as chess books print moves: ♘f3 instead of Nf3. The piece is drawn
-// with the board's own piece set (react-chessboard's defaultPieces), so it looks the same on
-// every system and matches the board; no symbol font to load. The piece is drawn as a solid
+// from the Classic set (react-chessboard's defaultPieces) whatever set the board uses, since
+// figurines are typography; it looks the same on every system, with no symbol font to load. The piece is drawn as a solid
 // silhouette in the text colour, like book figurines. Screen readers get plain SAN.
 import { defaultPieces } from "react-chessboard";
 import { cn } from "@/lib/utils";

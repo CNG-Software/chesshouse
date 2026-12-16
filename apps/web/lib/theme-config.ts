@@ -1,57 +1,179 @@
-// Theme list and the pre-paint boot script. No React here, so server components (the root
-// layout) can import it. Runtime switching and hooks live in lib/theme.ts.
-// Adding a theme = a [data-theme] block in app/globals.css + an entry here; check-themes
-// verifies both, plus contrast.
+// Appearance, board and piece-set lists, plus the pre-paint boot script. No React here, so
+// server components (the root layout) can import it. Runtime switching and hooks live in
+// lib/theme.ts. All three choices are CSS data attributes on <html>:
+//   data-theme="light"      (Dark is :root, no attribute)        -> app/globals.css
+//   data-board="<id>"       (Walnut is the default, no attribute) -> app/globals.css
+//   data-pieces="<id>"      (Classic is the default, no attribute) -> app/pieces.css
+// The board and piece blocks are not tied to <html>, so any element can preview one
+// (<div data-board="blue">). Adding a board or piece set = a CSS block + an entry here (a
+// piece set also needs its 12 SVGs and a LICENSE in public/pieces/<id>/) + passing check-themes.
 
-export type ThemeId = "forest" | "purpleheart" | "tournament" | "ebony" | "rosewood";
+// ---- Appearance (site colours) ----
 
-export type Theme = {
-    id: ThemeId;
-    name: string;
-    // For the picker's mini board, and <meta name="theme-color">. Plain hex, so they work
-    // outside CSS (meta tags, SVG). Keep in step with the CSS block; they're only a preview.
-    swatch: { light: string; dark: string; accent: string; background: string };
+export type Mode = "dark" | "light" | "system";
+export type ResolvedMode = "dark" | "light";
+
+export const MODES: readonly { id: Mode; name: string }[] = [
+    { id: "light", name: "Light" },
+    { id: "dark", name: "Dark" },
+    { id: "system", name: "System" },
+];
+
+// Each resolved mode's page background as plain hex, for <meta name="theme-color">. Keep in
+// step with --background in globals.css (check-themes checks the drift).
+export const MODE_BACKGROUND: Record<ResolvedMode, string> = {
+    dark: "#173226",
+    light: "#fcfaf6",
 };
 
-export const THEMES: readonly Theme[] = [
+export const DEFAULT_MODE: Mode = "dark";
+
+// ---- Boards (square, frame and highlight colours; flat colour only) ----
+
+export type BoardId =
+    "walnut" | "tan" | "green" | "blue" | "slate" | "purpleheart" | "ebony" | "rosewood";
+
+export const BOARDS: readonly { id: BoardId; name: string }[] = [
+    { id: "walnut", name: "Walnut" },
+    { id: "tan", name: "Tan" },
+    { id: "green", name: "Green" },
+    { id: "blue", name: "Blue" },
+    { id: "slate", name: "Slate" },
+    { id: "purpleheart", name: "Purpleheart" },
+    { id: "ebony", name: "Ebony & Maple" },
+    { id: "rosewood", name: "Rosewood" },
+];
+
+// The CSS variables every board block defines.
+export const BOARD_VARS = [
+    "--square-light",
+    "--square-dark",
+    "--board-highlight", // last move, selection, drop target, the Y hint arrow
+    "--board-ink", // legal-move dots and capture rings
+    "--frame",
+    "--frame-inlay",
+    "--frame-edge",
+] as const;
+
+export const DEFAULT_BOARD: BoardId = "walnut";
+
+// ---- Piece sets (only licences that allow commercial use without copyleft or share-alike) ----
+
+export type PieceSetId = "classic" | "chessnut" | "celtic" | "fantasy" | "spatial" | "totoy";
+
+export type PieceSet = {
+    id: PieceSetId;
+    name: string;
+    author: string;
+    licence: string; // as shown in the credit line, e.g. "CC BY 4.0"
+    licenceUrl: string;
+    source: string; // where the files came from
+};
+
+export const PIECE_SETS: readonly PieceSet[] = [
     {
-        id: "forest",
-        name: "Forest",
-        swatch: { light: "#e9ddc0", dark: "#94683f", accent: "#d6ae6b", background: "#173226" },
+        id: "classic",
+        name: "Classic",
+        author: "Colin M.L. Burnett",
+        licence: "BSD",
+        licenceUrl: "https://commons.wikimedia.org/wiki/Template:BSD",
+        source: "https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces",
     },
     {
-        id: "purpleheart",
-        name: "Purpleheart",
-        swatch: { light: "#ebd9ae", dark: "#803e62", accent: "#deb459", background: "#240d1b" },
+        id: "chessnut",
+        name: "Chessnut",
+        author: "Alexis Luengas",
+        licence: "Apache 2.0",
+        licenceUrl: "https://github.com/LexLuengas/chessnut-pieces/blob/master/LICENSE.txt",
+        source: "https://github.com/LexLuengas/chessnut-pieces",
     },
     {
-        id: "tournament",
-        name: "Tournament (light)",
-        swatch: { light: "#ecd8b0", dark: "#a87a52", accent: "#8a531c", background: "#fcfaf6" },
+        id: "celtic",
+        name: "Celtic",
+        author: "Maurizio Monge",
+        licence: "MIT",
+        licenceUrl: "https://github.com/maurimo/chess-art/blob/master/LICENSE",
+        source: "https://github.com/maurimo/chess-art",
     },
     {
-        id: "ebony",
-        name: "Ebony & Maple",
-        swatch: { light: "#ecdcb6", dark: "#6e5a4c", accent: "#d3d8e0", background: "#141518" },
+        id: "fantasy",
+        name: "Fantasy",
+        author: "Maurizio Monge",
+        licence: "MIT",
+        licenceUrl: "https://github.com/maurimo/chess-art/blob/master/LICENSE",
+        source: "https://github.com/maurimo/chess-art",
     },
     {
-        id: "rosewood",
-        name: "Rosewood",
-        swatch: { light: "#efdfc4", dark: "#8c4a3c", accent: "#e09a63", background: "#25110d" },
+        id: "spatial",
+        name: "Spatial",
+        author: "Maurizio Monge",
+        licence: "MIT",
+        licenceUrl: "https://github.com/maurimo/chess-art/blob/master/LICENSE",
+        source: "https://github.com/maurimo/chess-art",
+    },
+    {
+        id: "totoy",
+        name: "Totoy",
+        author: "Kosal Sen",
+        licence: "CC BY 4.0",
+        licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+        source: "https://github.com/lichess-org/lila/tree/master/public/piece/totoy",
     },
 ];
 
-export const DEFAULT_THEME: ThemeId = "forest";
-export const THEME_STORAGE_KEY = "chesshouse.theme";
+// File names in apps/web/public/pieces/<id>/ (<key>.svg) and the CSS variables
+// (--piece-<key>) in app/pieces.css. Same keys as react-chessboard's piece map.
+export const PIECE_KEYS = [
+    "wK",
+    "wQ",
+    "wR",
+    "wB",
+    "wN",
+    "wP",
+    "bK",
+    "bQ",
+    "bR",
+    "bB",
+    "bN",
+    "bP",
+] as const;
+export type PieceKey = (typeof PIECE_KEYS)[number];
 
-export function isThemeId(v: unknown): v is ThemeId {
-    return THEMES.some((t) => t.id === v);
-}
+export const DEFAULT_PIECES: PieceSetId = "classic";
 
-// Runs inline in <head> before first paint (app/layout.tsx), so the page never flashes the
-// default theme. Plain ES5, no imports: it's stringified. Only known ids are applied.
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
-    THEME_STORAGE_KEY,
-)});var ok=${JSON.stringify(THEMES.map((t) => t.id))};if(t&&t!==${JSON.stringify(
-    DEFAULT_THEME,
-)}&&ok.indexOf(t)>-1)document.documentElement.dataset.theme=t;}catch(e){}})();`;
+// ---- Storage ----
+
+export const MODE_STORAGE_KEY = "chesshouse.theme";
+export const BOARD_STORAGE_KEY = "chesshouse.board";
+export const PIECES_STORAGE_KEY = "chesshouse.pieces";
+
+// Saved values from the old five site themes: [mode, board to keep if none is saved yet].
+export const LEGACY_THEMES: Record<string, [ResolvedMode, BoardId | null]> = {
+    forest: ["dark", null],
+    tournament: ["light", null],
+    purpleheart: ["dark", "purpleheart"],
+    ebony: ["dark", "ebony"],
+    rosewood: ["dark", "rosewood"],
+};
+
+export const isMode = (v: unknown): v is Mode => MODES.some((m) => m.id === v);
+export const isBoardId = (v: unknown): v is BoardId => BOARDS.some((b) => b.id === v);
+export const isPieceSetId = (v: unknown): v is PieceSetId => PIECE_SETS.some((p) => p.id === v);
+
+// Runs inline in <head> before first paint (app/layout.tsx), so nothing ever flashes. Plain
+// ES5, no imports: it's stringified. It migrates the old theme values, resolves System with
+// matchMedia, sets the three attributes and the browser's theme colour (the <meta> tag comes
+// before this script in <head>). Only known ids are applied.
+export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,s=localStorage;var m=s.getItem(${JSON.stringify(
+    MODE_STORAGE_KEY,
+)}),b=s.getItem(${JSON.stringify(BOARD_STORAGE_KEY)}),p=s.getItem(${JSON.stringify(
+    PIECES_STORAGE_KEY,
+)});var legacy=${JSON.stringify(LEGACY_THEMES)};if(m&&Object.prototype.hasOwnProperty.call(legacy,m)){var x=legacy[m];m=x[0];s.setItem(${JSON.stringify(
+    MODE_STORAGE_KEY,
+)},m);if(x[1]&&!b){b=x[1];s.setItem(${JSON.stringify(BOARD_STORAGE_KEY)},b);}}if(${JSON.stringify(
+    MODES.map((x) => x.id),
+)}.indexOf(m)<0)m=${JSON.stringify(DEFAULT_MODE)};var r=m==="system"?(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m;if(r==="light")d.dataset.theme="light";var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",${JSON.stringify(MODE_BACKGROUND)}[r]);if(b&&b!==${JSON.stringify(
+    DEFAULT_BOARD,
+)}&&${JSON.stringify(BOARDS.map((x) => x.id))}.indexOf(b)>-1)d.dataset.board=b;if(p&&p!==${JSON.stringify(
+    DEFAULT_PIECES,
+)}&&${JSON.stringify(PIECE_SETS.map((x) => x.id))}.indexOf(p)>-1)d.dataset.pieces=p;}catch(e){}})();`;

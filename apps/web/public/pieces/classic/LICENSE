@@ -1,0 +1,64 @@
+Classic piece set (the "cburnett" set)
+Artwork: Colin M.L. Burnett (Wikimedia user Cburnett), 2006
+Original files: https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard_transparent
+  e.g. https://commons.wikimedia.org/wiki/File:Chess_klt45.svg
+Licence used here: BSD 3-clause (the artwork is multi-licensed by its author)
+  Commons licence tag on every file: {{self|GFDL|migration=relicense|BSD|GPL}}
+  i.e. the author offers GFDL (migrated to CC BY-SA 3.0), the BSD licence or the GPL, at the
+  user's choice. We take it under the BSD licence (Commons Template:BSD, 3-clause by default).
+Markup obtained from: react-chessboard v5.12.4 `defaultPieces`
+  (https://github.com/Clariity/react-chessboard, src/pieces.tsx), rendered to static SVG with
+  react-dom/server. The path data is identical to the Wikimedia Commons originals
+  (checked for wP and bN). react-chessboard's own source comment credits:
+  "By en:User:Cburnett - Own work ... CC BY - SA 3.0, https://commons.wikimedia.org/w/index.php?curid=1499810"
+  (that is one of the author's offered licences; we rely on the BSD option instead).
+
+----------------------------------------------------------------------------
+Artwork licence (BSD 3-clause, from Commons Template:BSD)
+
+Copyright (c) 2006 Colin M.L. Burnett
+
+Redistribution and use in source and binary forms, with or without modification, are
+permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this list of
+   conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of
+   conditions and the following disclaimer in the documentation and/or other materials
+   provided with the distribution.
+3. Neither the name of Colin M.L. Burnett nor the names of its contributors may be used to
+   endorse or promote products derived from this software without specific prior written
+   permission.
+
+THIS SOFTWARE IS PROVIDED BY COLIN M.L. BURNETT "AS IS" AND ANY EXPRESS OR IMPLIED
+WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL COLIN M.L. BURNETT BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+----------------------------------------------------------------------------
+SVG markup as packaged by react-chessboard (MIT, verbatim LICENSE):
+
+MIT License
+
+Copyright (c) 2022 Ryan Gregory
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

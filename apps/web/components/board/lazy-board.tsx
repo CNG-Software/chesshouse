@@ -10,7 +10,7 @@ export const LazyBoard = dynamic(() => import("./board").then((m) => m.Board), {
     loading: () => <div className="aspect-square w-full animate-pulse rounded bg-card/60" />,
 });
 
-// The wooden frame every board sits in (colours from the theme).
+// The frame every board sits in (shadow-board, built from the chosen board's --frame vars).
 export function BoardFrame({
     children,
     className,
