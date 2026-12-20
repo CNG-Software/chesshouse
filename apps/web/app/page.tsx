@@ -94,7 +94,7 @@ export default function Home() {
                     </h2>
                     <Link
                         href="/openings"
-                        className="text-primary underline-offset-4 hover:underline"
+                        className="-my-3 inline-block py-3 text-primary underline-offset-4 hover:underline"
                     >
                         See every opening
                     </Link>

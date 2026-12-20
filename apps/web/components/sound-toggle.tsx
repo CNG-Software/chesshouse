@@ -11,6 +11,7 @@ export function SoundToggle() {
         <Button
             variant="ghost"
             size="icon-sm"
+            className="max-sm:size-11"
             aria-label={label}
             aria-pressed={on}
             title={label}

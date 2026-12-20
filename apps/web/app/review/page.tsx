@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Review" };
 
 export default function ReviewPage() {
     return (
-        <main className="mx-auto max-w-6xl px-4 py-10">
+        <main className="mx-auto max-w-6xl px-4 pb-10 pt-4 sm:pt-10">
             <ReviewView names={lineNames()} />
         </main>
     );

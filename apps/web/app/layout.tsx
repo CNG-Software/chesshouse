@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
+import { BottomNav } from "@/components/bottom-nav";
 import { SiteHeader } from "@/components/site-header";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_MODE, MODE_BACKGROUND, THEME_BOOT_SCRIPT } from "@/lib/theme-config";
@@ -24,6 +25,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
     // The default mode's background; lib/theme.ts updates the tag when the mode changes.
     themeColor: MODE_BACKGROUND[DEFAULT_MODE === "light" ? "light" : "dark"],
+    // Lets the page draw under the iPhone home indicator; the bottom tab bar pads itself with
+    // env(safe-area-inset-bottom).
+    viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -43,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <TooltipProvider>
                     <SiteHeader />
                     {children}
+                    <BottomNav />
                 </TooltipProvider>
             </body>
         </html>

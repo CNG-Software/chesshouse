@@ -24,7 +24,7 @@ export function AccountButton() {
     if (account.status === "loading") return <span className="size-8" aria-hidden />;
     if (account.status === "guest") {
         return (
-            <Button asChild variant="ghost" size="sm" className="px-2">
+            <Button asChild variant="ghost" size="sm" className="px-2 max-sm:size-11">
                 <Link href={`/sign-in?next=${encodeURIComponent(pathname)}`}>
                     <UserRound aria-hidden className="sm:hidden" />
                     <span className="sr-only sm:not-sr-only">Sign in</span>
@@ -40,6 +40,7 @@ export function AccountButton() {
                 <Button
                     variant="ghost"
                     size="icon-sm"
+                    className="max-sm:size-11"
                     aria-label={`Account: ${account.email}`}
                     title={account.email}
                 >

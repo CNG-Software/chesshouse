@@ -278,6 +278,18 @@
     }
     body {
         @apply bg-background text-foreground font-sans antialiased;
+        /* Phones: the bottom tab bar's height, including the home-indicator inset
+           (viewport-fit=cover). 0 from sm up, where the links sit in the header. The page
+           keeps that much room at the bottom so the bar never covers content. */
+        --bottom-nav: calc(3.5rem + env(safe-area-inset-bottom));
+        padding-bottom: var(--bottom-nav);
+        /* viewport-fit=cover also stops iOS letterboxing landscape: keep content clear of the
+           notch and rounded corners. */
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+        @media (width >= 40rem) {
+            --bottom-nav: 0px;
+        }
     }
     ::selection {
         /* Opaque, so foreground text keeps its contrast on any surface. */
@@ -294,6 +306,20 @@
     }
     p {
         text-wrap: pretty;
+    }
+}
+
+/* Lesson boards (learn, drill, review). Below lg the text sits under the board, so the board
+   shrinks until the header, a compact title, the board, its controls and the first lines of
+   the explanation or drill feedback fit on one screen (20.5rem is that chrome plus about
+   three lines of text). It never goes below 16rem (a landscape phone scrolls instead). From
+   lg up the board sits beside the text and only its width cap applies. */
+@utility lesson-board {
+    width: 100%;
+    margin-inline: auto;
+    max-width: min(34rem, max(16rem, calc(100svh - var(--bottom-nav, 0px) - 20.5rem)));
+    @media (width >= 64rem) {
+        max-width: 34rem;
     }
 }
 

@@ -1,0 +1,63 @@
+"use client";
+
+// Phones only: the three sections as a tab bar at the bottom of the screen, where thumbs
+// reach. From sm up the same links sit in the header. The bar is 3.5rem tall plus the
+// home-indicator inset; the body keeps that much room (--bottom-nav in globals.css).
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { NAV, isActive } from "@/lib/nav";
+import { dueKeys, useProgress } from "@/lib/progress";
+import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/utils";
+
+export function BottomNav() {
+    const pathname = usePathname();
+    const progress = useProgress();
+    const now = useNow();
+    const due = now ? dueKeys(progress, now).length : 0;
+
+    return (
+        <nav
+            aria-label="Sections"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        >
+            <div className="grid h-14 grid-cols-3">
+                {NAV.map(({ href, label, icon: Icon }) => {
+                    const active = isActive(pathname, href);
+                    return (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                                "flex flex-col items-center justify-center gap-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                                active
+                                    ? "font-medium text-foreground"
+                                    : "text-muted-foreground hover:text-foreground",
+                            )}
+                        >
+                            <span className="relative">
+                                <Icon
+                                    aria-hidden
+                                    className={cn("size-5", active && "text-primary")}
+                                />
+                                {href === "/review" && due > 0 && (
+                                    <span
+                                        className="absolute -right-3 -top-1.5 inline-grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground"
+                                        aria-hidden
+                                    >
+                                        {due}
+                                    </span>
+                                )}
+                            </span>
+                            {label}
+                            {href === "/review" && due > 0 && (
+                                <span className="sr-only">, {due} due</span>
+                            )}
+                        </Link>
+                    );
+                })}
+            </div>
+        </nav>
+    );
+}

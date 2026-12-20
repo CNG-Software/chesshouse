@@ -25,10 +25,12 @@ export default async function Page({ params }: Params) {
     const { opening, line } = found;
 
     return (
-        <main className="mx-auto max-w-6xl px-4 py-8">
+        <main className="mx-auto max-w-6xl px-4 pb-8 pt-2 sm:pt-6 lg:pt-8">
+            {/* 44px tall below lg; the text centres in it, so that slack stands in for the
+                heading's top margin and the page looks the same. */}
             <Link
                 href={`/openings/${slug}`}
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:min-h-0"
             >
                 <ChevronLeft className="size-4" aria-hidden /> {opening.name}
             </Link>

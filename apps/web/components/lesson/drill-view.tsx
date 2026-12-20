@@ -231,8 +231,8 @@ function Drill({
     const lessonArrows = !myTurn || done ? [] : hintArrow;
 
     return (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,34rem)_1fr] lg:gap-10">
-            <div className="mx-auto w-full max-w-[34rem]">
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,34rem)_1fr] lg:gap-10">
+            <div className="lesson-board">
                 <BoardFrame
                     className={cn(done && mistakes === 0 && revealed === 0 && "animate-inlay")}
                 >
@@ -246,12 +246,13 @@ function Drill({
                         onMove={onMove}
                     />
                 </BoardFrame>
-                <div className="mt-6 flex items-center justify-between gap-3 text-sm">
+                <div className="mt-2 flex items-center justify-between gap-3 text-sm sm:mt-6">
                     {blind ? <span /> : <PlyTicks steps={steps} upTo={ply} side={side} />}
                     {!done && (
                         <Button
                             variant="ghost"
                             size="sm"
+                            className="h-11 sm:h-8"
                             onClick={reveal}
                             disabled={!myTurn || hint}
                         >
@@ -306,9 +307,9 @@ function Drill({
                             <>
                                 <p
                                     key={explained.ply}
-                                    className="mt-2 flex animate-fade-in items-center gap-3 font-display text-4xl"
+                                    className="mt-1 flex animate-fade-in items-center gap-3 font-display text-2xl sm:mt-2 sm:text-4xl"
                                 >
-                                    <Check className="size-6 text-success" aria-hidden />
+                                    <Check className="size-5 text-success sm:size-6" aria-hidden />
                                     <span>
                                         <span className="mr-2 text-muted-foreground">
                                             {Math.ceil(explained.ply / 2)}.
@@ -317,12 +318,12 @@ function Drill({
                                         <Move san={explained.san} />
                                     </span>
                                 </p>
-                                <p className="mt-3 max-w-[58ch] font-serif text-xl leading-relaxed text-foreground/90">
+                                <p className="mt-2 max-w-[58ch] font-serif text-lg leading-relaxed text-foreground/90 sm:mt-3 sm:text-xl">
                                     {explained.comment}
                                 </p>
                             </>
                         ) : (
-                            <p className="mt-3 max-w-[50ch] font-serif text-2xl leading-snug">
+                            <p className="mt-2 max-w-[50ch] font-serif text-xl leading-snug sm:mt-3 sm:text-2xl">
                                 {practice && trouble ? (
                                     <>
                                         Practise{" "}
@@ -393,8 +394,8 @@ function Result({
           : "One slip. It'll come back a little sooner than a clean run would.";
     return (
         <section className="animate-fade-in" aria-live="polite">
-            <h2 className="flex items-center gap-3 font-display text-5xl">
-                {perfect && <Check className="size-8 text-success" aria-hidden />}
+            <h2 className="flex items-center gap-3 font-display text-4xl sm:text-5xl">
+                {perfect && <Check className="size-7 text-success sm:size-8" aria-hidden />}
                 {title}
             </h2>
             {reveal && <p className="mt-2 font-serif text-2xl">{reveal}</p>}
@@ -483,8 +484,8 @@ function PracticeResult({
               : "Other moves slipped, so they're trouble spots now.";
     return (
         <section className="animate-fade-in" aria-live="polite">
-            <h2 className="flex items-center gap-3 font-display text-5xl">
-                {fixed && <Check className="size-8 text-success" aria-hidden />}
+            <h2 className="flex items-center gap-3 font-display text-4xl sm:text-5xl">
+                {fixed && <Check className="size-7 text-success sm:size-8" aria-hidden />}
                 {/* "Fixed" only once the spot has actually cleared (or there was none). */}
                 {!fixed ? "Still tricky" : outcome.left || !outcome.hadSpot ? "Fixed" : "Got it"}
             </h2>

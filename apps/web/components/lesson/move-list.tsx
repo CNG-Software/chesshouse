@@ -21,16 +21,29 @@ export function MoveList({
     onJump?: (ply: number) => void;
     hideFuture?: boolean;
 }) {
+    const list = useRef<HTMLOListElement>(null);
     const current = useRef<HTMLButtonElement>(null);
+    // Keep the current move in view by scrolling the list only. scrollIntoView would also
+    // scroll the page, and on phones the list sits below the board, so every move would drag
+    // the page down past the board.
     useEffect(() => {
-        current.current?.scrollIntoView({ block: "nearest" });
+        const ol = list.current;
+        const el = current.current;
+        if (!ol || !el) return;
+        const box = ol.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        if (r.top < box.top) ol.scrollTop += r.top - box.top;
+        else if (r.bottom > box.bottom) ol.scrollTop += r.bottom - box.bottom;
     }, [upTo]);
 
     const rows: Step[][] = [];
     for (let i = 0; i < steps.length; i += 2) rows.push(steps.slice(i, i + 2));
 
     return (
-        <ol className="grid max-h-64 grid-cols-[2.5rem_1fr_1fr] gap-y-0.5 overflow-y-auto text-sm tabular-nums">
+        <ol
+            ref={list}
+            className="grid max-h-64 grid-cols-[2.5rem_1fr_1fr] gap-y-0.5 overflow-y-auto text-sm tabular-nums"
+        >
             {rows.map((pair, r) => (
                 <li key={r} className="contents">
                     <span className="py-1 pr-2 text-right text-muted-foreground">{r + 1}.</span>

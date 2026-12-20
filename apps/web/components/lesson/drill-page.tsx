@@ -38,9 +38,9 @@ export function DrillPage({ slug, side, line, openingName }: Props) {
 
     return (
         <>
-            <h1 className="mb-8 mt-3 font-display text-4xl sm:text-5xl">
+            <h1 className="mb-2 font-display text-2xl leading-tight sm:mb-8 sm:text-5xl sm:leading-none lg:mt-3">
                 {line.name}
-                <span className="ml-3 align-middle text-base text-muted-foreground">
+                <span className="ml-2 align-middle max-sm:whitespace-nowrap text-sm text-muted-foreground sm:ml-3 sm:text-base">
                     {practice === null ? "Drill from memory" : "Practise a trouble spot"}
                 </span>
             </h1>

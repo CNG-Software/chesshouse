@@ -76,6 +76,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - **Figurine notation.** Moves are shown as ♘f3, not Nf3: `<Move>` and `<MoveLine>` in `components/figurine.tsx` draw the Classic set (react-chessboard's `defaultPieces`) whatever set the board uses, as a solid silhouette in the text colour, with plain SAN for screen readers.
     - **Flat only: no CSS gradients anywhere** (owner's rule; `check-themes` enforces it). Cards have a hairline border, not a shadow; only the board casts a shadow. Board hint dots and rings are elements (`squareRenderer`), not gradients.
     - **No template chrome:** no all-caps or tracked labels, no middle-dot meta strings, no monospace, no "→" on buttons, no single accented word in headlines, numbering only for real sequences, lists as rows rather than identical cards. Copy is sentence case, with plain verbs that stay the same through a flow ("Drill again", "Back to the Italian Game").
+    - **Phones** (below `sm`): Openings, Review and Explore are a fixed bottom tab bar, and the body keeps `--bottom-nav` of room for it (`viewport-fit=cover`, safe-area insets). Lesson boards use the `lesson-board` utility, which shrinks the board below `lg` so the board, its controls and the first lines of text fit one screen. Tap targets are at least 44px on phones.
     - **Motion:** one orchestrated moment (the teaching board's self-play). Every other animation answers the user: `animate-fade-in` when an explanation changes, `animate-shake` plus `navigator.vibrate` on a wrong drill move, `animate-inlay` (a single frame flash) on a perfect drill. `prefers-reduced-motion` turns all of them off, and the teaching board then waits for "Next move".
     - **Sound:** `lib/sound.ts` is the only sound module. WebAudio synthesises a wooden "tock" (a capture sounds fuller, a wrong move gives a low thud), so there are no audio files. It's on by default, toggled in the header and saved to localStorage `chesshouse.sound`. The `AudioContext` starts only after a user gesture. The board plays a sound on every position change.
     - **Board colours** in `components/board/board.tsx` follow the board theme through CSS variables. Arrows are SVG attributes, where `var()` doesn't resolve, so the Y (hint) arrow reads the computed `--board-highlight` through `useThemeColor`. G (our idea, green) and R (danger, red) stay fixed in every theme because their colour carries meaning.
@@ -97,7 +98,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
         - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx` (full drills and trouble-spot practice), `drill-page.tsx` (reads `?from=` after mount), `move-list.tsx`, `ply-ticks.tsx`.
         - `openings/`: `repertoire.tsx` (three shelves, filters and "Show more"), `repertoire-panel.tsx` (the learner's starred openings in three slots), `star-button.tsx`, `opening-row.tsx`, `line-list.tsx`.
-        - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
+        - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `bottom-nav.tsx` (the phone tab bar), `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
     - `apps/web/lib/`:
         - `progress.ts`: THE progress module. FSRS, storage, `useProgress`, merge rules. `progress-sync.ts`: its private Supabase mirror.
         - `account.ts`: THE auth module (`useAccount`, sign-in link, sign-out). `supabase/client.ts`: the lazy browser client (null when unconfigured).
@@ -107,6 +108,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `sound.ts`: THE sound module.
         - `theme-config.ts` (appearance, board and piece-set lists, boot script) and `theme.ts` (runtime switching).
         - `opening-lines.ts`: fetches lessons on demand (`useOpeningLines`).
+        - `nav.ts`: the three sections, shared by the header and the bottom tab bar.
         - `use-now.ts`.
     - `packages/openings/`:
         - `content/*.pgn`

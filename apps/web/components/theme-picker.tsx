@@ -38,6 +38,7 @@ export function ThemePicker() {
                 <Button
                     variant="ghost"
                     size="icon-sm"
+                    className="max-sm:size-11"
                     aria-label="Board and theme"
                     title="Board and theme"
                 >

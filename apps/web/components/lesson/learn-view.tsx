@@ -68,8 +68,8 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
     const mine = step?.color === side;
 
     return (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,34rem)_1fr] lg:gap-14">
-            <div className="mx-auto w-full max-w-[34rem]">
+        <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,34rem)_1fr] lg:gap-14">
+            <div className="lesson-board">
                 <BoardFrame>
                     <LazyBoard
                         fen={fen}
@@ -80,17 +80,18 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                         highlights={step?.highlights}
                     />
                 </BoardFrame>
-                <div className="mt-7 flex items-center">
+                <div className="mt-2.5 flex items-center sm:mt-7">
                     <PlyTicks steps={line.steps} upTo={ply} side={side} />
                 </div>
                 <div
-                    className="mt-4 flex items-center justify-center gap-1.5"
+                    className="mt-1.5 flex items-center justify-center gap-1.5 sm:mt-4"
                     role="toolbar"
                     aria-label="Step through the line"
                 >
                     <Button
                         variant="ghost"
                         size="icon"
+                        className="size-11 sm:size-9"
                         onClick={() => jump(0)}
                         disabled={ply === 0}
                         aria-label="Start"
@@ -100,6 +101,7 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                     <Button
                         variant="secondary"
                         size="icon-lg"
+                        className="size-11 sm:size-10"
                         onClick={() => jump(ply - 1)}
                         disabled={ply === 0}
                         aria-label="Previous move"
@@ -109,6 +111,7 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                     <Button
                         variant="ghost"
                         size="icon-lg"
+                        className="size-11 sm:size-10"
                         onClick={() => {
                             if (atEnd) {
                                 go(0);
@@ -122,6 +125,7 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                     </Button>
                     <Button
                         size="icon-lg"
+                        className="size-11 sm:size-10"
                         onClick={() => jump(ply + 1)}
                         disabled={atEnd}
                         aria-label="Next move"
@@ -131,6 +135,7 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                     <Button
                         variant="ghost"
                         size="icon"
+                        className="size-11 sm:size-9"
                         onClick={() => jump(total)}
                         disabled={atEnd}
                         aria-label="End"
@@ -147,21 +152,25 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                 <section className="min-h-52" aria-live="polite">
                     {step ? (
                         <div key={ply} className="animate-fade-in">
-                            <p className="text-muted-foreground">
-                                {mine
-                                    ? "Your move"
-                                    : `${step.color === "white" ? "White" : "Black"} plays`}
-                            </p>
-                            <p className="mt-1 font-display text-5xl leading-tight">
-                                <span className="mr-2 text-muted-foreground">
-                                    {Math.ceil(step.ply / 2)}.{step.color === "black" ? ".." : ""}
-                                </span>
-                                <Move
-                                    san={step.san}
-                                    className={mine ? "text-primary" : undefined}
-                                />
-                            </p>
-                            <p className="mt-4 max-w-[58ch] font-serif text-xl leading-relaxed text-foreground/90">
+                            {/* On phones the label and the move share one row. */}
+                            <div className="flex items-baseline gap-3 sm:block">
+                                <p className="text-sm text-muted-foreground sm:text-base">
+                                    {mine
+                                        ? "Your move"
+                                        : `${step.color === "white" ? "White" : "Black"} plays`}
+                                </p>
+                                <p className="font-display text-3xl leading-none sm:mt-1 sm:text-5xl sm:leading-tight">
+                                    <span className="mr-2 text-muted-foreground">
+                                        {Math.ceil(step.ply / 2)}.
+                                        {step.color === "black" ? ".." : ""}
+                                    </span>
+                                    <Move
+                                        san={step.san}
+                                        className={mine ? "text-primary" : undefined}
+                                    />
+                                </p>
+                            </div>
+                            <p className="mt-2 max-w-[58ch] font-serif text-lg leading-relaxed text-foreground/90 sm:mt-4 sm:text-xl">
                                 {step.comment ?? (
                                     <span className="text-muted-foreground">
                                         The natural reply. Keep going.
@@ -172,7 +181,7 @@ export function LearnView({ slug, side, line }: { slug: string; side: Side; line
                     ) : (
                         <div className="animate-fade-in">
                             <p className="text-muted-foreground">{line.catalogName}</p>
-                            <p className="mt-3 max-w-[58ch] font-serif text-2xl leading-snug">
+                            <p className="mt-2 max-w-[58ch] font-serif text-xl leading-snug sm:mt-3 sm:text-2xl">
                                 {line.intro ??
                                     "Step through the line to see each move and the idea behind it."}
                             </p>

@@ -38,7 +38,7 @@ export default async function OpeningPage({ params }: Params) {
         <main className="mx-auto max-w-5xl px-4 py-10">
             <Link
                 href="/openings"
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                className="-my-3 inline-flex items-center gap-1 py-3 text-sm text-muted-foreground hover:text-foreground"
             >
                 <ChevronLeft className="size-4" aria-hidden /> All openings
             </Link>

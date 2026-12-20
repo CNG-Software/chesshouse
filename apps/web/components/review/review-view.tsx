@@ -21,6 +21,7 @@ import {
 import { useOpeningLines } from "@/lib/opening-lines";
 import { inTime } from "@/lib/status";
 import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/utils";
 
 // Line key -> the names shown in lists, for every lesson line.
 export type LineNames = Record<string, { openingName: string; lineName: string }>;
@@ -41,7 +42,7 @@ export function ReviewView({ names }: { names: LineNames }) {
     if (q[index] && !loaded.lines) {
         return (
             <>
-                <Heading subtitle={`Line ${index + 1} of ${q.length}`} />
+                <Heading compact subtitle={`Line ${index + 1} of ${q.length}`} />
                 <p className="text-muted-foreground" aria-live="polite">
                     {loaded.failed
                         ? "Couldn't load the lessons. Check your connection and reload the page."
@@ -56,6 +57,7 @@ export function ReviewView({ names }: { names: LineNames }) {
         return (
             <>
                 <Heading
+                    compact
                     subtitle={`Line ${index + 1} of ${q.length}, from the ${current.openingName}`}
                 />
                 <DrillView
@@ -194,11 +196,24 @@ function TroubleSpots({ progress, names }: { progress: ProgressState; names: Lin
     );
 }
 
-function Heading({ subtitle }: { subtitle?: string }) {
+// `compact` while a line is drilled, so the board and its feedback fit on a phone screen.
+function Heading({ subtitle, compact = false }: { subtitle?: string; compact?: boolean }) {
     return (
-        <div className="mb-6">
-            <h1 className="font-display text-5xl sm:text-6xl">Review</h1>
-            <p className="mt-2 text-muted-foreground">
+        <div className={compact ? "mb-3 sm:mb-6" : "mb-6"}>
+            <h1
+                className={cn(
+                    "font-display sm:text-6xl",
+                    compact ? "text-2xl leading-tight sm:leading-none" : "text-5xl",
+                )}
+            >
+                Review
+            </h1>
+            <p
+                className={cn(
+                    "text-muted-foreground",
+                    compact ? "mt-0.5 text-sm sm:mt-2 sm:text-base" : "mt-2",
+                )}
+            >
                 {subtitle ?? "The lines you are due to review, most overdue first."}
             </p>
         </div>

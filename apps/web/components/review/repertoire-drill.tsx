@@ -13,6 +13,7 @@ import { useOpeningLines } from "@/lib/opening-lines";
 import { readProgress, repertoireSlugs, useProgress } from "@/lib/progress";
 import { pickLine, type DrillTarget } from "@/lib/repertoire-drill";
 import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/utils";
 
 export function RepertoireDrill() {
     const progress = useProgress();
@@ -25,7 +26,7 @@ export function RepertoireDrill() {
     if (slugs.length > 0 && !loaded.lines) {
         return (
             <>
-                <Heading />
+                <Heading compact />
                 <p className="text-muted-foreground" aria-live="polite">
                     {loaded.failed
                         ? "Couldn't load the lessons. Check your connection and reload the page."
@@ -65,7 +66,7 @@ export function RepertoireDrill() {
     const current = round ? cands.find((c) => c.key === round.key) : undefined;
     if (!round || !current) {
         nextRound();
-        return <Heading />;
+        return <Heading compact />;
     }
 
     const alternatives: DrillTarget[] = cands
@@ -75,6 +76,7 @@ export function RepertoireDrill() {
     return (
         <>
             <Heading
+                compact
                 subtitle={`Round ${round.n}, as ${current.side === "white" ? "White" : "Black"}`}
             />
             <DrillView
@@ -90,11 +92,24 @@ export function RepertoireDrill() {
     );
 }
 
-function Heading({ subtitle }: { subtitle?: string }) {
+// `compact` while a line is drilled, so the board and its feedback fit on a phone screen.
+function Heading({ subtitle, compact = false }: { subtitle?: string; compact?: boolean }) {
     return (
-        <div className="mb-6">
-            <h1 className="font-display text-5xl sm:text-6xl">Drill my repertoire</h1>
-            <p className="mt-2 text-muted-foreground">
+        <div className={compact ? "mb-3 sm:mb-6" : "mb-6"}>
+            <h1
+                className={cn(
+                    "font-display sm:text-6xl",
+                    compact ? "text-2xl leading-tight sm:leading-none" : "text-5xl",
+                )}
+            >
+                Drill my repertoire
+            </h1>
+            <p
+                className={cn(
+                    "text-muted-foreground",
+                    compact ? "mt-0.5 text-sm sm:mt-2 sm:text-base" : "mt-2",
+                )}
+            >
                 {subtitle ?? "Your opponent picks one of your lines. Recognise it and answer."}
             </p>
         </div>
