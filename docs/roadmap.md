@@ -11,6 +11,9 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 - [x] Learn (guided walkthrough), Drill (from memory), Review (FSRS spaced repetition), Explore (catalog + board)
 - [x] Progress in localStorage through `lib/progress.ts`; `check-progress`
 - [x] Browser playthrough at desktop width and 375px
+- [x] Phones: bottom tab bar, lesson screens that fit one screen, 44px tap targets
+- [x] Installable PWA: manifest, icons, offline for visited pages and starred openings
+- [ ] Real-device check after deploy: Android install, iPhone Add to Home Screen (full screen, header clear of the status bar), offline drill
 - [ ] CI green on GitHub (no database step any more)
 
 ## Phase B: Owner review and polish

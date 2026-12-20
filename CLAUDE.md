@@ -36,6 +36,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - **Spaced repetition**: `ts-fsrs` (MIT), one card per line.
 - **Progress**: browser localStorage behind `lib/progress.ts`, always. When signed in, it is also synced to Supabase (local-first; merged line by line on sign-in).
 - **Accounts** (optional): Supabase Auth, email magic link (PKCE), entirely in the browser so every page stays static. Tables `line_progress` and `learner` in `supabase/migrations/`, RLS own-rows-only. Without the two `NEXT_PUBLIC_SUPABASE_*` env vars the site is guest-only and works exactly the same.
+- **PWA**: installable and offline. `app/manifest.ts`, icons drawn with `next/og` (`app/icon.tsx`, `app/apple-icon.tsx`, `app/icons/[name]/`, shared code in `lib/app-icon.tsx`), and a hand-written service worker, `public/sw.js` (no dependency). Visited pages and the starred openings (every line) work offline; anything else shows `/offline`. `lib/pwa.ts` is the only module that talks to the worker or the install prompt; the install option is in the Board and theme dialog. **Bump `VERSION` in `sw.js` whenever its logic changes.** The worker registers only in production builds.
 - **Later**: move statistics or an engine in Phase D, after a licence decision.
 
 ## Repository conventions
@@ -91,6 +92,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `openings/[slug]/[line]/drill/`
         - `review/` (due queue) and `review/repertoire/` (repertoire drill: the opponent picks a starred line)
         - `explore/`
+        - `offline/` (what the service worker shows for a page that isn't saved)
         - `sign-in/` and `auth/callback/` (email-link sign-in, client-side)
         - `data/openings/[slug]` (static JSON: one opening's full lessons, fetched by review pages)
     - `apps/web/components/`:
@@ -98,7 +100,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
         - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx` (full drills and trouble-spot practice), `drill-page.tsx` (reads `?from=` after mount), `move-list.tsx`, `ply-ticks.tsx`.
         - `openings/`: `repertoire.tsx` (three shelves, filters and "Show more"), `repertoire-panel.tsx` (the learner's starred openings in three slots), `star-button.tsx`, `opening-row.tsx`, `line-list.tsx`.
-        - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `bottom-nav.tsx` (the phone tab bar), `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
+        - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `bottom-nav.tsx` (the phone tab bar), `pwa-register.tsx` (registers the worker, saves starred openings offline), `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
     - `apps/web/lib/`:
         - `progress.ts`: THE progress module. FSRS, storage, `useProgress`, merge rules. `progress-sync.ts`: its private Supabase mirror.
         - `account.ts`: THE auth module (`useAccount`, sign-in link, sign-out). `supabase/client.ts`: the lazy browser client (null when unconfigured).
@@ -108,6 +110,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `sound.ts`: THE sound module.
         - `theme-config.ts` (appearance, board and piece-set lists, boot script) and `theme.ts` (runtime switching).
         - `opening-lines.ts`: fetches lessons on demand (`useOpeningLines`).
+        - `pwa.ts`: THE service-worker and install-prompt module. `app-icon.tsx`: the app icon drawing (server only).
         - `nav.ts`: the three sections, shared by the header and the bottom tab bar.
         - `use-now.ts`.
     - `packages/openings/`:

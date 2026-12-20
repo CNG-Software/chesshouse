@@ -16,6 +16,14 @@ const nextConfig: NextConfig = {
                     },
                 ],
             },
+            {
+                // The service worker must never be served stale (public/sw.js).
+                source: "/sw.js",
+                headers: [
+                    { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+                    { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+                ],
+            },
         ];
     },
 };

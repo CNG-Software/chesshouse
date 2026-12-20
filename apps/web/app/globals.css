@@ -317,7 +317,10 @@
 @utility lesson-board {
     width: 100%;
     margin-inline: auto;
-    max-width: min(34rem, max(16rem, calc(100svh - var(--bottom-nav, 0px) - 20.5rem)));
+    max-width: min(
+        34rem,
+        max(16rem, calc(100svh - var(--bottom-nav, 0px) - env(safe-area-inset-top) - 20.5rem))
+    );
     @media (width >= 64rem) {
         max-width: 34rem;
     }

@@ -1,7 +1,8 @@
 "use client";
 
 // Header "Board and theme" dialog: appearance (light, dark, system), board colours and piece
-// set, with a live preview. Every choice applies at once and is remembered (lib/theme.ts).
+// set, with a live preview, and the install option when the browser offers one. Every choice
+// applies at once and is remembered (lib/theme.ts).
 // The tiles preview their own board or set through data-board / data-pieces, so no colours
 // are repeated here.
 import { Palette } from "lucide-react";
@@ -15,6 +16,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { useInstall } from "@/lib/pwa";
 import {
     BOARDS,
     MODES,
@@ -191,7 +193,38 @@ function Settings() {
                     </a>
                 </p>
             </fieldset>
+
+            <InstallApp />
         </>
+    );
+}
+
+// Install as an app: Chrome's own prompt where the browser offers one, a one-line tip on iPhone
+// and iPad (Safari has no prompt). Hidden once installed and where neither applies.
+function InstallApp() {
+    const { canInstall, iosTip, installed, install } = useInstall();
+    if (installed || !(canInstall || iosTip)) return null;
+
+    return (
+        <section aria-labelledby="install-app" className="min-w-0">
+            <h3 id="install-app" className="mb-2 text-sm font-medium">
+                App
+            </h3>
+            {canInstall ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <Button variant="secondary" onClick={() => void install()}>
+                        Install app
+                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                        Opens like an app and works offline.
+                    </p>
+                </div>
+            ) : (
+                <p className="text-sm text-muted-foreground">
+                    On iPhone or iPad, tap Share, then Add to Home Screen.
+                </p>
+            )}
+        </section>
     );
 }
 

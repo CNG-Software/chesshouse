@@ -92,12 +92,14 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
         list.current?.querySelector<HTMLElement>(`[data-slug="${slug}"] a`)?.focus();
     }, [shown]);
 
-    // The toolbar gets its bottom border only once it is stuck (64px is the header's height).
+    // The toolbar gets its bottom border only once it is stuck under the header.
     useEffect(() => {
         const el = sentinel.current;
         if (!el) return;
+        // The header's real height: 64px plus the status bar inset in the installed app.
+        const top = document.querySelector("header")?.offsetHeight ?? 64;
         const io = new IntersectionObserver(([e]) => setStuck(!e!.isIntersecting), {
-            rootMargin: "-64px 0px 0px 0px",
+            rootMargin: `-${top}px 0px 0px 0px`,
         });
         io.observe(el);
         return () => io.disconnect();
@@ -168,7 +170,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
             <div
                 className={cn(
                     // Pinned from sm up; on phones it would take too much of the screen.
-                    "-mx-4 flex flex-wrap items-center gap-2 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-16 sm:z-30",
+                    "-mx-4 flex flex-wrap items-center gap-2 bg-background/80 px-4 py-3 backdrop-blur sm:sticky sm:top-[calc(4rem+env(safe-area-inset-top))] sm:z-30",
                     "border-b border-transparent transition-colors",
                     stuck && "sm:border-border",
                 )}

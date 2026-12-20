@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { BottomNav } from "@/components/bottom-nav";
+import { PwaRegister } from "@/components/pwa-register";
 import { SiteHeader } from "@/components/site-header";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_MODE, MODE_BACKGROUND, THEME_BOOT_SCRIPT } from "@/lib/theme-config";
@@ -17,9 +18,15 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
+    applicationName: "Chesshouse",
     title: { default: "Chesshouse: chess openings, explained", template: "%s | Chesshouse" },
     description:
         "Learn modern chess openings one move at a time: guided walkthroughs that explain every move, then drills with spaced repetition.",
+    // Installed on an iPhone home screen: full screen, with the status bar drawn over the page
+    // (the header pads itself with env(safe-area-inset-top)).
+    appleWebApp: { capable: true, title: "Chesshouse", statusBarStyle: "black-translucent" },
+    // Next 16 emits only the standard mobile-web-app-capable; older iOS needs the Apple name.
+    other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
@@ -48,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <SiteHeader />
                     {children}
                     <BottomNav />
+                    <PwaRegister />
                 </TooltipProvider>
             </body>
         </html>
