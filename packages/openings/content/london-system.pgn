@@ -113,3 +113,25 @@
 7. exd4 {Recapture with the e-pawn. The c3 pawn still backs up d4, the e-file is half-open for White's rook, and the bishop gets a new retreat on e3. [%csl Gd4]} Nh5 {The knight attacks the f4 bishop, hoping to trade it off. [%cal Rh5f4]}
 8. Be3 {Drop back to e3, the square that exd4 just freed, where the bishop also guards d4. On g3 the knight could take it, and on g5 it would be chased by ...f6. [%cal Gf4e3]} Bd6 {Black develops and aims the bishop at h2. [%cal Rd6h2]}
 9. Bd3 {Develop towards h7 and get ready to castle. If the knight jumps to f4 to hit the bishop, take it with Bxf4: Black gets the two bishops, but White castles at once and plays in the centre. [%cal Gd3h7]} *
+
+[Kind "sideline"]
+[Line "Against ...Bf5, the mirror bishop"]
+[Plans "If Black guards b7 with ...Qb6, push c5 to chase the queen and gain queenside space; if queens come off on b3, recapture with the a-pawn to open the a-file for the a1 rook. Against ...Qc8, play Rc1 so the rook is ready for when the c-file opens, and develop with Nf3, which joins the f4 bishop in watching e5."]
+
+{Black copies the London idea and develops the light-squared bishop to f5 before ...e6 can shut it in.}
+1. d4 d5 2. Bf4 Nf6 3. e3 Bf5 {The mirror image of White's bishop. But with the bishop gone from c8, nothing guards b7. [%csl Gb7]}
+4. c4 {Here c4 is stronger than the usual c3. Black's b7 pawn has lost its defender, so hitting d5 with a pawn and then b7 with Qb3 gives Black two problems at once. [%cal Gc4d5]} c6 {Black backs up d5 with a pawn, a Slav-style set-up.}
+5. Nc3 {Develop and add a second attacker on d5. The knight can use c3 because the c-pawn has already moved past it.} e6 {Black supports d5 again and opens the way for the f8 bishop.}
+6. Qb3 {The second problem: the queen hits b7, which has no defender while the bishop sits on f5. [%cal Gb3b7]} *
+
+[Kind "sideline"]
+[Line "Against ...g6 and ...d5"]
+[Plans "Play h3 so the bishop can drop to h2 if the f6 knight jumps to h5, and keep d4 solid with the c3 and e3 pawns. White's active plan is Ne5, a square backed by the d4 pawn and the f4 bishop."]
+
+{Black fianchettoes the f8 bishop but keeps the pawn on d5, a Grünfeld-style set-up instead of the King's Indian one with ...d6.}
+1. d4 d5 2. Bf4 Nf6 3. e3 g6 {Black prepares ...Bg7. With the pawn on d5, Black's counterplay comes from ...c5 rather than the King's Indian push ...e5.}
+4. Nf3 {Develop and control e5. [%cal Gf3e5]} Bg7 {The bishop takes the long diagonal. Once the f6 knight moves, it aims at d4.}
+5. Be2 {A modest square. On d3 the bishop would only stare at the g6 pawn, and with Black's d5 pawn and f6 knight both guarding e4, White's e4 push is not coming soon.} O-O {Black castles.}
+6. O-O {Castle before the centre opens. Unlike the King's Indian line, Black has no pawn on d6 to support ...e5, so the f4 bishop is in less danger and White can finish developing before playing h3.} c5 {Black hits d4, the usual way to give the g7 bishop more scope. [%cal Rc5d4]}
+7. c3 {Hold d4 with a pawn and complete the triangle, so ...cxd4 can always be met by a pawn recapture. The c3 pawn also stands on the long diagonal, a second wall behind d4 between the g7 bishop and b2. [%csl Gc3,Gd4,Ge3]} Nc6 {Black adds another attacker on d4.}
+8. Nbd2 {The knight goes to d2, as the pawn holds c3. It covers e4, and it can step to f3 if the other knight jumps to e5, a square backed by the d4 pawn and the f4 bishop. [%cal Gf3e5]} *

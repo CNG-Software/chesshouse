@@ -96,7 +96,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `board/`: `board.tsx`, plus `lazy-board.tsx`, which wraps it with `ssr: false` and adds the wooden `BoardFrame`, and `mini-board.tsx` (static SVG thumbnails).
         - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
         - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx` (full drills and trouble-spot practice), `drill-page.tsx` (reads `?from=` after mount), `move-list.tsx`, `ply-ticks.tsx`.
-        - `openings/`: `repertoire.tsx` (three shelves and filters), `repertoire-panel.tsx` (the learner's starred openings in three slots), `star-button.tsx`, `opening-row.tsx`, `line-list.tsx`.
+        - `openings/`: `repertoire.tsx` (three shelves, filters and "Show more"), `repertoire-panel.tsx` (the learner's starred openings in three slots), `star-button.tsx`, `opening-row.tsx`, `line-list.tsx`.
         - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
     - `apps/web/lib/`:
         - `progress.ts`: THE progress module. FSRS, storage, `useProgress`, merge rules. `progress-sync.ts`: its private Supabase mirror.

@@ -2,12 +2,16 @@
 
 // The openings, shelved the way a repertoire is built: one for White, one against 1.e4,
 // one against 1.d4. A sticky toolbar (search plus filter chips) narrows the list by name,
-// side, level and the learner's stars. Each option shows how many openings it would leave, and the choice is kept in the URL
-// (?q=&mine=&side=&level=) so it survives Back and can be shared.
+// side, level and the learner's stars. Each option shows how many openings it would leave. Each
+// shelf shows its first PAGE matches, then "Show more" reveals the next batch in place (the rows
+// past it are rendered hidden, so every opening link stays in the static HTML). The choice is
+// kept in the URL (?q=&mine=&side=&level=&shown=) so it survives Back and can be shared; any
+// filter change folds the shelves back to their first batch.
 import { useEffect, useRef, useState } from "react";
 import { Search, Star, X } from "lucide-react";
 import { OpeningRow } from "@/components/openings/opening-row";
 import { RepertoirePanel } from "@/components/openings/repertoire-panel";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { repertoireSlugs, useProgress } from "@/lib/progress";
 import type { OpeningSummary } from "@/lib/summaries";
@@ -19,6 +23,9 @@ type Side = "all" | "white" | "black";
 
 const SIDES: readonly Side[] = ["all", "white", "black"];
 const LEVELS: readonly Level[] = ["all", "beginner", "intermediate"];
+const PAGE = 6; // openings per shelf before "Show more"
+// Shelf id -> how many matches it shows, only for shelves opened past the first batch.
+type Shown = Record<string, number>;
 
 const BLURB: Record<string, string> = {
     white: "Pick one to open with.",
@@ -45,7 +52,10 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     const [level, setLevel] = useState<Level>("all");
     const [mine, setMine] = useState(false); // only the learner's starred openings
     const [query, setQuery] = useState("");
+    const [shown, setShown] = useState<Shown>({});
     const [stuck, setStuck] = useState(false); // the toolbar is pinned under the header
+    const list = useRef<HTMLDivElement>(null);
+    const focusSlug = useRef<string | null>(null); // the first row a "Show more" revealed
     const sentinel = useRef<HTMLDivElement>(null);
     const searchBox = useRef<HTMLInputElement>(null);
     const all = shelves.flatMap((s) => s.items);
@@ -60,7 +70,27 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
         if (l && LEVELS.includes(l)) setLevel(l);
         if (q.get("mine") === "1") setMine(true);
         setQuery(q.get("q") ?? "");
+        // ?shown=white:12,d4:18. Unknown shelves and junk are ignored; counts round up to a
+        // whole batch.
+        const ids = new Set(shelves.map((sh) => sh.id));
+        const open: Shown = {};
+        for (const part of (q.get("shown") ?? "").split(",")) {
+            const [id, n] = part.split(":");
+            const count = Number(n);
+            if (id && ids.has(id) && Number.isInteger(count) && count > PAGE)
+                open[id] = Math.ceil(count / PAGE) * PAGE;
+        }
+        setShown(open);
+        // Read once, after mount: the shelves never change on this static page.
     }, []);
+
+    // After "Show more", move focus to the first newly revealed opening.
+    useEffect(() => {
+        const slug = focusSlug.current;
+        if (!slug) return;
+        focusSlug.current = null;
+        list.current?.querySelector<HTMLElement>(`[data-slug="${slug}"] a`)?.focus();
+    }, [shown]);
 
     // The toolbar gets its bottom border only once it is stuck (64px is the header's height).
     useEffect(() => {
@@ -86,21 +116,36 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
         return () => window.removeEventListener("keydown", onKey);
     }, []);
 
-    function update(next: { side?: Side; level?: Level; mine?: boolean; query?: string }) {
+    function update(next: {
+        side?: Side;
+        level?: Level;
+        mine?: boolean;
+        query?: string;
+        shown?: Shown;
+    }) {
         const s = next.side ?? side;
         const l = next.level ?? level;
         const m = next.mine ?? mine;
         const text = next.query ?? query;
+        // A filter change folds every shelf back to its first batch.
+        const open = next.shown ?? {};
         setSide(s);
         setLevel(l);
         setMine(m);
         setQuery(text);
+        setShown(open);
         const q = new URLSearchParams();
         if (text.trim()) q.set("q", text.trim());
         if (m) q.set("mine", "1");
         if (s !== "all") q.set("side", s);
         if (l !== "all") q.set("level", l);
-        const search = q.toString();
+        const opened = Object.entries(open)
+            .filter(([, n]) => n > PAGE)
+            .map(([id, n]) => `${id}:${n}`);
+        if (opened.length) q.set("shown", opened.join(","));
+        // ":" and "," are legal in a query string; leaving them unescaped keeps ?shown=white:12
+        // readable. URLSearchParams decodes either form.
+        const search = q.toString().replace(/%3A/g, ":").replace(/%2C/g, ",");
         window.history.replaceState(null, "", search ? `?${search}` : window.location.pathname);
     }
 
@@ -108,7 +153,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
     const count = (s: Side, l: Level, m = mine) =>
         all.filter((o) => sideOk(o, s) && levelOk(o, l) && mineOk(o, m) && queryOk(o, query))
             .length;
-    const shown = count(side, level);
+    const matches = count(side, level);
     const filtered = side !== "all" || level !== "all" || mine || query.trim() !== "";
     // The White shelf holds White's openings; the other two are Black's replies.
     const visibleShelves = shelves.filter(
@@ -203,7 +248,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
             <p className="mt-2 flex min-h-8 flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
                 <span aria-live="polite">
                     {filtered
-                        ? `Showing ${shown} of ${all.length} openings.`
+                        ? `Showing ${matches} of ${all.length} openings.`
                         : `${all.length} openings.`}
                 </span>
                 {filtered && (
@@ -219,48 +264,86 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                 )}
             </p>
 
-            {visibleShelves.map((shelf) => {
-                const items = shelf.items.filter(
-                    (o) => levelOk(o, level) && mineOk(o, mine) && queryOk(o, query),
-                );
-                // While searching, shelves without a match are left out.
-                if (query.trim() && items.length === 0) return null;
-                return (
-                    <section key={shelf.id} className="mt-10" aria-labelledby={`shelf-${shelf.id}`}>
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-3">
-                            <h2 id={`shelf-${shelf.id}`} className="font-display text-3xl">
-                                {shelf.title}
-                            </h2>
-                            <p className="text-sm text-muted-foreground">{BLURB[shelf.id]}</p>
-                        </div>
-                        {items.length > 0 ? (
-                            <ul className="mt-2 divide-y divide-border">
-                                {items.map((o) => (
-                                    <li key={o.slug}>
-                                        <OpeningRow opening={o} />
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="mt-4 text-muted-foreground">
-                                {mine
-                                    ? "You haven't starred an opening here yet."
-                                    : `No ${level} openings here yet.`}{" "}
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        mine ? update({ mine: false }) : update({ level: "all" })
-                                    }
-                                    className="rounded text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                >
-                                    {mine ? "Show all openings" : "Show every level"}
-                                </button>
-                            </p>
-                        )}
-                    </section>
-                );
-            })}
-            {query.trim() && shown === 0 && (
+            <div ref={list}>
+                {visibleShelves.map((shelf) => {
+                    const items = shelf.items.filter(
+                        (o) => levelOk(o, level) && mineOk(o, mine) && queryOk(o, query),
+                    );
+                    // While searching, shelves without a match are left out.
+                    if (query.trim() && items.length === 0) return null;
+                    const limit = shown[shelf.id] ?? PAGE;
+                    const left = items.length - limit;
+                    return (
+                        <section
+                            key={shelf.id}
+                            className="mt-10"
+                            aria-labelledby={`shelf-${shelf.id}`}
+                        >
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-3">
+                                <h2 id={`shelf-${shelf.id}`} className="font-display text-3xl">
+                                    {shelf.title}
+                                </h2>
+                                <p className="text-sm text-muted-foreground">{BLURB[shelf.id]}</p>
+                            </div>
+                            {items.length > 0 ? (
+                                <>
+                                    <ul className="mt-2 divide-y divide-border">
+                                        {items.map((o, i) => (
+                                            <li key={o.slug} data-slug={o.slug} hidden={i >= limit}>
+                                                <OpeningRow opening={o} />
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    {left > 0 && (
+                                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 pl-3">
+                                            <Button
+                                                variant="secondary"
+                                                size="sm"
+                                                onClick={() => {
+                                                    focusSlug.current = items[limit]!.slug;
+                                                    update({
+                                                        shown: {
+                                                            ...shown,
+                                                            [shelf.id]: limit + PAGE,
+                                                        },
+                                                    });
+                                                }}
+                                            >
+                                                {left > PAGE
+                                                    ? `Show ${PAGE} more`
+                                                    : left === 1
+                                                      ? "Show the last one"
+                                                      : `Show the last ${left}`}
+                                            </Button>
+                                            <span className="text-sm tabular-nums text-faint-foreground">
+                                                {limit} of {items.length} shown
+                                            </span>
+                                        </div>
+                                    )}
+                                </>
+                            ) : (
+                                <p className="mt-4 text-muted-foreground">
+                                    {mine
+                                        ? "You haven't starred an opening here yet."
+                                        : `No ${level} openings here yet.`}{" "}
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            mine
+                                                ? update({ mine: false })
+                                                : update({ level: "all" })
+                                        }
+                                        className="rounded text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        {mine ? "Show all openings" : "Show every level"}
+                                    </button>
+                                </p>
+                            )}
+                        </section>
+                    );
+                })}
+            </div>
+            {query.trim() && matches === 0 && (
                 <p className="mt-10 text-muted-foreground">
                     No opening or line matches “{query.trim()}”.{" "}
                     <button
