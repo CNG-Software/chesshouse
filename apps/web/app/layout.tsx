@@ -4,6 +4,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { PwaRegister } from "@/components/pwa-register";
 import { SiteHeader } from "@/components/site-header";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE_OPEN_GRAPH } from "@/lib/share";
 import { DEFAULT_MODE, MODE_BACKGROUND, THEME_BOOT_SCRIPT } from "@/lib/theme-config";
 import "./globals.css";
 
@@ -18,6 +19,13 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
+    // Share cards and canonical URLs need absolute URLs. Vercel sets this at build time to the
+    // production domain (the custom domain once there is one); see .env.example.
+    metadataBase: new URL(
+        process.env.VERCEL_PROJECT_PRODUCTION_URL
+            ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+            : `http://localhost:${process.env.PORT ?? 3000}`,
+    ),
     applicationName: "Chesshouse",
     title: { default: "Chesshouse: chess openings, explained", template: "%s | Chesshouse" },
     description:
@@ -27,6 +35,12 @@ export const metadata: Metadata = {
     appleWebApp: { capable: true, title: "Chesshouse", statusBarStyle: "black-translucent" },
     // Next 16 emits only the standard mobile-web-app-capable; older iOS needs the Apple name.
     other: { "apple-mobile-web-app-capable": "yes" },
+    // Pages without their own share metadata (the landing page, review) keep these and the
+    // site card from app/opengraph-image.tsx. A page that sets openGraph goes through
+    // lib/share.ts, which repeats them. Twitter falls back to the Open Graph title, description
+    // and image.
+    openGraph: { ...SITE_OPEN_GRAPH },
+    twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

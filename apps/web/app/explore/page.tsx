@@ -2,10 +2,19 @@ import type { Metadata } from "next";
 import { openings } from "@chesshouse/openings";
 import { epdOf } from "@chesshouse/shared/chess";
 import { ExploreView, type CourseHit } from "@/components/explore/explore-view";
+import { ogAlt, shareMetadata } from "@/lib/share";
+
+const description = "Play moves or search to find any named chess opening.";
 
 export const metadata: Metadata = {
     title: "Explore",
-    description: "Play moves or search to find any named chess opening.",
+    description,
+    ...shareMetadata({
+        title: "Explore",
+        description,
+        path: "/explore",
+        image: { path: "/opengraph-image", alt: ogAlt.site },
+    }),
 };
 
 export default function ExplorePage() {

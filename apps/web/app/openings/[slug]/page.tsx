@@ -7,6 +7,7 @@ import { MiniBoard } from "@/components/board/mini-board";
 import { StarButton } from "@/components/openings/star-button";
 import { MoveLine } from "@/components/figurine";
 import { LineList } from "@/components/openings/line-list";
+import { ogAlt, shareMetadata } from "@/lib/share";
 import { summarize } from "@/lib/summaries";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -18,7 +19,18 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const o = getOpening((await params).slug);
-    return o ? { title: `${o.name}`, description: o.summary } : {};
+    if (!o) return {};
+    const path = `/openings/${o.slug}`;
+    return {
+        title: o.name,
+        description: o.summary,
+        ...shareMetadata({
+            title: o.name,
+            description: o.summary,
+            path,
+            image: { path: `${path}/opengraph-image`, alt: ogAlt.opening(o) },
+        }),
+    };
 }
 
 export default async function OpeningPage({ params }: Params) {

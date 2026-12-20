@@ -37,6 +37,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - **Progress**: browser localStorage behind `lib/progress.ts`, always. When signed in, it is also synced to Supabase (local-first; merged line by line on sign-in).
 - **Accounts** (optional): Supabase Auth, email magic link (PKCE), entirely in the browser so every page stays static. Tables `line_progress` and `learner` in `supabase/migrations/`, RLS own-rows-only. Without the two `NEXT_PUBLIC_SUPABASE_*` env vars the site is guest-only and works exactly the same.
 - **PWA**: installable and offline. `app/manifest.ts`, icons drawn with `next/og` (`app/icon.tsx`, `app/apple-icon.tsx`, `app/icons/[name]/`, shared code in `lib/app-icon.tsx`), and a hand-written service worker, `public/sw.js` (no dependency). Visited pages and the starred openings (every line) work offline; anything else shows `/offline`. `lib/pwa.ts` is the only module that talks to the worker or the install prompt; the install option is in the Board and theme dialog. **Bump `VERSION` in `sw.js` whenever its logic changes.** The worker registers only in production builds.
+- **Share previews**: Open Graph cards (1200×630) drawn at build with `next/og` in the Dark, Walnut and Classic look, through `opengraph-image.tsx` routes for the site, each opening, and each line's learn and drill pages. Every page's share metadata goes through `lib/share.ts` (`shareMetadata`; Next replaces a parent's whole `openGraph`, image included, so pages list their card explicitly). Bump `OG_VERSION` there when the cards' look changes. Fonts are vendored WOFFs in `apps/web/assets/og/` (OFL).
 - **Later**: move statistics or an engine in Phase D, after a licence decision.
 
 ## Repository conventions
@@ -111,6 +112,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `theme-config.ts` (appearance, board and piece-set lists, boot script) and `theme.ts` (runtime switching).
         - `opening-lines.ts`: fetches lessons on demand (`useOpeningLines`).
         - `pwa.ts`: THE service-worker and install-prompt module. `app-icon.tsx`: the app icon drawing (server only).
+        - `share.ts`: share metadata, card size and alt text (data-free). `og-card.tsx` and `og-board.tsx`: the share cards (server only; only the `opengraph-image` routes import them).
         - `nav.ts`: the three sections, shared by the header and the bottom tab bar.
         - `use-now.ts`.
     - `packages/openings/`:
@@ -123,7 +125,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `src/keys.ts`: data-free.
     - `packages/shared/src/chess.ts`
     - `scripts/check-*`: the gates (see Checks). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
-- **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None are needed today. Add a key there in the same commit that reads it.
+- **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None need setting by hand; `VERCEL_PROJECT_PRODUCTION_URL` comes from Vercel (and is listed in `turbo.json`'s build `env`, or strict env mode hides it). Add a key there in the same commit that reads it.
 - **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs five checks:
     - **`check-claude-md-size`**
     - **`check-openings`**:

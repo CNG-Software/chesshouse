@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { getLine, openings } from "@chesshouse/openings";
 import { LearnView } from "@/components/lesson/learn-view";
+import { ogAlt, shareMetadata } from "@/lib/share";
 
 type Params = { params: Promise<{ slug: string; line: string }> };
 
@@ -13,9 +14,23 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-    const { slug, line } = await params;
-    const found = getLine(slug, line);
-    return found ? { title: `Learn: ${found.opening.name}, ${found.line.name}` } : {};
+    const { slug, line: lineId } = await params;
+    const found = getLine(slug, lineId);
+    if (!found) return {};
+    const { opening, line } = found;
+    const title = `Learn: ${opening.name}, ${line.name}`;
+    const description = `Learn the ${opening.name}, ${line.name}, move by move, with the reason for every move.`;
+    const path = `/openings/${opening.slug}/${line.id}/learn`;
+    return {
+        title,
+        description,
+        ...shareMetadata({
+            title,
+            description,
+            path,
+            image: { path: `${path}/opengraph-image`, alt: ogAlt.line(opening, line) },
+        }),
+    };
 }
 
 export default async function Page({ params }: Params) {

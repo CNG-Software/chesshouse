@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
 import { Repertoire } from "@/components/openings/repertoire";
+import { ogAlt, shareMetadata } from "@/lib/share";
 import { allSummaries, shelves } from "@/lib/summaries";
+
+const description = "Modern chess openings for White and Black, taught move by move.";
 
 export const metadata: Metadata = {
     title: "Openings",
-    description: "Modern chess openings for White and Black, taught move by move.",
+    description,
+    ...shareMetadata({
+        title: "Openings",
+        description,
+        path: "/openings",
+        image: { path: "/opengraph-image", alt: ogAlt.site },
+    }),
 };
 
 export default function OpeningsPage() {

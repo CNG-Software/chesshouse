@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getOpening, openings } from "@chesshouse/openings";
 import { MiniBoard } from "@/components/board/mini-board";
@@ -5,6 +6,13 @@ import { TeachingBoard } from "@/components/landing/teaching-board";
 import { WelcomeBack } from "@/components/landing/welcome-back";
 import { Button } from "@/components/ui/button";
 import { allSummaries, shelves } from "@/lib/summaries";
+
+// The site's own address, for share previews. The title, description and card come from the
+// root layout and app/opengraph-image.tsx (this segment's own image, so it isn't lost).
+export const metadata: Metadata = {
+    alternates: { canonical: "/" },
+    openGraph: { siteName: "Chesshouse", type: "website", locale: "en_GB", url: "/" },
+};
 
 export default function Home() {
     const italian = getOpening("italian-game")!;

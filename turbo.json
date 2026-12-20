@@ -4,6 +4,7 @@
         "build": {
             "dependsOn": ["^build"],
             "inputs": ["$TURBO_DEFAULT$", "content/**", "data/**"],
+            "env": ["VERCEL_PROJECT_PRODUCTION_URL"],
             "outputs": [".next/**", "!.next/cache/**", "dist/**", "generated/**"]
         },
         "typecheck": {
