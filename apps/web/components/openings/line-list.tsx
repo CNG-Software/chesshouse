@@ -23,14 +23,14 @@ export function LineList({
     const now = useNow();
 
     return (
-        <ul className="mt-3 divide-y divide-border">
+        <ul className="card-group mt-3 divide-y divide-border">
             {lines.map((l) => {
                 const p = progress.lines[lineKey(slug, l.id)];
                 const status = now ? statusOf(p, now) : null;
                 const learned = Boolean(p?.learnedAt);
                 const trouble = Object.keys(p?.trouble?.spots ?? {}).length;
                 return (
-                    <li key={l.id} className="py-6">
+                    <li key={l.id} className="py-6 max-sm:px-4 max-sm:py-5">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                             <h3 className="font-display text-2xl">{l.name}</h3>
                             <span className="flex flex-wrap items-baseline gap-x-3">

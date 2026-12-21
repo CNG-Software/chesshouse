@@ -19,7 +19,7 @@ export function BoardFrame({
     className?: string;
 }) {
     return (
-        <div className={cn("w-full rounded-[4px] shadow-board", className)}>
+        <div data-board-frame className={cn("w-full rounded-[4px] shadow-board", className)}>
             <div className="aspect-square w-full">{children}</div>
         </div>
     );

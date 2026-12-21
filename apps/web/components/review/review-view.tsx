@@ -156,14 +156,17 @@ function TroubleSpots({ progress, names }: { progress: ProgressState; names: Lin
                 Moves you've missed. Practise each from a few moves earlier; two clean runs clear
                 it.
             </p>
-            <ul className="mt-4 divide-y divide-border border-y border-border">
+            <ul className="card-group mt-4 divide-y divide-border border-y border-border">
                 {spots.map(({ key, ply, mark }) => {
                     const l = names[key]!;
                     // ply indexes line.steps, which start at White's first move.
                     const number = `${Math.floor(ply / 2) + 1}${ply % 2 === 0 ? "." : "..."}`;
                     const label = `${number}${mark.san}, ${l.openingName}: ${l.lineName}`;
                     return (
-                        <li key={`${key}:${ply}`} className="flex items-center gap-4 py-3">
+                        <li
+                            key={`${key}:${ply}`}
+                            className="flex items-center gap-4 py-3 max-sm:px-4"
+                        >
                             <div className="min-w-0 flex-1">
                                 <p className="font-serif text-lg leading-snug">
                                     <span className="whitespace-nowrap">

@@ -20,7 +20,10 @@ export function SiteHeader() {
     const due = now ? dueKeys(progress, now).length : 0;
 
     return (
-        <header className="sticky top-0 z-40 border-b border-border bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <header
+            data-app-chrome
+            className="sticky top-0 z-40 border-b border-border bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur max-sm:bg-background/75 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150"
+        >
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
                 <Wordmark />
                 <div className="flex items-center gap-0.5 text-sm sm:gap-1">

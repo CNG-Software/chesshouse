@@ -275,6 +275,9 @@
     html {
         /* The scrollbar thumb sits about one ladder step (secondary) above the page. */
         scrollbar-color: color-mix(in oklab, var(--foreground) 16%, var(--background)) transparent;
+        /* iOS rubber-band scrolling shows the html background: keep it the page colour. */
+        background-color: var(--background);
+        -webkit-tap-highlight-color: transparent;
     }
     body {
         @apply bg-background text-foreground font-sans antialiased;
@@ -295,6 +298,29 @@
         /* Opaque, so foreground text keeps its contrast on any surface. */
         background-color: color-mix(in oklab, var(--primary) 30%, var(--background));
         color: var(--foreground);
+    }
+}
+
+/* Touch screens behave like an app: no scrollbars on inner scrollers (the chips row, the move
+   list, dialogs), and no text selection or long-press menu on controls and the board.
+   Explanations and other text stay selectable. The page's own scroll indicator is drawn by
+   the system: CSS can't hide it, the iOS app turns it off natively (apps/ios). */
+@layer base {
+    @media (pointer: coarse) {
+        * {
+            scrollbar-width: none;
+        }
+        *::-webkit-scrollbar {
+            display: none;
+        }
+        button,
+        a,
+        [data-app-chrome],
+        [data-board-frame] {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
     }
 }
 
@@ -323,6 +349,31 @@
     );
     @media (width >= 64rem) {
         max-width: 34rem;
+    }
+}
+
+/* Phones: a press-down response on tap, like a native control. It answers the user, so it's
+   allowed (Motion rule); reduced motion turns it off. Phone-only by itself: use plain `press`
+   (in testing, a max-sm: prefix on it changed the desktop layout). */
+@utility press {
+    @media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+        transition-property: transform, color, background-color, border-color;
+        transition-duration: 120ms;
+        &:active {
+            transform: scale(0.97);
+        }
+    }
+}
+
+/* Phones: a list's rows grouped in one rounded card, like iOS Settings. They stay rows, with
+   their hairline dividers; rows inset their own padding. From sm up it does nothing. Flat: a
+   hairline border, no shadow. */
+@utility card-group {
+    @media (width < 40rem) {
+        border-radius: 1rem;
+        border: 1px solid var(--border);
+        background-color: var(--card);
+        overflow: hidden;
     }
 }
 

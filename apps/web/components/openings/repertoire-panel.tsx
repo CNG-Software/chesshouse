@@ -39,7 +39,7 @@ export function RepertoirePanel({ shelves }: { shelves: Shelf[] }) {
     return (
         <section
             aria-labelledby="my-repertoire"
-            className="mt-10 animate-fade-in rounded-lg border border-border bg-card p-5"
+            className="mt-10 animate-fade-in rounded-lg border border-border bg-card p-5 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0"
         >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 id="my-repertoire" className="font-display text-2xl">
@@ -54,21 +54,26 @@ export function RepertoirePanel({ shelves }: { shelves: Shelf[] }) {
             <dl className="mt-4 grid gap-4 sm:grid-cols-3">
                 {slots.map((slot) => (
                     <div key={slot.id}>
-                        <dt className="text-sm text-muted-foreground">{SLOT[slot.id]}</dt>
-                        <dd className="mt-1">
+                        <dt className="text-sm text-muted-foreground max-sm:px-1">
+                            {SLOT[slot.id]}
+                        </dt>
+                        <dd className="mt-1 max-sm:mt-1.5">
                             {slot.picked.length === 0 ? (
-                                <span className="text-sm text-muted-foreground">
+                                <span className="text-sm text-muted-foreground max-sm:px-1">
                                     Star an opening below to add it.
                                 </span>
                             ) : (
-                                <ul className="grid gap-1">
+                                <ul className="card-group grid gap-1 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
                                     {slot.picked.map((o) => {
                                         const due = openingProgress(o, progress, now).due;
                                         return (
-                                            <li key={o.slug}>
+                                            <li
+                                                key={o.slug}
+                                                className="max-sm:flex max-sm:items-center max-sm:pr-4 max-sm:has-[a:active]:bg-muted"
+                                            >
                                                 <Link
                                                     href={`/openings/${o.slug}`}
-                                                    className="font-serif text-lg hover:text-primary"
+                                                    className="font-serif text-lg hover:text-primary max-sm:flex max-sm:min-h-12 max-sm:flex-1 max-sm:items-center max-sm:pl-4 max-sm:focus-visible:outline-none max-sm:focus-visible:ring-2 max-sm:focus-visible:ring-inset max-sm:focus-visible:ring-ring"
                                                 >
                                                     {o.name}
                                                 </Link>

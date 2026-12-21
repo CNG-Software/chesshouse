@@ -22,7 +22,7 @@ export function OpeningRow({ opening }: { opening: OpeningSummary }) {
         <div className="relative">
             <Link
                 href={`/openings/${opening.slug}`}
-                className="group grid grid-cols-[5.5rem_1fr] items-center gap-x-5 gap-y-1 rounded-lg py-4 pl-3 pr-12 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[6.5rem_1fr_auto]"
+                className="group grid grid-cols-[5.5rem_1fr] items-center gap-x-5 gap-y-1 rounded-lg py-4 pl-3 pr-12 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring press max-sm:gap-x-4 max-sm:rounded-none max-sm:pl-4 max-sm:pr-14 max-sm:focus-visible:ring-inset max-sm:active:bg-muted sm:grid-cols-[6.5rem_1fr_auto]"
             >
                 <MiniBoard
                     fen={opening.key.fen}
@@ -42,7 +42,7 @@ export function OpeningRow({ opening }: { opening: OpeningSummary }) {
                         {firstSentence}
                     </p>
                 </div>
-                <div className="col-start-2 flex items-center gap-3 text-sm text-muted-foreground sm:col-start-3 sm:flex-col sm:items-end sm:gap-1">
+                <div className="col-start-2 flex items-center gap-3 text-sm text-muted-foreground max-sm:flex-col max-sm:items-start max-sm:gap-0.5 sm:col-start-3 sm:flex-col sm:items-end sm:gap-1">
                     <span>{lineCount(opening)}</span>
                     <span className={p && p.due > 0 ? "text-primary" : undefined}>
                         {!p || p.drilled === 0
@@ -56,7 +56,7 @@ export function OpeningRow({ opening }: { opening: OpeningSummary }) {
             <StarButton
                 slug={opening.slug}
                 name={opening.name}
-                className="absolute right-2 top-3 sm:top-1/2 sm:-translate-y-1/2"
+                className="absolute right-2 top-3 max-sm:right-1.5 max-sm:top-2 max-sm:size-11 sm:top-1/2 sm:-translate-y-1/2"
             />
         </div>
     );

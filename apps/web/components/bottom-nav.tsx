@@ -18,8 +18,9 @@ export function BottomNav() {
 
     return (
         <nav
+            data-app-chrome
             aria-label="Sections"
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 sm:hidden"
         >
             <div className="grid h-14 grid-cols-3">
                 {NAV.map(({ href, label, icon: Icon }) => {
@@ -30,20 +31,22 @@ export function BottomNav() {
                             href={href}
                             aria-current={active ? "page" : undefined}
                             className={cn(
-                                "flex flex-col items-center justify-center gap-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                                "press flex flex-col items-center justify-center gap-0.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                                 active
                                     ? "font-medium text-foreground"
                                     : "text-muted-foreground hover:text-foreground",
                             )}
                         >
-                            <span className="relative">
-                                <Icon
-                                    aria-hidden
-                                    className={cn("size-5", active && "text-primary")}
-                                />
+                            <span
+                                className={cn(
+                                    "relative grid h-8 w-14 place-items-center rounded-full transition-colors",
+                                    active && "bg-primary/15 text-primary",
+                                )}
+                            >
+                                <Icon aria-hidden className="size-5" />
                                 {href === "/review" && due > 0 && (
                                     <span
-                                        className="absolute -right-3 -top-1.5 inline-grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground"
+                                        className="absolute -top-0.5 right-1 inline-grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground"
                                         aria-hidden
                                     >
                                         {due}

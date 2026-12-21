@@ -187,7 +187,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                         value={query}
                         onChange={(e) => update({ query: e.target.value })}
                         placeholder="Find an opening or line"
-                        className="peer h-9 pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+                        className="peer h-9 pl-9 pr-9 max-sm:h-11 [&::-webkit-search-cancel-button]:hidden"
                     />
                     {query ? (
                         <button
@@ -208,7 +208,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                     )}
                 </label>
                 {/* On phones the chips stay on one row that scrolls sideways. */}
-                <div className="-mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
+                <div className="-mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 [scrollbar-width:none] max-sm:snap-x max-sm:scroll-px-4 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0">
                     <ChipGroup label="Play as">
                         {(["white", "black"] as const).map((s) => (
                             <FilterChip
@@ -281,7 +281,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                             className="mt-10"
                             aria-labelledby={`shelf-${shelf.id}`}
                         >
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-3">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border pb-3 max-sm:border-b-0 max-sm:px-1 max-sm:pb-0">
                                 <h2 id={`shelf-${shelf.id}`} className="font-display text-3xl">
                                     {shelf.title}
                                 </h2>
@@ -289,7 +289,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                             </div>
                             {items.length > 0 ? (
                                 <>
-                                    <ul className="mt-2 divide-y divide-border">
+                                    <ul className="card-group mt-2 divide-y divide-border max-sm:mt-3 max-sm:[&>:has(+[hidden])]:border-b-0">
                                         {items.map((o, i) => (
                                             <li key={o.slug} data-slug={o.slug} hidden={i >= limit}>
                                                 <OpeningRow opening={o} />
@@ -297,7 +297,7 @@ export function Repertoire({ shelves }: { shelves: Shelf[] }) {
                                         ))}
                                     </ul>
                                     {left > 0 && (
-                                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 pl-3">
+                                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 pl-3 max-sm:pl-1">
                                             <Button
                                                 variant="secondary"
                                                 size="sm"
@@ -368,7 +368,7 @@ function ChipGroup({ label, children }: { label: string; children: React.ReactNo
         <div
             role="group"
             aria-label={label}
-            className="inline-flex shrink-0 divide-x divide-border overflow-hidden rounded-full border border-border bg-card"
+            className="inline-flex shrink-0 divide-x divide-border overflow-hidden rounded-full border border-border bg-card max-sm:snap-start"
         >
             {children}
         </div>
@@ -397,11 +397,11 @@ function FilterChip({
             disabled={empty}
             onClick={onClick}
             className={cn(
-                "flex h-9 select-none items-center gap-1.5 whitespace-nowrap px-3.5 text-sm transition-colors",
+                "flex h-9 select-none items-center gap-1.5 whitespace-nowrap px-3.5 text-sm transition-colors press max-sm:h-11",
                 "focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 pressed
                     ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground max-sm:active:bg-muted",
                 empty &&
                     "cursor-not-allowed text-faint-foreground hover:bg-transparent hover:text-faint-foreground [&>[aria-hidden]]:opacity-50",
             )}
