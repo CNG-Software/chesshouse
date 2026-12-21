@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sendSignInLink, useAccount } from "@/lib/account";
+import { isNativeApp } from "@/lib/native";
 
 // Only same-site paths, so the link can't be used to send people elsewhere.
 export function safeNext(raw: string | null): string {
@@ -18,10 +19,22 @@ export function SignInForm() {
     const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
     const [error, setError] = useState<string | null>(null);
     const [next, setNext] = useState("/");
+    // Inside the iOS app the email link opens Safari, which can't finish this app's sign-in.
+    const [native, setNative] = useState(false);
 
     useEffect(() => {
         setNext(safeNext(new URLSearchParams(window.location.search).get("next")));
+        setNative(isNativeApp());
     }, []);
+
+    if (native && account.status !== "signed-in") {
+        return (
+            <p className="mt-8 text-muted-foreground">
+                Signing in isn&apos;t available in the iPhone app yet. Your progress is saved on
+                this phone.
+            </p>
+        );
+    }
 
     if (account.status === "disabled") {
         return (

@@ -27,6 +27,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 
 - **Monorepo**: pnpm workspaces + Turborepo:
     - `apps/web`: the site.
+    - `apps/ios`: the iOS app, a Capacitor shell (no build or typecheck task; Turbo and CI skip it).
     - `packages/openings`: content, the content build and the Lichess catalog.
     - `packages/shared`: the chess.js wrapper.
 - **Web**: Next.js (App Router) + React 19 + TypeScript (strict) + Tailwind v4 + shadcn/ui (`apps/web/components.json`). Every opening and line page is **statically generated** at build time. Hosted on Vercel.
@@ -38,6 +39,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - **Accounts** (optional): Supabase Auth, email magic link (PKCE), entirely in the browser so every page stays static. Tables `line_progress` and `learner` in `supabase/migrations/`, RLS own-rows-only. Without the two `NEXT_PUBLIC_SUPABASE_*` env vars the site is guest-only and works exactly the same.
 - **PWA**: installable and offline. `app/manifest.ts`, icons drawn with `next/og` (`app/icon.tsx`, `app/apple-icon.tsx`, `app/icons/[name]/`, shared code in `lib/app-icon.tsx`), and a hand-written service worker, `public/sw.js` (no dependency). Visited pages and the starred openings (every line) work offline; anything else shows `/offline`. `lib/pwa.ts` is the only module that talks to the worker or the install prompt; the install option is in the Board and theme dialog. **Bump `VERSION` in `sw.js` whenever its logic changes.** The worker registers only in production builds.
 - **Share previews**: Open Graph cards (1200×630) drawn at build with `next/og` in the Dark, Walnut and Classic look, through `opengraph-image.tsx` routes for the site, each opening, and each line's learn and drill pages. Every page's share metadata goes through `lib/share.ts` (`shareMetadata`; Next replaces a parent's whole `openGraph`, image included, so pages list their card explicitly). Bump `OG_VERSION` there when the cards' look changes. Fonts are vendored WOFFs in `apps/web/assets/og/` (OFL).
+- **iOS app** (`apps/ios`): Capacitor 9 (MIT) around a web view that loads the **live site**, so a deploy updates the app; `www/` is only the can't-connect page. `WKAppBoundDomains` in `Info.plist` plus `limitsNavigationsToAppBoundDomains` let the service worker run inside the app. `lib/native.ts` is the only web module that knows about the shell: it reads `window.Capacitor` and calls plugins through `window.Capacitor.Plugins`, so `apps/web` imports no `@capacitor/*` package. Run `pnpm --filter @chesshouse/ios sync` after every `pnpm install` and after changing `capacitor.config.ts` or plugins (it writes git-ignored files Xcode needs). Never commit a `DEVELOPMENT_TEAM` Xcode adds. Steps for running it on a phone: `apps/ios/README.md`.
 - **Later**: move statistics or an engine in Phase D, after a licence decision.
 
 ## Repository conventions
@@ -111,6 +113,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `sound.ts`: THE sound module.
         - `theme-config.ts` (appearance, board and piece-set lists, boot script) and `theme.ts` (runtime switching).
         - `opening-lines.ts`: fetches lessons on demand (`useOpeningLines`).
+        - `native.ts`: THE native-app module (inside the iOS shell: `isNativeApp`, the status bar).
         - `pwa.ts`: THE service-worker and install-prompt module. `app-icon.tsx`: the app icon drawing (server only).
         - `share.ts`: share metadata, card size and alt text (data-free). `og-card.tsx` and `og-board.tsx`: the share cards (server only; only the `opengraph-image` routes import them).
         - `nav.ts`: the three sections, shared by the header and the bottom tab bar.

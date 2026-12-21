@@ -13,6 +13,8 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 - [x] Browser playthrough at desktop width and 375px
 - [x] Phones: bottom tab bar, lesson screens that fit one screen, 44px tap targets
 - [x] Installable PWA: manifest, icons, offline for visited pages and starred openings
+- [x] iOS app shell (Capacitor, live site), builds and runs in the simulator
+- [ ] iOS app on the owner's iPhone (free Apple ID); sign-in inside the app (6-digit code or universal links); App Store needs: paid account, account deletion, privacy policy and labels, native features (guideline 4.2)
 - [ ] Real-device check after deploy: Android install, iPhone Add to Home Screen (full screen, header clear of the status bar), offline drill
 - [ ] CI green on GitHub (no database step any more)
 
