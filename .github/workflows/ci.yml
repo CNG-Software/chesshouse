@@ -2,6 +2,7 @@ name: CI
 
 on:
     push:
+        branches: ["**"]
     pull_request:
 
 jobs:
@@ -62,3 +63,34 @@ jobs:
                   xcodebuild -project apps/ios/Chesshouse.xcodeproj -scheme Chesshouse \
                       -destination "platform=iOS Simulator,id=$device" \
                       CODE_SIGNING_ALLOWED=NO test
+
+    # Branches: a push to any branch, once both jobs pass, is merged into dev and then main is
+    # fast-forwarded to it; a push to dev goes on to main (scripts/promote.sh). Pushes made with
+    # GITHUB_TOKEN don't start workflows, so this job's own pushes never trigger CI again.
+    promote:
+        needs: [checks, ios]
+        if: github.event_name == 'push' && github.ref_name != 'main' && !github.event.deleted
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        concurrency:
+            group: promote
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            # Only needed when dev had moved on and the merge commit must be checked.
+            - uses: pnpm/action-setup@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+
+            - name: Merge into dev and main
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+                  scripts/promote.sh "$GITHUB_REF_NAME" "$GITHUB_SHA"

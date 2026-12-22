@@ -161,10 +161,11 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - a user reads and writes only their own rows; anonymous visitors get nothing
         - it breaks a copy of the migrations on purpose (RLS off, an open read policy, a write without an owner check, anon access) and confirms each is caught
 
-    The CI `ios` job (macOS) also runs `generate` and `xcodebuild test`: the parity vectors, the board and the core flow.
+    The CI `ios` job (macOS) also runs `generate` and `xcodebuild test`: the parity vectors, the board and the core flow. When both pass on a push, the `promote` job merges it on (see Branches); a merge commit CI never tested is checked again before it's pushed.
 
     **"Done" means these passed, not that the code looks right.**
 
+- **Branches**: two long-lived branches, `dev` and `main`. A push to any other branch, once CI passes, is merged into `dev` and `main` is fast-forwarded to it by CI's `promote` job (`scripts/promote.sh`); a push to `dev` goes on to `main`. Never push to `main` directly. A conflict with `dev` fails the job: merge `dev` into your branch and push again.
 - **Commits**: a one-line lowercase subject. Reasoning for non-obvious choices goes in the commit body.
 - **Agents** (owner's standing request: **use teams of agents to help out**):
     - **Default to a team** for any feature or content change that touches more than a couple of files. Small, single-file fixes stay solo.
