@@ -6,14 +6,31 @@ on:
     pull_request:
 
 jobs:
+    # Whether this push or PR touches anything the iOS app is built or tested from
+    # (scripts/ios-changed.sh). macOS runners are scarce and cost about 10x Linux, so a
+    # website-only change doesn't wait for one.
+    changes:
+        runs-on: ubuntu-latest
+        outputs:
+            ios: ${{ steps.diff.outputs.ios }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - id: diff
+              env:
+                  BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+              run: echo "ios=$(scripts/ios-changed.sh "$BASE" "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+
     checks:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@v6
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: pnpm
@@ -31,13 +48,16 @@ jobs:
     # The native iOS app (apps/ios): its lessons, colours and pieces come from the website's
     # sources, and its learning rules must match progress.ts (the parity vectors).
     ios:
+        needs: changes
+        if: needs.changes.outputs.ios == 'true'
         runs-on: macos-26
+        timeout-minutes: 45
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@v6
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: pnpm
@@ -68,8 +88,14 @@ jobs:
     # fast-forwarded to it; a push to dev goes on to main (scripts/promote.sh). Pushes made with
     # GITHUB_TOKEN don't start workflows, so this job's own pushes never trigger CI again.
     promote:
-        needs: [checks, ios]
-        if: github.event_name == 'push' && github.ref_name != 'main' && !github.event.deleted
+        needs: [changes, checks, ios]
+        # The iOS job may be skipped because nothing of the app changed, never because the
+        # changes job failed, and never failed or cancelled itself.
+        if: >-
+            always() && github.event_name == 'push' && github.ref_name != 'main' &&
+            !github.event.deleted && needs.changes.result == 'success' &&
+            needs.checks.result == 'success' &&
+            (needs.ios.result == 'success' || needs.ios.result == 'skipped')
         runs-on: ubuntu-latest
         permissions:
             contents: write
@@ -77,14 +103,14 @@ jobs:
             group: promote
             cancel-in-progress: false
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   fetch-depth: 0
 
             # Only needed when dev had moved on and the merge commit must be checked.
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@v6
 
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: 24
                   cache: pnpm

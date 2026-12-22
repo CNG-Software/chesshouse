@@ -161,7 +161,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - a user reads and writes only their own rows; anonymous visitors get nothing
         - it breaks a copy of the migrations on purpose (RLS off, an open read policy, a write without an owner check, anon access) and confirms each is caught
 
-    The CI `ios` job (macOS) also runs `generate` and `xcodebuild test`: the parity vectors, the board and the core flow. When both pass on a push, the `promote` job merges it on (see Branches); a merge commit CI never tested is checked again before it's pushed.
+    The CI `ios` job (macOS) also runs `generate` and `xcodebuild test`: the parity vectors, the board and the core flow. It runs only when a change touches the app's inputs (the `changes` job, `scripts/ios-changed.sh`); when unsure, it runs. When both pass on a push, the `promote` job merges it on (see Branches); a merge commit CI never tested is checked again before it's pushed.
 
     **"Done" means these passed, not that the code looks right.**
 
