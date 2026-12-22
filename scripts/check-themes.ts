@@ -12,6 +12,11 @@
 //   - the translucent --border, composited over the page, is a visible hairline; --overlay (the
 //     dialog scrim) is translucent
 //   - MODE_BACKGROUND (the <meta name="theme-color"> hex) is close to each mode's --background
+//   - glass (the phone's floating tab bar and header): the Dark :root and the Light block each
+//     define --glass, --glass-border, --glass-edge and --glass-shadow themselves; --glass is
+//     translucent, and composited over every board's squares and over white and black pieces
+//     (also after the backdrop's saturate()), it keeps --foreground and --muted-foreground at
+//     4.5:1
 //   - boards: one block per BOARDS id (the default as ":root, [data-board=<id>]", first), each
 //     defining every BOARD_VARS entry; the squares read (>= 1.8:1) and the highlight is visibly
 //     different from both squares
@@ -117,13 +122,15 @@ function linearToOklab([r, g, b]: Rgb): Rgb {
 }
 const encode = (x: number) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
 const decode = (x: number) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
-// A translucent colour painted over an opaque one, in OKLab. The blend is done the way
-// browsers composite: in gamma-encoded sRGB (not linear light, not OKLab).
-function over(top: string, under: string): Rgb {
+// A translucent colour painted over an opaque linear-sRGB one, as linear sRGB. The blend is
+// done the way browsers composite: in gamma-encoded sRGB (not linear light, not OKLab).
+function blend(top: string, under: Rgb): Rgb {
     const a = alpha(top);
-    const [t, u] = [oklchToLinear(top).map(encode), oklchToLinear(under).map(encode)];
-    return linearToOklab(u.map((x, i) => decode(x + a * (t[i]! - x))) as Rgb);
+    const [t, u] = [oklchToLinear(top).map(encode), under.map(encode)];
+    return u.map((x, i) => decode(x + a * (t[i]! - x))) as Rgb;
 }
+// The same, in OKLab, over an oklch colour.
+const over = (top: string, under: string): Rgb => linearToOklab(blend(top, oklchToLinear(under)));
 const distance = (x: Rgb, y: Rgb) => Math.hypot(...x.map((v, i) => v - y[i]!));
 
 const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -157,15 +164,27 @@ const LADDER: [string, string, number][] = [
 // (light); a border at 3% alpha (0.02-0.03) fails.
 const BORDER_DELTA = 0.05;
 
+// Site rules: the plain :root block(s) (Dark) and every [data-theme] block; Light is its own
+// block(s) on top of :root. `light` and `lightOwn` are null when there is no light block.
+function siteModes(all: Rule[]) {
+    const siteRoot = all.filter((r) => r.selectors.length === 1 && r.selectors[0] === ":root");
+    const themed = all.filter((r) => attrIds(r, "theme").length > 0);
+    const root: Vars = new Map(siteRoot.flatMap((r) => [...r.vars]));
+    const lightRules = themed.filter((r) => attrIds(r, "theme").includes("light"));
+    const lightOwn: Vars | null = lightRules.length
+        ? new Map(lightRules.flatMap((r) => [...r.vars]))
+        : null;
+    const light = lightOwn ? new Map([...root, ...lightOwn]) : null;
+    return { siteRoot, themed, root, light, lightOwn };
+}
+
 export function checkModes(css: string): string[] {
     const errors: string[] = [];
     const all = rules(css);
     const boardVars = new Set<string>(BOARD_VARS);
 
-    // Site rules: the plain :root block(s) and every [data-theme] block.
-    const siteRoot = all.filter((r) => r.selectors.length === 1 && r.selectors[0] === ":root");
+    const { siteRoot, themed, root, light } = siteModes(all);
     if (siteRoot.length === 0) return ["globals.css has no site :root block"];
-    const themed = all.filter((r) => attrIds(r, "theme").length > 0);
     for (const r of [...siteRoot, ...themed]) {
         for (const name of r.vars.keys()) {
             if (boardVars.has(name)) {
@@ -184,11 +203,9 @@ export function checkModes(css: string): string[] {
         }
     }
 
-    const root: Vars = new Map(siteRoot.flatMap((r) => [...r.vars]));
-    const light = themed.filter((r) => attrIds(r, "theme").includes("light"));
     const modes: [ResolvedMode, Vars | null][] = [
         ["dark", root],
-        ["light", light.length ? new Map([...root, ...light.flatMap((r) => [...r.vars])]) : null],
+        ["light", light],
     ];
     for (const [mode, vars] of modes) {
         if (!vars) {
@@ -276,6 +293,114 @@ export function checkModes(css: string): string[] {
         }
     }
     return errors;
+}
+
+// --- Glass -------------------------------------------------------------------------------------
+
+// The phone's glass chrome floats over page content, chess boards included, so its labels
+// (--foreground active, --muted-foreground inactive) must read over the worst backdrop: any
+// board square, or a white or black piece. The blur only averages the backdrop, so a single
+// flat colour under it is the worst case; the glass utilities also saturate() the backdrop,
+// which is measured both ways (the CSS filter in gamma-encoded sRGB and in linear light).
+const GLASS_TOKENS = ["--glass", "--glass-border", "--glass-edge", "--glass-shadow"];
+const GLASS_LABELS = ["--foreground", "--muted-foreground"];
+const GLASS_SATURATE = 1.8; // saturate(180%) in the glass utilities in globals.css
+const PIECE_BACKDROPS: [string, Rgb][] = [
+    ["white", [1, 1, 1]],
+    ["black", [0, 0, 0]],
+];
+
+// The CSS saturate() matrix (Filter Effects), clamped, applied in `space`.
+function saturate(c: Rgb, s: number, space: "srgb" | "linear"): Rgb {
+    const x = space === "srgb" ? c.map(encode) : c;
+    const m = [
+        [0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s],
+        [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s],
+        [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s],
+    ];
+    const y = m.map((row) =>
+        Math.min(
+            1,
+            Math.max(
+                0,
+                row.reduce((sum, k, i) => sum + k * x[i]!, 0),
+            ),
+        ),
+    );
+    return (space === "srgb" ? y.map(decode) : y) as Rgb;
+}
+
+export function checkGlass(css: string): { errors: string[]; minimum: Record<string, number> } {
+    const errors: string[] = [];
+    const minimum: Record<string, number> = {};
+    const all = rules(css);
+    const { root, light, lightOwn } = siteModes(all);
+
+    // Every board's squares, as named backdrops (checkBoards reports a missing block).
+    const backdrops: [string, Rgb][] = [...PIECE_BACKDROPS];
+    const boardRules = all.filter((r) => attrIds(r, "board").length > 0);
+    for (const { id } of BOARDS) {
+        const vars: Vars = new Map(
+            boardRules.filter((r) => attrIds(r, "board").includes(id)).flatMap((r) => [...r.vars]),
+        );
+        for (const sq of ["--square-light", "--square-dark"]) {
+            if (!vars.has(sq)) continue;
+            try {
+                backdrops.push([`${id} ${sq}`, oklchToLinear(resolve(sq, vars))]);
+            } catch (e) {
+                errors.push(`glass: ${id}: ${(e as Error).message}`);
+            }
+        }
+    }
+
+    const modes: [ResolvedMode, Vars | null, Vars | null][] = [
+        ["dark", root, root],
+        ["light", light, lightOwn],
+    ];
+    for (const [mode, vars, own] of modes) {
+        if (!vars || !own) {
+            errors.push(`${mode}: no [data-theme="${mode}"] block for the glass tokens`);
+            continue;
+        }
+        // Light's glass differs from Dark's (white tint, ink hairline), so it may not inherit.
+        const missing = GLASS_TOKENS.filter((t) => !own.has(t));
+        for (const t of missing) {
+            errors.push(
+                `${mode}: ${t} is not defined in the ${mode === "dark" ? ":root" : '[data-theme="light"]'} block`,
+            );
+        }
+        if (missing.includes("--glass")) continue;
+        try {
+            const glass = resolve("--glass", vars);
+            if (alpha(glass) >= 1) {
+                errors.push(`${mode}: --glass must be translucent (oklch with / alpha < 1)`);
+            }
+            let worst = { ratio: Infinity, label: "", backdrop: "" };
+            for (const [name, under] of backdrops) {
+                const variants = [
+                    under,
+                    saturate(under, GLASS_SATURATE, "srgb"),
+                    saturate(under, GLASS_SATURATE, "linear"),
+                ];
+                for (const v of variants) {
+                    const tint = blend(glass, v);
+                    for (const label of GLASS_LABELS) {
+                        const r = contrast(oklchToLinear(resolve(label, vars)), tint);
+                        if (r < worst.ratio) worst = { ratio: r, label, backdrop: name };
+                    }
+                }
+            }
+            minimum[mode] = worst.ratio;
+            if (worst.ratio < 4.5) {
+                errors.push(
+                    `${mode}: ${worst.label} on --glass over ${worst.backdrop} is ${worst.ratio.toFixed(2)}:1 (needs 4.5:1; minimum over every board square and piece)`,
+                );
+            }
+        } catch (e) {
+            errors.push(`${mode}: ${(e as Error).message}`);
+        }
+    }
+    return { errors, minimum };
 }
 
 // --- Boards ---------------------------------------------------------------------------------------
@@ -460,6 +585,14 @@ report(
     checkModes(css),
     "dark and light: blocks, contrast, surface ladder, borders, overlay and theme-color",
 );
+const glass = checkGlass(css);
+const glassMin = Object.entries(glass.minimum)
+    .map(([mode, r]) => `${mode} ${r.toFixed(2)}:1`)
+    .join(", ");
+report(
+    glass.errors,
+    `glass: tokens, translucency, labels over every board and piece (minimum ${glassMin})`,
+);
 report(checkBoards(css), `${BOARDS.length} boards: blocks, variables, squares and highlight`);
 report(
     checkPieces(css, piecesCss, existsSync),
@@ -576,6 +709,31 @@ caught(
     "an opaque overlay",
     checkModes(inMode(true, "--overlay", "oklch(0.2 0.02 260)")),
     /light: --overlay must be translucent/,
+);
+caught(
+    "a too-clear glass in dark",
+    checkGlass(inMode(false, "--glass", "oklch(0.19 0.008 60 / 20%)")).errors,
+    /dark: --(muted-)?foreground on --glass over .*needs 4\.5:1/,
+);
+caught(
+    "a too-clear glass in light",
+    checkGlass(inMode(true, "--glass", "oklch(1 0 0 / 20%)")).errors,
+    /light: --(muted-)?foreground on --glass over .*needs 4\.5:1/,
+);
+caught(
+    "an opaque glass",
+    checkGlass(inMode(false, "--glass", "oklch(0.19 0.008 60)")).errors,
+    /dark: --glass must be translucent/,
+);
+caught(
+    "a light block that inherits --glass-edge",
+    checkGlass(swap(css, /(\[data-theme="light"\]\s*\{[^}]*?)--glass-edge:[^;]+;/, "$1")).errors,
+    /light: --glass-edge is not defined/,
+);
+caught(
+    "a missing dark --glass",
+    checkGlass(swap(css, /(:root\s*\{[^}]*?)--glass:[^;]+;/, "$1")).errors,
+    /dark: --glass is not defined/,
 );
 caught(
     "a missing light block",

@@ -5,6 +5,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { SPLASH_MS } from "@/lib/native-boot";
 import { useResolvedMode } from "@/lib/theme";
 
 type CapacitorGlobal = {
@@ -31,8 +32,14 @@ export function useNativeStatusBar(): void {
     const mode = useResolvedMode();
     useEffect(() => {
         if (!isNativeApp()) return;
-        void capacitor()
-            ?.Plugins?.StatusBar?.setStyle?.({ style: mode === "dark" ? "DARK" : "LIGHT" })
-            .catch(() => {});
+        const apply = () =>
+            void capacitor()
+                ?.Plugins?.StatusBar?.setStyle?.({ style: mode === "dark" ? "DARK" : "LIGHT" })
+                .catch(() => {});
+        // Over the launch splash (always dark, lib/native-boot.ts) the text stays light until
+        // the splash is gone.
+        if (!document.documentElement.hasAttribute("data-splash")) return apply();
+        const t = window.setTimeout(apply, SPLASH_MS);
+        return () => window.clearTimeout(t);
     }, [mode]);
 }

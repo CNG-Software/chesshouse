@@ -1,8 +1,9 @@
 "use client";
 
-// Phones only: the three sections as a tab bar at the bottom of the screen, where thumbs
-// reach. From sm up the same links sit in the header. The bar is 3.5rem tall plus the
-// home-indicator inset; the body keeps that much room (--bottom-nav in globals.css).
+// Phones only: the three sections as a floating glass capsule at the bottom of the screen,
+// where thumbs reach. From sm up the same links sit in the header. The capsule is 3.5rem tall
+// and sits --tabbar-offset above the bottom edge (into the home-indicator inset); the body
+// keeps room for it (--bottom-nav in globals.css).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV, isActive } from "@/lib/nav";
@@ -20,7 +21,7 @@ export function BottomNav() {
         <nav
             data-app-chrome
             aria-label="Sections"
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 sm:hidden"
+            className="glass-float fixed inset-x-4 bottom-[var(--tabbar-offset)] z-40 mx-auto h-14 max-w-md rounded-full sm:hidden"
         >
             <div className="grid h-14 grid-cols-3">
                 {NAV.map(({ href, label, icon: Icon }) => {
@@ -31,7 +32,7 @@ export function BottomNav() {
                             href={href}
                             aria-current={active ? "page" : undefined}
                             className={cn(
-                                "press flex flex-col items-center justify-center gap-0.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                                "press flex flex-col items-center justify-center gap-0.5 rounded-full text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                                 active
                                     ? "font-medium text-foreground"
                                     : "text-muted-foreground hover:text-foreground",

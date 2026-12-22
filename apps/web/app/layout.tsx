@@ -4,6 +4,8 @@ import { BottomNav } from "@/components/bottom-nav";
 import { PwaRegister } from "@/components/pwa-register";
 import { SiteHeader } from "@/components/site-header";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { KING_PATHS } from "@/lib/king-paths";
+import { SPLASH_SCRIPT } from "@/lib/native-boot";
 import { SITE_OPEN_GRAPH } from "@/lib/share";
 import { DEFAULT_MODE, MODE_BACKGROUND, THEME_BOOT_SCRIPT } from "@/lib/theme-config";
 import "./globals.css";
@@ -46,15 +48,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
     // The default mode's background; lib/theme.ts updates the tag when the mode changes.
     themeColor: MODE_BACKGROUND[DEFAULT_MODE === "light" ? "light" : "dark"],
-    // Lets the page draw under the iPhone home indicator; the bottom tab bar pads itself with
-    // env(safe-area-inset-bottom).
+    // Lets the page draw under the iPhone home indicator; the floating tab bar sits
+    // --tabbar-offset above the bottom edge (app/globals.css).
     viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        // suppressHydrationWarning: the boot script sets data-theme, data-board and data-pieces
-        // before React hydrates.
+        // suppressHydrationWarning: the boot scripts set data-theme, data-board, data-pieces and
+        // (in the iOS app) data-splash before React hydrates.
         <html
             lang="en"
             className={`${inter.variable} ${newsreader.variable}`}
@@ -63,8 +65,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <head>
                 {/* Sets the saved mode, board and pieces before first paint. */}
                 <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+                {/* In the iOS app, on a cold start only: shows the launch splash below. */}
+                <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
             </head>
             <body className="min-h-dvh">
+                {/* Hidden unless <html data-splash>; app/globals.css draws and fades it. The
+                    paths stay direct children in order (the CSS staggers them by nth-child). */}
+                <div className="app-splash" aria-hidden>
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="96"
+                        height="96"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
+                        {KING_PATHS.map((d) => (
+                            <path key={d} d={d} pathLength={1} />
+                        ))}
+                    </svg>
+                </div>
                 <TooltipProvider>
                     <SiteHeader />
                     {children}

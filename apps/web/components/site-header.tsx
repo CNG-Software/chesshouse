@@ -2,6 +2,7 @@
 
 // The top bar. From sm up it holds the three section links; on phones those move to the
 // bottom tab bar (bottom-nav.tsx) and the top bar keeps the wordmark, sound, theme and account.
+// On phones the bar is a glass strip (the glass utility) with only its bottom hairline.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AccountButton } from "@/components/account-button";
@@ -22,7 +23,7 @@ export function SiteHeader() {
     return (
         <header
             data-app-chrome
-            className="sticky top-0 z-40 border-b border-border bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur max-sm:bg-background/75 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150"
+            className="sticky top-0 z-40 border-b border-border bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur max-sm:glass max-sm:border-x-0! max-sm:border-t-0! max-sm:shadow-none!"
         >
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
                 <Wordmark />
