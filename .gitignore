@@ -10,3 +10,11 @@ generated
 .cache
 supabase/.temp
 supabase/.branches
+
+# iOS app: generated from the website's sources by `pnpm --filter @chesshouse/ios generate`
+apps/ios/Chesshouse/Resources/Generated/
+apps/ios/Chesshouse/Design/Generated/
+apps/ios/ChesshouseTests/Generated/
+apps/ios/**/xcuserdata/
+apps/ios/build/
+apps/ios/Chesshouse/Account/Generated/

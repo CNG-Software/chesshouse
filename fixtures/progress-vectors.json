@@ -1,0 +1,6828 @@
+{
+  "version": 1,
+  "generatedBy": "scripts/gen-progress-vectors.ts",
+  "cases": [
+    {
+      "name": "first drill, clean (Good), sets learnedAt and schedules the card",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:10:00.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:09:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:10:00.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:10:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:10:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-31T09:00:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:10:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "first drill, one mistake (Hard), sets learnedAt and schedules the card",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:05:30.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:05:29.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:05:30.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:05:30.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:05:30.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-31T09:00:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:05:30.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "first drill, two mistakes (Again), sets learnedAt and schedules the card",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 2,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:01:00.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:00:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:01:00.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:01:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-31T09:00:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "first drill, a revealed move (Again), sets learnedAt and schedules the card",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 1
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 1
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:01:00.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:00:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:01:00.000Z",
+              "state": "learning"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:01:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-31T09:00:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "learned only: still new, and learning again moves learnedAt",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "learned",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "op": "learned",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:00:00.000Z"
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-03T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-04T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "learned, then drilled later: learnedAt stays the learn time",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "learned",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T10:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T10:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T10:10:00.000Z",
+              "state": "learning"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "clean reviews at each due date space the line out",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-14T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-04-29T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-10-09T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2028-02-19T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2031-10-29T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.07002028,
+              "due": "2040-11-09T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2031-10-29T09:10:00.000Z",
+              "learning_steps": 0,
+              "reps": 8,
+              "scheduled_days": 3299,
+              "stability": 3298.64562651,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2031-10-29T09:10:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2040-11-09T09:09:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2040-11-09T09:10:00.000Z",
+              "state": "review"
+            }
+          }
+        },
+        {
+          "at": "2040-11-09T09:10:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2040-11-09T09:10:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hard at each due date",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:05:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:11:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:16:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:22:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:27:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 9.33155664,
+              "due": "2026-03-01T09:33:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:27:30.000Z",
+              "learning_steps": 0,
+              "reps": 6,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:27:30.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:33:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:33:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Again at each due date stays in learning",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 3,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:01:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 2,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:02:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 2,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:03:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 2,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 9.85140709,
+              "due": "2026-03-01T09:04:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:03:00.000Z",
+              "learning_steps": 0,
+              "reps": 4,
+              "scheduled_days": 0,
+              "stability": 0.01543192,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:03:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:03:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:04:00.000Z",
+              "state": "learning"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a lapse after reaching review: relearning, then back to review",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-14T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-04-29T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-10-09T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 2,
+            "played": [],
+            "revealed": 1
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-10-09T09:20:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-10-14T09:20:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.36115586,
+              "due": "2026-10-26T09:20:00.000Z",
+              "lapses": 1,
+              "last_review": "2026-10-14T09:20:00.000Z",
+              "learning_steps": 0,
+              "reps": 8,
+              "scheduled_days": 12,
+              "stability": 12.1364799,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-10-14T09:20:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-10-09T09:19:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-10-26T09:20:00.000Z",
+              "state": "review"
+            }
+          }
+        },
+        {
+          "at": "2026-10-26T09:19:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-10-26T09:20:00.000Z",
+              "state": "review"
+            }
+          }
+        },
+        {
+          "at": "2026-10-26T09:20:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-10-26T09:20:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a lapse leaves a reviewed line in relearning",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-14T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-04-29T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 1
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.38771571,
+              "due": "2026-04-29T09:20:00.000Z",
+              "lapses": 1,
+              "last_review": "2026-04-29T09:10:00.000Z",
+              "learning_steps": 0,
+              "reps": 5,
+              "scheduled_days": 0,
+              "stability": 2.93384526,
+              "state": 3
+            },
+            "lastDrill": {
+              "at": "2026-04-29T09:10:00.000Z",
+              "mistakes": 1,
+              "revealed": 1
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-04-29T09:19:59.999Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-04-29T09:20:00.000Z",
+              "state": "learning"
+            }
+          }
+        },
+        {
+          "at": "2026-04-29T09:20:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-04-29T09:20:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "mixed grades: Good, Hard, Again, Good, Good",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:15:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 2
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:16:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:26:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 8.23447735,
+              "due": "2026-03-02T09:26:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:26:30.000Z",
+              "learning_steps": 0,
+              "reps": 5,
+              "scheduled_days": 1,
+              "stability": 0.88103231,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:26:30.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-02T09:26:30.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-02T09:26:30.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "drilled again before it is due",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:00:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-13T09:00:30.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.09745544,
+              "due": "2026-04-26T09:00:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-13T09:00:30.000Z",
+              "learning_steps": 0,
+              "reps": 4,
+              "scheduled_days": 44,
+              "stability": 43.96600398,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-03-13T09:00:30.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-04-26T09:00:30.000Z",
+              "state": "review"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "drilled long after it was due",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-23T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-07-25T09:10:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 4.74371562,
+              "due": "2026-12-25T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-07-25T09:10:00.000Z",
+              "learning_steps": 0,
+              "reps": 4,
+              "scheduled_days": 153,
+              "stability": 152.75906184,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-07-25T09:10:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-12-25T09:10:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-12-25T09:10:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trouble: misses add a spot and count up; clean passes count",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T10:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T11:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              },
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "mistakes": 2,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              },
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 8.91383958,
+              "due": "2026-03-01T11:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T11:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 3,
+              "scheduled_days": 0,
+              "stability": 0.45140292,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T11:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T11:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T10:00:00.000Z",
+                  "clean": 1,
+                  "misses": 2,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "4": {
+                  "at": "2026-03-01T11:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                },
+                "6": {
+                  "at": "2026-03-01T11:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T11:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T10:00:00.000Z",
+                "clean": 1,
+                "misses": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              "ply": 2
+            },
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T11:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Bc4",
+                "uci": "f1c4"
+              },
+              "ply": 4
+            },
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T11:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "O-O",
+                "uci": "e1g1"
+              },
+              "ply": 6
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T11:01:00.000Z",
+              "state": "learning"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trouble: two clean passes resolve a spot and leave a tombstone",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-02T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.09241299,
+              "due": "2026-03-11T09:00:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-03T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 3,
+              "scheduled_days": 8,
+              "stability": 7.78275867,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-03T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-11T09:00:00.000Z",
+              "state": "review"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trouble: a miss after one clean pass restarts the streak",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-02T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-04T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.72239265,
+              "due": "2026-03-13T09:00:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 4,
+              "scheduled_days": 9,
+              "stability": 8.76384293,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "spots": {
+                "4": {
+                  "at": "2026-03-03T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 2,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-04T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-03T09:00:00.000Z",
+                "clean": 1,
+                "misses": 2,
+                "san": "Bc4",
+                "uci": "f1c4"
+              },
+              "ply": 4
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-13T09:00:00.000Z",
+              "state": "review"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trouble: a clean drill that passes no spot keeps trouble as it was",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-02T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-03T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.09241299,
+              "due": "2026-03-11T09:00:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-03T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 3,
+              "scheduled_days": 8,
+              "stability": 7.78275867,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "6": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-03T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "O-O",
+                "uci": "e1g1"
+              },
+              "ply": 6
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-11T09:00:00.000Z",
+              "state": "review"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trouble: a stale spot restarts on a miss and is dropped on a clean pass",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "mistakes": 2,
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T10:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-02T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nc3",
+                "uci": "b1c3"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nc3",
+                "uci": "b1c3"
+              },
+              {
+                "ply": 4,
+                "san": "d4",
+                "uci": "d2d4"
+              }
+            ],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 8.39479117,
+              "due": "2026-03-02T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 3,
+              "scheduled_days": 0,
+              "stability": 0.95769921,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-02T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nc3",
+                  "uci": "b1c3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-02T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Nc3",
+                "uci": "b1c3"
+              },
+              "ply": 2
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-02T09:05:30.000Z",
+              "state": "learning"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trouble: bad refs are ignored, a ply counts once per run, a missed ply isn't clean",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": -1,
+                "san": "a3",
+                "uci": "a2a3"
+              },
+              {
+                "ply": 8,
+                "san": "",
+                "uci": ""
+              },
+              {
+                "ply": 6,
+                "san": "",
+                "uci": "e1g1"
+              }
+            ],
+            "mistakes": 3,
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-02T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              },
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              },
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.40211507,
+              "due": "2026-03-02T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 1.88678762,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "6": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 1,
+                  "san": "",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              "ply": 2
+            },
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 1,
+                "misses": 1,
+                "san": "",
+                "uci": "e1g1"
+              },
+              "ply": 6
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-02T09:10:00.000Z",
+              "state": "learning"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "practice: misses and clean passes update spots, never the card",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "learned",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:01:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "mistakes": 2,
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "practice",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:02:00.000Z",
+          "result": {
+            "missed": [],
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ]
+          }
+        },
+        {
+          "op": "practice",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:03:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ]
+          }
+        },
+        {
+          "op": "practice",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:04:00.000Z",
+          "result": {
+            "missed": [],
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:02:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:01:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:01:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:03:00.000Z",
+              "spots": {
+                "4": {
+                  "at": "2026-03-01T09:03:00.000Z",
+                  "clean": 0,
+                  "misses": 2,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:04:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:03:00.000Z",
+                "clean": 0,
+                "misses": 2,
+                "san": "Bc4",
+                "uci": "f1c4"
+              },
+              "ply": 4
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:02:00.000Z"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:02:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:03:00.000Z",
+                "clean": 0,
+                "misses": 2,
+                "san": "Bc4",
+                "uci": "f1c4"
+              },
+              "ply": 4
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:02:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "practice: nothing to update leaves the state as it was",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "practice",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:01:00.000Z",
+          "result": {
+            "missed": [],
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ]
+          }
+        },
+        {
+          "op": "practice",
+          "key": "italian-game/evans",
+          "at": "2026-03-01T09:01:00.000Z",
+          "result": {
+            "missed": [],
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:01:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:10:00.000Z",
+              "state": "learning"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "practice: a miss on an untouched line starts it with only trouble",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "practice",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "played": [
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": null,
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "6": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "O-O",
+                "uci": "e1g1"
+              },
+              "ply": 6
+            }
+          ],
+          "status": {
+            "italian-game/main": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "dropTrouble: one spot, then the last (tombstone), then none",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "mistakes": 2,
+            "played": [
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "dropTrouble",
+          "key": "italian-game/main",
+          "ply": 4,
+          "at": "2026-03-01T10:00:00.000Z"
+        },
+        {
+          "op": "dropTrouble",
+          "key": "italian-game/main",
+          "ply": 4,
+          "at": "2026-03-01T11:00:00.000Z"
+        },
+        {
+          "op": "dropTrouble",
+          "key": "italian-game/main",
+          "ply": 2,
+          "at": "2026-03-01T12:00:00.000Z"
+        },
+        {
+          "op": "dropTrouble",
+          "key": "italian-game/main",
+          "ply": 2,
+          "at": "2026-03-01T13:00:00.000Z"
+        },
+        {
+          "op": "dropTrouble",
+          "key": "italian-game/evans",
+          "ply": 0,
+          "at": "2026-03-01T13:00:00.000Z"
+        }
+      ],
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T12:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T13:00:00.000Z",
+          "dueKeys": [
+            "italian-game/main"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trouble spots across lines: most missed, then latest, key, ply",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "mistakes": 2,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              {
+                "ply": 2,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/evans",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "caro-kann-defense/advance",
+          "at": "2026-03-01T10:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "mistakes": 1,
+            "played": [
+              {
+                "ply": 4,
+                "san": "Bc4",
+                "uci": "f1c4"
+              }
+            ],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "practice",
+          "key": "italian-game/evans",
+          "at": "2026-03-01T11:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              }
+            ],
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              }
+            ]
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/fried-liver",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [
+              {
+                "ply": 6,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            ],
+            "mistakes": 1,
+            "played": [],
+            "revealed": 0
+          }
+        }
+      ],
+      "expect": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T10:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T10:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "spots": {
+                "4": {
+                  "at": "2026-03-01T10:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          },
+          "italian-game/evans": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T11:00:00.000Z",
+              "spots": {
+                "0": {
+                  "at": "2026-03-01T11:00:00.000Z",
+                  "clean": 0,
+                  "misses": 2,
+                  "san": "e4",
+                  "uci": "e2e4"
+                }
+              }
+            }
+          },
+          "italian-game/fried-liver": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "6": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "0": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "e4",
+                  "uci": "e2e4"
+                },
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T11:00:00.000Z",
+          "dueKeys": [
+            "italian-game/main",
+            "italian-game/evans",
+            "italian-game/fried-liver",
+            "caro-kann-defense/advance"
+          ],
+          "troubleSpots": [
+            {
+              "key": "italian-game/evans",
+              "mark": {
+                "at": "2026-03-01T11:00:00.000Z",
+                "clean": 0,
+                "misses": 2,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              "ply": 0
+            },
+            {
+              "key": "caro-kann-defense/advance",
+              "mark": {
+                "at": "2026-03-01T10:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Bc4",
+                "uci": "f1c4"
+              },
+              "ply": 4
+            },
+            {
+              "key": "italian-game/fried-liver",
+              "mark": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "O-O",
+                "uci": "e1g1"
+              },
+              "ply": 6
+            },
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              "ply": 0
+            },
+            {
+              "key": "italian-game/main",
+              "mark": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              "ply": 2
+            }
+          ],
+          "status": {
+            "caro-kann-defense/advance": {
+              "kind": "due",
+              "date": "2026-03-01T10:05:30.000Z"
+            },
+            "italian-game/evans": {
+              "kind": "due",
+              "date": "2026-03-01T09:05:30.000Z"
+            },
+            "italian-game/fried-liver": {
+              "kind": "due",
+              "date": "2026-03-01T09:05:30.000Z"
+            },
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "repertoire: star, unstar (tombstone), star again",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "repertoire",
+          "slug": "italian-game",
+          "on": true,
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "op": "repertoire",
+          "slug": "caro-kann-defense",
+          "on": true,
+          "at": "2026-03-01T09:01:00.000Z"
+        },
+        {
+          "op": "repertoire",
+          "slug": "italian-game",
+          "on": false,
+          "at": "2026-03-02T09:00:00.000Z"
+        },
+        {
+          "op": "repertoire",
+          "slug": "ruy-lopez",
+          "on": false,
+          "at": "2026-03-02T09:00:00.000Z"
+        },
+        {
+          "op": "repertoire",
+          "slug": "caro-kann-defense",
+          "on": false,
+          "at": "2026-03-03T09:00:00.000Z"
+        },
+        {
+          "op": "repertoire",
+          "slug": "caro-kann-defense",
+          "on": true,
+          "at": "2026-03-04T09:00:00.000Z"
+        }
+      ],
+      "expect": {
+        "lines": {},
+        "repertoire": {
+          "caro-kann-defense": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "on": true
+          },
+          "italian-game": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          },
+          "ruy-lopez": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      },
+      "checks": []
+    },
+    {
+      "name": "opened: the latest opening is remembered, lines untouched",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "learned",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "op": "opened",
+          "slug": "italian-game",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "op": "opened",
+          "slug": "caro-kann-defense",
+          "at": "2026-03-02T09:00:00.000Z"
+        }
+      ],
+      "expect": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "caro-kann-defense"
+        },
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-02T09:00:00.000Z",
+          "dueKeys": [],
+          "troubleSpots": [],
+          "status": {
+            "italian-game/main": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "several lines: due queue most overdue first, statuses",
+      "kind": "sequence",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 2,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "italian-game/evans",
+          "at": "2026-03-01T09:01:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 2,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "caro-kann-defense/advance",
+          "at": "2026-03-01T09:02:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "caro-kann-defense/advance",
+          "at": "2026-03-01T09:12:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "caro-kann-defense/advance",
+          "at": "2026-03-03T09:12:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "drill",
+          "key": "caro-kann-defense/advance",
+          "at": "2026-03-14T09:12:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "learned",
+          "key": "vienna-game/main",
+          "at": "2026-03-02T09:00:00.000Z"
+        }
+      ],
+      "expect": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.09745544,
+              "due": "2026-04-29T09:12:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-14T09:12:00.000Z",
+              "learning_steps": 0,
+              "reps": 4,
+              "scheduled_days": 46,
+              "stability": 46.31685657,
+              "state": 2
+            },
+            "lastDrill": {
+              "at": "2026-03-14T09:12:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:02:00.000Z"
+          },
+          "italian-game/evans": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:02:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:01:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:01:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:01:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "vienna-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-02T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:05:00.000Z",
+          "dueKeys": [
+            "italian-game/main",
+            "italian-game/evans"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "caro-kann-defense/advance": {
+              "kind": "scheduled",
+              "date": "2026-04-29T09:12:00.000Z",
+              "state": "review"
+            },
+            "italian-game/evans": {
+              "kind": "due",
+              "date": "2026-03-01T09:02:00.000Z"
+            },
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            },
+            "vienna-game/main": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-03-01T09:30:00.000Z",
+          "dueKeys": [
+            "italian-game/main",
+            "italian-game/evans"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "caro-kann-defense/advance": {
+              "kind": "scheduled",
+              "date": "2026-04-29T09:12:00.000Z",
+              "state": "review"
+            },
+            "italian-game/evans": {
+              "kind": "due",
+              "date": "2026-03-01T09:02:00.000Z"
+            },
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            },
+            "vienna-game/main": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2026-04-29T09:12:00.000Z",
+          "dueKeys": [
+            "italian-game/main",
+            "italian-game/evans",
+            "caro-kann-defense/advance"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "caro-kann-defense/advance": {
+              "kind": "due",
+              "date": "2026-04-29T09:12:00.000Z"
+            },
+            "italian-game/evans": {
+              "kind": "due",
+              "date": "2026-03-01T09:02:00.000Z"
+            },
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            },
+            "vienna-game/main": {
+              "kind": "new"
+            }
+          }
+        },
+        {
+          "at": "2027-03-01T09:00:00.000Z",
+          "dueKeys": [
+            "italian-game/main",
+            "italian-game/evans",
+            "caro-kann-defense/advance"
+          ],
+          "troubleSpots": [],
+          "status": {
+            "caro-kann-defense/advance": {
+              "kind": "due",
+              "date": "2026-04-29T09:12:00.000Z"
+            },
+            "italian-game/evans": {
+              "kind": "due",
+              "date": "2026-03-01T09:02:00.000Z"
+            },
+            "italian-game/main": {
+              "kind": "due",
+              "date": "2026-03-01T09:01:00.000Z"
+            },
+            "never/drilled": {
+              "kind": "new"
+            },
+            "vienna-game/main": {
+              "kind": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ops on a full start state keep the rest of it",
+      "kind": "sequence",
+      "start": {
+        "lastOpened": {
+          "at": "2026-02-28T09:00:00.000Z",
+          "slug": "caro-kann-defense"
+        },
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-02-28T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-02-28T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-02-28T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-02-28T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-02-28T09:00:00.000Z",
+              "spots": {
+                "0": {
+                  "at": "2026-02-28T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "e4",
+                  "uci": "e2e4"
+                }
+              }
+            }
+          }
+        },
+        "repertoire": {
+          "caro-kann-defense": {
+            "at": "2026-02-28T09:00:00.000Z",
+            "on": true
+          },
+          "london-system": {
+            "at": "2026-02-28T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      },
+      "ops": [
+        {
+          "op": "drill",
+          "key": "italian-game/main",
+          "at": "2026-03-01T09:00:00.000Z",
+          "result": {
+            "missed": [],
+            "mistakes": 0,
+            "played": [],
+            "revealed": 0
+          }
+        },
+        {
+          "op": "learned",
+          "key": "italian-game/evans",
+          "at": "2026-03-01T09:01:00.000Z"
+        },
+        {
+          "op": "practice",
+          "key": "caro-kann-defense/advance",
+          "at": "2026-03-01T09:02:00.000Z",
+          "result": {
+            "missed": [],
+            "played": [
+              {
+                "ply": 0,
+                "san": "e4",
+                "uci": "e2e4"
+              }
+            ]
+          }
+        },
+        {
+          "op": "repertoire",
+          "slug": "italian-game",
+          "on": true,
+          "at": "2026-03-01T09:03:00.000Z"
+        }
+      ],
+      "expect": {
+        "lastOpened": {
+          "at": "2026-02-28T09:00:00.000Z",
+          "slug": "caro-kann-defense"
+        },
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-02-28T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-02-28T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-02-28T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-02-28T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:02:00.000Z",
+              "spots": {
+                "0": {
+                  "at": "2026-02-28T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 1,
+                  "san": "e4",
+                  "uci": "e2e4"
+                }
+              }
+            }
+          },
+          "italian-game/evans": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:01:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "repertoire": {
+          "caro-kann-defense": {
+            "at": "2026-02-28T09:00:00.000Z",
+            "on": true
+          },
+          "italian-game": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "on": true
+          },
+          "london-system": {
+            "at": "2026-02-28T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      },
+      "checks": [
+        {
+          "at": "2026-03-01T09:03:00.000Z",
+          "dueKeys": [
+            "caro-kann-defense/advance"
+          ],
+          "troubleSpots": [
+            {
+              "key": "caro-kann-defense/advance",
+              "mark": {
+                "at": "2026-02-28T09:00:00.000Z",
+                "clean": 1,
+                "misses": 1,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              "ply": 0
+            }
+          ],
+          "status": {
+            "caro-kann-defense/advance": {
+              "kind": "due",
+              "date": "2026-02-28T09:05:30.000Z"
+            },
+            "italian-game/evans": {
+              "kind": "new"
+            },
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:10:00.000Z",
+              "state": "learning"
+            }
+          }
+        },
+        {
+          "at": "2026-02-28T09:05:30.000Z",
+          "dueKeys": [
+            "caro-kann-defense/advance"
+          ],
+          "troubleSpots": [
+            {
+              "key": "caro-kann-defense/advance",
+              "mark": {
+                "at": "2026-02-28T09:00:00.000Z",
+                "clean": 1,
+                "misses": 1,
+                "san": "e4",
+                "uci": "e2e4"
+              },
+              "ply": 0
+            }
+          ],
+          "status": {
+            "caro-kann-defense/advance": {
+              "kind": "due",
+              "date": "2026-02-28T09:05:30.000Z"
+            },
+            "italian-game/evans": {
+              "kind": "new"
+            },
+            "italian-game/main": {
+              "kind": "scheduled",
+              "date": "2026-03-01T09:10:00.000Z",
+              "state": "learning"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "grade: 0 mistakes, 0 revealed",
+      "kind": "grade",
+      "mistakes": 0,
+      "revealed": 0,
+      "expect": 3
+    },
+    {
+      "name": "grade: 1 mistakes, 0 revealed",
+      "kind": "grade",
+      "mistakes": 1,
+      "revealed": 0,
+      "expect": 2
+    },
+    {
+      "name": "grade: 2 mistakes, 0 revealed",
+      "kind": "grade",
+      "mistakes": 2,
+      "revealed": 0,
+      "expect": 1
+    },
+    {
+      "name": "grade: 3 mistakes, 0 revealed",
+      "kind": "grade",
+      "mistakes": 3,
+      "revealed": 0,
+      "expect": 1
+    },
+    {
+      "name": "grade: 0 mistakes, 1 revealed",
+      "kind": "grade",
+      "mistakes": 0,
+      "revealed": 1,
+      "expect": 1
+    },
+    {
+      "name": "grade: 1 mistakes, 1 revealed",
+      "kind": "grade",
+      "mistakes": 1,
+      "revealed": 1,
+      "expect": 1
+    },
+    {
+      "name": "grade: 0 mistakes, 3 revealed",
+      "kind": "grade",
+      "mistakes": 0,
+      "revealed": 3,
+      "expect": 1
+    },
+    {
+      "name": "grade: 7 mistakes, 2 revealed",
+      "kind": "grade",
+      "mistakes": 7,
+      "revealed": 2,
+      "expect": 1
+    },
+    {
+      "name": "merge: both empty",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: lines on only one side are kept, both ways",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/evans": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/evans": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: the remote's later drill sets the schedule",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: the local later drill sets the schedule",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: equal drill times keep the local schedule",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-02T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-02T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-02T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-02T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-02T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-02T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: drilled beats never drilled; learnedAt is the earliest",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-02-24T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-02T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-02T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-02T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-02-24T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: learned on one side only stays learned",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": null
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-03T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-03T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: the later trouble.at wins whole (remote)",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "4": {
+                  "at": "2026-03-02T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "4": {
+                  "at": "2026-03-02T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: the later trouble.at wins whole (local)",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "4": {
+                  "at": "2026-03-02T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "4": {
+                  "at": "2026-03-02T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: a tombstone beats an older spot",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: an older spot loses to a tombstone",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: trouble on one side only is kept",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-06T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-06T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-06T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-06T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-06T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-06T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-06T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: schedule from one side, trouble from the other",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.10228691,
+              "due": "2026-03-11T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-11T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 13.23618877,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-11T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 1,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "4": {
+                  "at": "2026-03-02T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.10228691,
+              "due": "2026-03-05T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-05T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 9.19035856,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-05T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-21T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "6": {
+                  "at": "2026-03-21T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.10228691,
+              "due": "2026-03-11T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-11T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 13.23618877,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-11T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-21T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "6": {
+                  "at": "2026-03-21T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: equal trouble.at keeps the local trouble",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {
+                "0": {
+                  "at": "2026-03-03T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "e4",
+                  "uci": "e2e4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {
+                "6": {
+                  "at": "2026-03-03T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-03T09:00:00.000Z",
+              "spots": {
+                "0": {
+                  "at": "2026-03-03T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "e4",
+                  "uci": "e2e4"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: repertoire, the later mark wins per opening; tombstones kept",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-03T09:00:00.000Z",
+            "on": false
+          },
+          "london": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          },
+          "ruy-lopez": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": true
+          },
+          "ruy-lopez": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          },
+          "vienna": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-03T09:00:00.000Z",
+            "on": false
+          },
+          "london": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          },
+          "ruy-lopez": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          },
+          "vienna": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: repertoire, equal times keep the local mark",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": true
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: repertoire on one side only",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "repertoire": {
+          "vienna": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": true
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "repertoire": {
+          "vienna": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": true
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: the later lastOpened wins (remote)",
+      "kind": "merge",
+      "local": {
+        "lastOpened": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "slug": "italian-game"
+        },
+        "lines": {},
+        "version": 1
+      },
+      "remote": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "version": 1
+      },
+      "expect": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: the later lastOpened wins (local)",
+      "kind": "merge",
+      "local": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "version": 1
+      },
+      "remote": {
+        "lastOpened": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "slug": "italian-game"
+        },
+        "lines": {},
+        "version": 1
+      },
+      "expect": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: equal lastOpened keeps local",
+      "kind": "merge",
+      "local": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "version": 1
+      },
+      "remote": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "italian-game"
+        },
+        "lines": {},
+        "version": 1
+      },
+      "expect": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: lastOpened on one side only",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "version": 1
+      },
+      "remote": {
+        "lastOpened": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "slug": "italian-game"
+        },
+        "lines": {},
+        "version": 1
+      },
+      "expect": {
+        "lastOpened": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "slug": "italian-game"
+        },
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: null starts empty",
+      "kind": "parse",
+      "raw": null,
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: an empty string starts empty",
+      "kind": "parse",
+      "raw": "",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: junk JSON starts empty",
+      "kind": "parse",
+      "raw": "{not json",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: JSON null starts empty",
+      "kind": "parse",
+      "raw": "null",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a JSON number starts empty",
+      "kind": "parse",
+      "raw": "7",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a JSON array starts empty",
+      "kind": "parse",
+      "raw": "[1,2]",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: an unknown version starts empty",
+      "kind": "parse",
+      "raw": "{\"version\":2,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0}}}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a string version starts empty",
+      "kind": "parse",
+      "raw": "{\"version\":\"1\",\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0}}}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: missing lines starts empty",
+      "kind": "parse",
+      "raw": "{\"version\":1}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: lines that aren't an object start empty",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":\"x\"}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a full state round-trips",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0}}},\"lastOpened\":{\"slug\":\"italian-game\",\"at\":\"2026-03-02T09:00:00.000Z\"}}",
+      "expect": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "italian-game"
+        },
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: unknown top-level fields are dropped",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0}}},\"theme\":\"dark\",\"extra\":{\"a\":1}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: junk line values are dropped, good lines kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0}},\"a/null\":null,\"b/num\":7,\"c/arr\":[],\"d/s\":\"x\"}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a line's other fields are kept as stored (old elapsed_days, missing keys)",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\",\"elapsed_days\":3},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0}},\"italian-game/evans\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\"},\"caro-kann-defense/advance\":{}}}",
+      "expect": {
+        "lines": {
+          "caro-kann-defense/advance": {},
+          "italian-game/evans": {
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "elapsed_days": 3,
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: lastOpened kept when slug and at are strings (at isn't checked as a date)",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"lastOpened\":{\"slug\":\"vienna\",\"at\":\"not a date\",\"x\":1}}",
+      "expect": {
+        "lastOpened": {
+          "at": "not a date",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed lastOpened (a number slug) is dropped",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"lastOpened\":{\"slug\":7,\"at\":\"2026-03-01T09:00:00.000Z\"}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed lastOpened (no at) is dropped",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"lastOpened\":{\"slug\":\"vienna\"}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed lastOpened (null) is dropped",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"lastOpened\":null}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed lastOpened (a string) is dropped",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"lastOpened\":\"vienna\"}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: malformed repertoire marks are dropped, good ones (and tombstones) kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"repertoire\":{\"italian-game\":{\"on\":true,\"at\":\"2026-03-01T09:00:00.000Z\"},\"ruy-lopez\":{\"on\":false,\"at\":\"2026-03-02T09:00:00.000Z\"},\"\":{\"on\":true,\"at\":\"2026-03-01T09:00:00.000Z\"},\"on-string\":{\"on\":\"true\",\"at\":\"2026-03-01T09:00:00.000Z\"},\"at-number\":{\"on\":true,\"at\":5},\"no-at\":{\"on\":true},\"is-null\":null,\"extra\":{\"on\":true,\"at\":\"2026-03-01T09:00:00.000Z\",\"note\":\"x\"}}}",
+      "expect": {
+        "lines": {},
+        "repertoire": {
+          "extra": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          },
+          "italian-game": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          },
+          "ruy-lopez": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: repertoire an array is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"repertoire\":[{\"on\":true,\"at\":\"2026-03-01T09:00:00.000Z\"}]}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: repertoire a string is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"repertoire\":\"italian-game\"}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: repertoire empty is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"repertoire\":{}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: repertoire all malformed is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"repertoire\":{\"a\":{\"on\":1,\"at\":\"2026-03-01T09:00:00.000Z\"}}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: malformed trouble spots are dropped one by one; good ones kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"at\":\"2026-03-01T10:00:00.000Z\",\"spots\":{\"2\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"4\":{\"uci\":\"f1c4\",\"san\":\"Bc4\",\"misses\":1,\"clean\":0,\"at\":\"2026-03-01T10:00:00.000Z\"},\"6\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00Z\"},\"8\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":0,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"10\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":1.5,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"12\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":2,\"at\":\"2026-03-01T10:00:00.000Z\"},\"14\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":-1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"16\":{\"uci\":\"\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"18\":{\"uci\":\"g1f3\",\"san\":\"\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"20\":{\"uci\":\"e1g1\",\"misses\":1,\"clean\":0,\"at\":\"2026-03-01T09:00:00.000Z\"},\"22\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"nope\"},\"24\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":\"2\",\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"26\":null,\"x\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"-1\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"},\"1.5\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"}}}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T10:00:00.000Z",
+                  "clean": 1,
+                  "misses": 2,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                },
+                "4": {
+                  "at": "2026-03-01T10:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Bc4",
+                  "uci": "f1c4"
+                },
+                "6": {
+                  "at": "2026-03-01T10:00:00Z",
+                  "clean": 1,
+                  "misses": 2,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: an empty spots object is kept (a tombstone)",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"at\":\"2026-03-02T09:00:00.000Z\",\"spots\":{}}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a trouble with every spot malformed keeps its at, spots empty",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"at\":\"2026-03-02T09:00:00.000Z\",\"spots\":{\"2\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":0,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"}}}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed trouble (null) is dropped, the line kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":null}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed trouble (an array) is dropped, the line kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":[{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"}]}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed trouble (a non-date at) is dropped, the line kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"at\":\"nope\",\"spots\":{\"2\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"}}}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed trouble (a missing at) is dropped, the line kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"spots\":{\"2\":{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"}}}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed trouble (spots an array) is dropped, the line kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"at\":\"2026-03-01T09:00:00.000Z\",\"spots\":[{\"uci\":\"g1f3\",\"san\":\"Nf3\",\"misses\":2,\"clean\":1,\"at\":\"2026-03-01T10:00:00.000Z\"}]}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed trouble (spots missing) is dropped, the line kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"at\":\"2026-03-01T09:00:00.000Z\"}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: a malformed trouble (spots null) is dropped, the line kept",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{\"italian-game/main\":{\"learnedAt\":\"2026-03-01T09:00:00.000Z\",\"card\":{\"due\":\"2026-03-04T09:01:00.000Z\",\"stability\":0.63685069,\"difficulty\":7.39450274,\"scheduled_days\":0,\"reps\":2,\"lapses\":0,\"learning_steps\":0,\"state\":1,\"last_review\":\"2026-03-04T09:00:00.000Z\"},\"lastDrill\":{\"at\":\"2026-03-04T09:00:00.000Z\",\"mistakes\":2,\"revealed\":0},\"trouble\":{\"at\":\"2026-03-01T09:00:00.000Z\",\"spots\":null}}}}",
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "rows: lines with a card, learned only, and a tombstone",
+      "kind": "rows",
+      "state": {
+        "lastOpened": {
+          "at": "2026-03-04T09:00:00.000Z",
+          "slug": "italian-game"
+        },
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-02T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-02T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-02T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-02T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "spots": {}
+            }
+          },
+          "italian-game/evans": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-02T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T10:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T10:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          }
+        },
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          },
+          "vienna": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      },
+      "rows": [
+        {
+          "card": {
+            "difficulty": 5.11217071,
+            "due": "2026-03-02T09:05:30.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-02T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 1,
+            "scheduled_days": 0,
+            "stability": 1.2931,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "mistakes": 1,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-02T09:00:00.000Z",
+          "line_key": "caro-kann-defense/advance",
+          "trouble": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "spots": {}
+          }
+        },
+        {
+          "card": null,
+          "last_drill": null,
+          "learned_at": "2026-03-02T09:00:00.000Z",
+          "line_key": "italian-game/evans",
+          "trouble": null
+        },
+        {
+          "card": {
+            "difficulty": 5.11217071,
+            "due": "2026-03-01T10:05:30.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-01T10:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 1,
+            "scheduled_days": 0,
+            "stability": 1.2931,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "mistakes": 1,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "italian-game/main",
+          "trouble": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "spots": {
+              "2": {
+                "at": "2026-03-01T10:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            }
+          }
+        }
+      ],
+      "lastOpened": {
+        "at": "2026-03-04T09:00:00.000Z",
+        "slug": "italian-game"
+      },
+      "repertoire": {
+        "italian-game": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "on": true
+        },
+        "vienna": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "on": false
+        }
+      }
+    },
+    {
+      "name": "rows: no lines, no lastOpened, no repertoire",
+      "kind": "rows",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "rows": [],
+      "lastOpened": null,
+      "repertoire": null
+    },
+    {
+      "name": "rows: trouble only (practised, never drilled)",
+      "kind": "rows",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": null,
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "6": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "rows": [
+        {
+          "card": null,
+          "last_drill": null,
+          "learned_at": null,
+          "line_key": "italian-game/main",
+          "trouble": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "spots": {
+              "6": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "O-O",
+                "uci": "e1g1"
+              }
+            }
+          }
+        }
+      ],
+      "lastOpened": null,
+      "repertoire": null
+    },
+    {
+      "name": "fromRows: card and last drill are kept only together, and only with ISO dates",
+      "kind": "fromRows",
+      "rows": [
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "a/both",
+          "trouble": null
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": null,
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "b/no-drill",
+          "trouble": null
+        },
+        {
+          "card": null,
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "c/no-card",
+          "trouble": null
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "never",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "d/bad-due",
+          "trouble": null
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "x",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "e/bad-drill-at",
+          "trouble": null
+        }
+      ],
+      "lastOpened": null,
+      "repertoire": null,
+      "expect": {
+        "lines": {
+          "a/both": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "b/no-drill": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "c/no-card": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "d/bad-due": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "e/bad-drill-at": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "fromRows: an empty line_key is skipped; a repeated key keeps the last row",
+      "kind": "fromRows",
+      "rows": [
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "",
+          "trouble": null
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-02-28T09:00:00.000Z",
+          "line_key": "italian-game/main",
+          "trouble": null
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-02-27T09:00:00.000Z",
+          "line_key": "italian-game/main",
+          "trouble": null
+        }
+      ],
+      "lastOpened": null,
+      "repertoire": null,
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-02-27T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "fromRows: a non-date learned_at becomes null",
+      "kind": "fromRows",
+      "rows": [
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "yesterday",
+          "line_key": "italian-game/main",
+          "trouble": null
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "",
+          "line_key": "italian-game/evans",
+          "trouble": null
+        }
+      ],
+      "lastOpened": null,
+      "repertoire": null,
+      "expect": {
+        "lines": {
+          "italian-game/evans": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": null
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": null
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "fromRows: malformed trouble is dropped, malformed spots one by one",
+      "kind": "fromRows",
+      "rows": [
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "a/bad-at",
+          "trouble": {
+            "at": "nope",
+            "spots": {
+              "2": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            }
+          }
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "b/spots",
+          "trouble": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "spots": {
+              "2": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              "4": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 2,
+                "misses": 1,
+                "san": "Nf3",
+                "uci": "g1f3"
+              },
+              "x": {
+                "at": "2026-03-01T09:00:00.000Z",
+                "clean": 0,
+                "misses": 1,
+                "san": "Nf3",
+                "uci": "g1f3"
+              }
+            }
+          }
+        },
+        {
+          "card": {
+            "difficulty": 7.39450274,
+            "due": "2026-03-04T09:01:00.000Z",
+            "lapses": 0,
+            "last_review": "2026-03-04T09:00:00.000Z",
+            "learning_steps": 0,
+            "reps": 2,
+            "scheduled_days": 0,
+            "stability": 0.63685069,
+            "state": 1
+          },
+          "last_drill": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "mistakes": 2,
+            "revealed": 0
+          },
+          "learned_at": "2026-03-01T09:00:00.000Z",
+          "line_key": "c/tomb",
+          "trouble": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "spots": {}
+          }
+        }
+      ],
+      "lastOpened": null,
+      "repertoire": null,
+      "expect": {
+        "lines": {
+          "a/bad-at": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          },
+          "b/spots": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "2": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "Nf3",
+                  "uci": "g1f3"
+                }
+              }
+            }
+          },
+          "c/tomb": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z",
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {}
+            }
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "fromRows: a lastOpened with a non-date at is dropped (unlike parse)",
+      "kind": "fromRows",
+      "rows": [],
+      "lastOpened": {
+        "at": "not a date",
+        "slug": "vienna"
+      },
+      "repertoire": null,
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "fromRows: a good lastOpened and repertoire are kept; bad marks dropped",
+      "kind": "fromRows",
+      "rows": [],
+      "lastOpened": {
+        "at": "2026-03-02T09:00:00.000Z",
+        "slug": "vienna"
+      },
+      "repertoire": {
+        "": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "on": true
+        },
+        "ruy-lopez": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "on": false
+        },
+        "vienna": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "on": true
+        }
+      },
+      "expect": {
+        "lastOpened": {
+          "at": "2026-03-02T09:00:00.000Z",
+          "slug": "vienna"
+        },
+        "lines": {},
+        "repertoire": {
+          "ruy-lopez": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "on": false
+          },
+          "vienna": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "fromRows: an all-off repertoire stays (tombstones)",
+      "kind": "fromRows",
+      "rows": [],
+      "lastOpened": null,
+      "repertoire": {
+        "vienna": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "on": false
+        }
+      },
+      "expect": {
+        "lines": {},
+        "repertoire": {
+          "vienna": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": false
+          }
+        },
+        "version": 1
+      }
+    }
+  ]
+}

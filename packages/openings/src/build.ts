@@ -1,4 +1,5 @@
-// Content build: content/*.pgn + data/lichess/*.tsv -> generated/{openings,catalog}.json.
+// Content build: content/*.pgn + data/lichess/*.tsv -> generated/{openings,catalog}.json, plus
+// generated/app/openings.json for the iOS app (src/app-json.ts).
 // `pnpm --filter @chesshouse/openings build` runs it; dev, build and typecheck run it first,
 // and scripts/check-openings.ts calls buildAll() to fail on any error.
 // Authoring rules (tags, comments, arrows): docs/decisions/content.md.
@@ -6,6 +7,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseGames } from "@mliebelt/pgn-parser";
+import { toAppOpenings } from "./app-json";
 import { epdOf, isSquare, newGame, trySan } from "@chesshouse/shared/chess";
 import {
     LEVELS,
@@ -426,6 +428,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, "openings.json"), JSON.stringify(openings));
     writeFileSync(join(out, "catalog.json"), JSON.stringify(catalog));
+    mkdirSync(join(out, "app"), { recursive: true });
+    writeFileSync(join(out, "app", "openings.json"), JSON.stringify(toAppOpenings(openings)));
     const lineCount = openings.reduce((n, o) => n + o.lines.length, 0);
     console.log(
         `content build: ${openings.length} openings, ${lineCount} lines, ${catalog.length} catalog positions`,

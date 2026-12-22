@@ -1,0 +1,295 @@
+// Writes the iOS app's generated inputs from the website's sources (apps/ios/CONTRACT.md), so
+// the app never retypes the palette, the boards, the piece sets or the lessons:
+//   - Chesshouse/Design/Generated/Theme.generated.swift: GeneratedTheme, from
+//     apps/web/app/globals.css and apps/web/lib/theme-config.ts, colours converted to sRGB
+//   - Chesshouse/Resources/Generated/Pieces.xcassets: one vector imageset per piece set and
+//     piece, named "<set>-<key>", from apps/web/public/pieces/<set>/<key>.svg
+//   - Chesshouse/Resources/Generated/PieceLicenses/<set>-LICENSE.txt
+//   - Chesshouse/Resources/Generated/openings.json: packages/openings/generated/app/openings.json
+//     (the content build writes it; run `pnpm content` first)
+//   - ChesshouseTests/Generated/progress-vectors.json: fixtures/progress-vectors.json
+//   - Chesshouse/Account/Generated/SupabaseConfig.generated.swift: the Supabase URL and
+//     publishable key, from the environment or apps/web/.env.local (nil when unset, so the app
+//     is guest-only). The key is public by design; this script never prints either value.
+// Run it through `pnpm --filter @chesshouse/ios generate`. It clears the Generated folders it
+// owns first, so a removed board or piece set doesn't linger.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+    BOARDS,
+    BOARD_VARS,
+    DEFAULT_BOARD,
+    DEFAULT_PIECES,
+    PIECE_KEYS,
+    PIECE_SETS,
+} from "../apps/web/lib/theme-config";
+import {
+    alpha,
+    oklchToLinear,
+    resolve,
+    rules,
+    siteModes,
+    toSrgb8,
+    type Vars,
+} from "./lib/theme-css";
+
+const ROOT = join(import.meta.dirname, "..");
+const WEB = join(ROOT, "apps/web");
+const IOS = join(ROOT, "apps/ios");
+const DESIGN_OUT = join(IOS, "Chesshouse/Design/Generated");
+const RESOURCES_OUT = join(IOS, "Chesshouse/Resources/Generated");
+const TESTS_OUT = join(IOS, "ChesshouseTests/Generated");
+const ACCOUNT_OUT = join(IOS, "Chesshouse/Account/Generated");
+const APP_JSON = join(ROOT, "packages/openings/generated/app/openings.json");
+const VECTORS = join(ROOT, "fixtures/progress-vectors.json");
+
+// Palette.swift's Token raw values: the CSS variables the app uses, without "--".
+const TOKENS = [
+    "background",
+    "foreground",
+    "card",
+    "popover",
+    "primary",
+    "primary-foreground",
+    "secondary",
+    "muted",
+    "muted-foreground",
+    "faint-foreground",
+    "destructive",
+    "success",
+    "border",
+    "input",
+    "overlay",
+] as const;
+
+// BoardTheme's fields, in its initialiser's order, against BOARD_VARS.
+const BOARD_FIELDS: [field: string, cssVar: (typeof BOARD_VARS)[number]][] = [
+    ["squareLight", "--square-light"],
+    ["squareDark", "--square-dark"],
+    ["highlight", "--board-highlight"],
+    ["ink", "--board-ink"],
+    ["frame", "--frame"],
+    ["frameInlay", "--frame-inlay"],
+    ["frameEdge", "--frame-edge"],
+];
+
+type RGBA = { hex: number; alpha: number };
+
+// A CSS colour as sRGB hex plus alpha. globals.css writes colours as oklch (out-of-gamut
+// channels clamp, as check-themes measures them) and "transparent" for a missing frame inlay.
+function rgba(value: string, where: string): RGBA {
+    const v = value.trim();
+    if (v === "transparent") return { hex: 0, alpha: 0 };
+    const hex = /^#([0-9a-f]{6})$/i.exec(v);
+    if (hex) return { hex: parseInt(hex[1]!, 16), alpha: 1 };
+    if (!/^oklch\(/.test(v)) throw new Error(`${where}: can't convert "${v}" to sRGB`);
+    const [r, g, b] = toSrgb8(oklchToLinear(v)) as [number, number, number];
+    return { hex: (r << 16) | (g << 8) | b, alpha: Math.round(alpha(v) * 1000) / 1000 };
+}
+
+const swiftString = (s: string) =>
+    `"${s.replace(/[\\"\u0000-\u001f\u007f]/g, (c) => {
+        if (c === "\\") return "\\\\";
+        if (c === '"') return '\\"';
+        if (c === "\n") return "\\n";
+        if (c === "\r") return "\\r";
+        if (c === "\t") return "\\t";
+        return `\\u{${c.charCodeAt(0).toString(16)}}`;
+    })}"`;
+const swiftRgba = ({ hex, alpha }: RGBA) =>
+    `RGBA(hex: 0x${hex.toString(16).toUpperCase().padStart(6, "0")}, alpha: ${alpha})`;
+
+function tokenTable(vars: Vars, mode: string): string {
+    const rows = TOKENS.map((t) => {
+        const c = rgba(resolve(`--${t}`, vars), `${mode} --${t}`);
+        return `        ${swiftString(t)}: ${swiftRgba(c)},`;
+    });
+    return `[\n${rows.join("\n")}\n    ]`;
+}
+
+function themeSwift(css: string): string {
+    const all = rules(css);
+    const { root, light } = siteModes(all);
+    if (!light) throw new Error('globals.css has no [data-theme="light"] block');
+
+    const boards = BOARDS.map(({ id, name }) => {
+        const own = all.filter((r) => r.selectors.includes(`[data-board="${id}"]`));
+        if (own.length === 0) throw new Error(`globals.css has no [data-board="${id}"] block`);
+        const vars: Vars = new Map(own.flatMap((r) => [...r.vars]));
+        const fields = BOARD_FIELDS.map(
+            ([field, v]) => `${field}: ${swiftRgba(rgba(resolve(v, vars), `${id} ${v}`))}`,
+        );
+        return [
+            `        BoardTheme(`,
+            `            id: ${swiftString(id)}, name: ${swiftString(name)},`,
+            ...fields.map((f, i) => `            ${f}${i < fields.length - 1 ? "," : ""}`),
+            `        ),`,
+        ].join("\n");
+    });
+    // The default board first, then the rest in BOARDS order (BOARDS already starts with it).
+    const ordered = [
+        ...boards.filter((_, i) => BOARDS[i]!.id === DEFAULT_BOARD),
+        ...boards.filter((_, i) => BOARDS[i]!.id !== DEFAULT_BOARD),
+    ];
+
+    const sets = PIECE_SETS.map((p) =>
+        [
+            `        PieceSetInfo(`,
+            `            id: ${swiftString(p.id)}, name: ${swiftString(p.name)},`,
+            `            author: ${swiftString(p.author)}, licence: ${swiftString(p.licence)},`,
+            `            licenceUrl: ${swiftString(p.licenceUrl)},`,
+            `            source: ${swiftString(p.source)}`,
+            `        ),`,
+        ].join("\n"),
+    );
+
+    return `// GENERATED by scripts/export-ios.ts from apps/web/app/globals.css and
+// apps/web/lib/theme-config.ts (\`pnpm --filter @chesshouse/ios generate\`). Do not edit.
+// swift-format-ignore-file
+
+enum GeneratedTheme {
+    static let dark: [String: RGBA] = ${tokenTable(root, "dark")}
+
+    static let light: [String: RGBA] = ${tokenTable(light, "light")}
+
+    static let boards: [BoardTheme] = [
+${ordered.join("\n")}
+    ]
+
+    static let defaultBoard = ${swiftString(DEFAULT_BOARD)}
+
+    static let pieceSets: [PieceSetInfo] = [
+${sets.join("\n")}
+    ]
+
+    static let defaultPieces = ${swiftString(DEFAULT_PIECES)}
+}
+`;
+}
+
+const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`;
+const XCODE_INFO = { author: "xcode", version: 1 };
+
+function writePieces(): number {
+    const catalog = join(RESOURCES_OUT, "Pieces.xcassets");
+    const licences = join(RESOURCES_OUT, "PieceLicenses");
+    mkdirSync(catalog, { recursive: true });
+    mkdirSync(licences, { recursive: true });
+    writeFileSync(join(catalog, "Contents.json"), json({ info: XCODE_INFO }));
+    let n = 0;
+    for (const { id } of PIECE_SETS) {
+        const dir = join(WEB, "public/pieces", id);
+        for (const key of PIECE_KEYS) {
+            const name = `${id}-${key}`;
+            const set = join(catalog, `${name}.imageset`);
+            mkdirSync(set);
+            copyFileSync(join(dir, `${key}.svg`), join(set, `${name}.svg`));
+            writeFileSync(
+                join(set, "Contents.json"),
+                json({
+                    images: [{ filename: `${name}.svg`, idiom: "universal" }],
+                    info: XCODE_INFO,
+                    properties: { "preserves-vector-representation": true },
+                }),
+            );
+            n++;
+        }
+        copyFileSync(join(dir, "LICENSE"), join(licences, `${id}-LICENSE.txt`));
+    }
+    return n;
+}
+
+// NEXT_PUBLIC_SUPABASE_URL / _PUBLISHABLE_KEY, as the website reads them: the environment first,
+// then apps/web/.env.local (plain KEY=VALUE lines, optionally quoted). Values are never logged.
+function envFile(path: string): Map<string, string> {
+    const vars = new Map<string, string>();
+    if (!existsSync(path)) return vars;
+    for (const raw of readFileSync(path, "utf8").split(/\r?\n/)) {
+        const m = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(raw);
+        if (!m) continue;
+        let value = m[2]!;
+        const quoted = /^(["'])(.*?)\1(?:\s+#.*)?$/.exec(value);
+        if (quoted) value = quoted[2]!;
+        else value = value.replace(/\s+#.*$/, "");
+        vars.set(m[1]!, value);
+    }
+    return vars;
+}
+
+function isSecretKey(key: string): boolean {
+    if (key.startsWith("sb_secret_")) return true;
+    const part = key.split(".")[1];
+    if (key.split(".").length !== 3 || !part) return false;
+    try {
+        const payload = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as {
+            role?: unknown;
+        };
+        return payload.role === "service_role";
+    } catch {
+        return false;
+    }
+}
+
+function supabaseSwift(): { swift: string; configured: boolean } {
+    const local = envFile(join(WEB, ".env.local"));
+    const read = (key: string) => {
+        const v = (process.env[key] ?? local.get(key) ?? "").trim();
+        return v === "" ? null : v;
+    };
+    const url = read("NEXT_PUBLIC_SUPABASE_URL");
+    const key = read("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+    // Non-negotiable 7: never ship a secret. Refuse a secret or service-role key without
+    // printing it.
+    if (key !== null && isSecretKey(key)) {
+        console.error(
+            "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a secret or service-role key. Use the publishable key.",
+        );
+        process.exit(1);
+    }
+    // Both or neither, like the website: half a config is guest-only.
+    const configured = url !== null && key !== null;
+    const lit = (v: string | null) => (configured && v !== null ? swiftString(v) : "nil");
+    return {
+        configured,
+        swift: `// GENERATED by scripts/export-ios.ts from NEXT_PUBLIC_SUPABASE_URL and
+// NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (the environment, else apps/web/.env.local). Do not edit.
+// nil means accounts are off and the app is guest-only. The publishable key is public by design.
+// swift-format-ignore-file
+
+enum SupabaseConfig {
+    static let url: String? = ${lit(url)}
+    static let publishableKey: String? = ${lit(key)}
+}
+`,
+    };
+}
+
+// --- Run ---------------------------------------------------------------------------------------
+
+if (!existsSync(APP_JSON)) {
+    console.error(`export-ios: ${APP_JSON} is missing; run \`pnpm content\` first`);
+    process.exit(1);
+}
+const swift = themeSwift(readFileSync(join(WEB, "app/globals.css"), "utf8"));
+
+const supabase = supabaseSwift();
+
+for (const dir of [DESIGN_OUT, RESOURCES_OUT, TESTS_OUT, ACCOUNT_OUT]) {
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+}
+writeFileSync(join(DESIGN_OUT, "Theme.generated.swift"), swift);
+writeFileSync(join(ACCOUNT_OUT, "SupabaseConfig.generated.swift"), supabase.swift);
+const pieces = writePieces();
+copyFileSync(APP_JSON, join(RESOURCES_OUT, "openings.json"));
+const kb = Math.round(readFileSync(APP_JSON).length / 1024);
+if (existsSync(VECTORS)) {
+    copyFileSync(VECTORS, join(TESTS_OUT, "progress-vectors.json"));
+} else {
+    console.warn("export-ios: fixtures/progress-vectors.json is missing; the parity tests skip it");
+}
+console.log(
+    `export-ios: theme (${TOKENS.length} tokens x 2 modes, ${BOARDS.length} boards, ` +
+        `${PIECE_SETS.length} piece sets), ${pieces} piece images, openings.json (${kb} KB), ` +
+        `accounts ${supabase.configured ? "on" : "off (no Supabase config)"}`,
+);

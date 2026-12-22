@@ -13,8 +13,17 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 - [x] Browser playthrough at desktop width and 375px
 - [x] Phones: bottom tab bar, lesson screens that fit one screen, 44px tap targets
 - [x] Installable PWA: manifest, icons, offline for visited pages and starred openings
-- [x] iOS app shell (Capacitor, live site), builds and runs in the simulator
-- [ ] iOS app on the owner's iPhone (free Apple ID); sign-in inside the app (6-digit code or universal links); App Store needs: paid account, account deletion, privacy policy and labels, native features (guideline 4.2)
+- [x] ~~iOS app shell (Capacitor, live site)~~, replaced by the native app below
+
+## Phase A2: The native iPhone app
+
+- [x] SwiftUI app, iOS 26+: Openings, opening pages, Learn, Drill, Review with trouble spots, stars, Settings (appearance, boards, pieces, sound), haptics, launch king
+- [x] Lessons, legal moves, theme and pieces generated from the web's sources; learning rules proven equal to `progress.ts` by parity vectors
+- [x] Sign-in with an emailed code and sync through the same tables; review reminders
+- [x] Tests: parity, board and core-flow UI tests; CI job on macOS
+- [ ] Owner: Supabase email templates carry `{{ .Token }}`, custom SMTP; run it on the iPhone; two-device sync test with the website
+- [ ] v1.1: Explore (needs move generation: a licence decision) and the repertoire drill
+- [ ] Paid Apple account: home-screen widget (App Group), Sign in with Apple, App Store (account deletion, privacy policy and labels)
 - [ ] Real-device check after deploy: Android install, iPhone Add to Home Screen (full screen, header clear of the status bar), offline drill
 - [ ] CI green on GitHub (no database step any more)
 

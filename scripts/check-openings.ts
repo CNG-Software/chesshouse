@@ -1,11 +1,20 @@
 // Gate for the lesson content (docs/decisions/content.md). Fails when any PGN in
 // packages/openings/content has an illegal move, a learner move without a comment, a bad tag,
 // a bad arrow, a duplicate line, or a line that never passes through its claimed opening in
-// the Lichess catalog. It then breaks a copy of the content on purpose and confirms each kind
+// the Lichess catalog, or when the iOS app's copy (src/app-json.ts) lacks a learner step's
+// legal moves. It then breaks a copy of the content on purpose and confirms each kind
 // of breakage is caught, so the check can't quietly go blind.
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import {
+    appJsonProblems,
+    toAppOpenings,
+    type AppOpening,
+    type AppStep,
+} from "../packages/openings/src/app-json";
+import { legalUcis } from "../packages/shared/src/chess";
 import { buildAll, type BuildResult } from "../packages/openings/src/build";
 import { SIDELINE_MAX_LEARNER_MOVES } from "../packages/openings/src/types";
 
@@ -43,6 +52,72 @@ say(
     ),
     "every line has a kind and a branch ply",
 );
+
+// The iOS app's JSON: the same openings, plus each learner step's legal moves.
+const app = toAppOpenings(real.openings);
+const appProblems = appJsonProblems(app);
+say(
+    appProblems.length === 0,
+    `every learner step in the app JSON has legal moves holding its own${appProblems.length ? ":" : ""}`,
+);
+for (const p of appProblems.slice(0, 10)) console.log(`         ${p}`);
+const withoutLegal = app.map((o) => ({
+    ...o,
+    lines: o.lines.map((l) => ({
+        ...l,
+        steps: l.steps.map(({ legal: _legal, ...s }) => s),
+    })),
+}));
+say(
+    isDeepStrictEqual(withoutLegal, real.openings),
+    "the app JSON is the site's openings plus legal",
+);
+// Every legal move, not just the played one: hand-counted positions with castling, en passant
+// and promotion, so the app never calls a legal move illegal.
+{
+    const has = (fen: string, moves: string[], count: number) => {
+        const legal = legalUcis(fen);
+        return legal.length === count && moves.every((m) => legal.includes(m));
+    };
+    say(
+        has("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", ["e2e4", "g1f3"], 20) &&
+            has("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", ["e1g1", "e1c1"], 26) &&
+            has("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", ["e5d6"], 7) &&
+            has("8/4P3/8/8/8/8/k7/4K3 w - - 0 1", ["e7e8q", "e7e8r", "e7e8b", "e7e8n"], 9),
+        "legal moves include castling, en passant and every promotion",
+    );
+}
+say(
+    app.every((o) =>
+        o.lines.every((l) =>
+            l.steps.every((s) => !s.legal || s.legal.every((u, i, a) => i === 0 || a[i - 1]! < u)),
+        ),
+    ),
+    "legal moves are sorted and unique",
+);
+{
+    // Break a copy of the app JSON on purpose; each breakage must be reported.
+    const firstLearner = (a: AppOpening[]): AppStep =>
+        a.flatMap((o) => o.lines.flatMap((l) => l.steps.filter((s) => s.color === o.side)))[0]!;
+    const appCaught = (label: string, edit: (s: AppStep) => void, expect: RegExp) => {
+        const copy = structuredClone(app);
+        edit(firstLearner(copy));
+        say(
+            appJsonProblems(copy).some((e) => expect.test(e)),
+            `catches ${label}`,
+        );
+    };
+    appCaught(
+        "a learner step with no legal moves in the app JSON",
+        (s) => delete s.legal,
+        /learner step has no legal moves/,
+    );
+    appCaught(
+        "legal moves that lack the played move",
+        (s) => (s.legal = s.legal!.filter((u) => u !== s.uci)),
+        /legal moves lack the played move/,
+    );
+}
 
 // --- Mutation tests: each breakage below must be reported. -----------------------------------
 const CONTENT = join(import.meta.dirname, "../packages/openings/content");

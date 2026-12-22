@@ -155,10 +155,6 @@
     --glass-border: oklch(0.93 0.012 80 / 12%);
     --glass-edge: oklch(1 0 0 / 14%);
     --glass-shadow: oklch(0.05 0.01 60 / 45%);
-    /* The native launch screen's colour, the same in both modes: capacitor.config.ts
-       backgroundColor and the LaunchScreen use it too. */
-    --launch: #171310;
-    --launch-mark: #e0b364; /* the dark mode's brass (BRASS in lib/app-icon.tsx) */
     color-scheme: dark;
 }
 
@@ -323,7 +319,7 @@
 /* Touch screens behave like an app: no scrollbars on inner scrollers (the chips row, the move
    list, dialogs), and no text selection or long-press menu on controls and the board.
    Explanations and other text stay selectable. The page's own scroll indicator is drawn by
-   the system: CSS can't hide it, the iOS app turns it off natively (apps/ios). */
+   the system, and CSS can't hide it. */
 @layer base {
     @media (pointer: coarse) {
         * {
@@ -418,65 +414,7 @@
         0 8px 28px var(--glass-shadow);
 }
 
-/* The iPhone app's launch: the second orchestrated moment (Motion rule). The native launch
-   screen is plain --launch; on a cold start SPLASH_SCRIPT (lib/native-boot.ts) sets
-   data-splash before paint, the brass king draws itself, lifts, and the splash fades into the
-   app. CSS only; it ends hidden and never takes taps. Never in browsers. */
-.app-splash {
-    display: none;
-}
-html[data-splash] .app-splash {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: grid;
-    place-items: center;
-    background-color: var(--launch);
-    color: var(--launch-mark);
-    animation: splash-out 250ms ease-in 950ms forwards;
-    & svg {
-        width: 6rem;
-        height: 6rem;
-        animation: splash-lift 300ms ease-out 650ms forwards;
-    }
-    & path {
-        stroke-dasharray: 1;
-        /* Just past 1, so a round cap can't leave a dot before the draw starts. */
-        stroke-dashoffset: 1.01;
-        animation: splash-draw 550ms ease-out forwards;
-    }
-    & path:nth-child(2) {
-        animation-delay: 80ms;
-    }
-    & path:nth-child(3) {
-        animation-delay: 160ms;
-    }
-    & path:nth-child(4) {
-        animation-delay: 240ms;
-    }
-}
-@keyframes splash-draw {
-    to {
-        stroke-dashoffset: 0;
-    }
-}
-@keyframes splash-lift {
-    to {
-        transform: translateY(-4px);
-    }
-}
-@keyframes splash-out {
-    to {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    html[data-splash] .app-splash {
-        display: none;
-    }
     .animate-rise-in,
     .animate-fade-in,
     .animate-shake,

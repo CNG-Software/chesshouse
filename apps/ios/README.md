@@ -1,20 +1,22 @@
 # Chesshouse for iPhone
 
-A Capacitor shell that opens the live site, https://chesshouse.cngsoftware.com, full screen. It
-runs on your own iPhone from Xcode with a free Apple ID. It isn't on the App Store.
+The native SwiftUI app: Openings, Learn, Drill, Review and Settings, with every lesson bundled, so
+it works fully offline. It needs iOS 26 or later. It runs on your own iPhone from Xcode with a free
+Apple ID; it isn't on the App Store.
 
-## What it is
+The lessons, legal moves, colours, boards and piece sets come from the website's sources. Generate
+them before the first build and after any content, theme or piece change:
 
-- The app loads the live site, so every deploy updates the app. There's nothing to rebuild for a
-  web change.
-- `www/index.html` is the only page inside the app. It shows when the site can't be reached.
-- Run `pnpm --filter @chesshouse/ios sync` after changing `capacitor.config.ts`, adding a plugin
-  or updating the Capacitor packages. It rewrites the generated files under `ios/`.
-- Turbo and CI skip this package: it has no build, typecheck or lint script.
+```sh
+pnpm install
+pnpm --filter @chesshouse/ios generate
+```
+
+The Xcode build stops with that command if the generated files are missing. Accounts switch on
+when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set in the
+environment or in `apps/web/.env.local`; without them the app is guest-only.
 
 ## One-time setup
-
-You need Node 24 or later (Capacitor's command line tool requires it).
 
 1. Point the command line tools at Xcode and accept its licence:
 
@@ -25,35 +27,41 @@ You need Node 24 or later (Capacitor's command line tool requires it).
 
 2. In Xcode, open Settings, then Accounts, and add your Apple ID. A free account gets a Personal
    Team.
-3. Connect the iPhone to the Mac by cable, unlock it and tap Trust.
+3. Connect the iPhone by cable, unlock it and tap Trust.
 4. On the iPhone, open Settings, then Privacy & Security, and turn on Developer Mode. The phone
-   restarts. If the switch isn't there, keep the phone connected, open Xcode once, then look
-   again.
+   restarts.
 
 ## Run it on your iPhone
 
-1. From the repo root, run `pnpm install`, then `pnpm --filter @chesshouse/ios sync`, then
-   `pnpm --filter @chesshouse/ios open`. Xcode opens the project. The sync step writes files the
-   project needs that aren't in git (the app's settings and the can't-connect page) and links the
-   plugins, so run it again after every `pnpm install`.
-2. Select the App project in the sidebar, then the App target, then Signing & Capabilities.
-   Leave "Automatically manage signing" on and set Team to your Personal Team.
-   Xcode writes your team ID into `project.pbxproj`; don't commit that change.
-3. If Xcode says the bundle identifier isn't available, change `com.cngsoftware.chesshouse` to
-   something only you would use, such as `com.yourname.chesshouse`. The change only affects your
-   local build. Don't commit it unless you mean to.
-4. Pick your iPhone in the device menu at the top of the window and press Run.
-5. The first launch is refused until you trust yourself as a developer. On the iPhone, open
+1. Open `apps/ios/Chesshouse.xcodeproj`.
+2. Select the Chesshouse target, then Signing & Capabilities. Leave "Automatically manage signing"
+   on and set Team to your Personal Team. Xcode writes your team ID into `project.pbxproj`; don't
+   commit that change.
+3. If the bundle identifier isn't available, change `com.cngsoftware.chesshouse` to something only
+   you would use, locally.
+4. Pick your iPhone in the device menu and press Run.
+5. The first launch is refused until you trust yourself as a developer: on the iPhone, open
    Settings, then General, then VPN & Device Management, choose your Apple ID and tap Trust.
-   Then open the app again.
 
-A build signed with a free Apple ID expires after 7 days. When the app stops opening, connect the
-phone and press Run in Xcode again. Your progress stays on the phone.
+A build signed with a free Apple ID expires after 7 days; press Run again. Progress stays on the
+phone, and in your account if you're signed in.
 
-## Known limits
+## Signing in
 
-- Sign-in links from the email open in Safari, not in the app, so signing in from the app doesn't
-  finish there. Opening links in the app needs a paid developer account (associated domains).
-- The app keeps its own progress, separate from Safari's, and can't sync it with your account
-  until sign-in works in the app.
-- Links to other sites open in Safari.
+Settings, then Account: enter your email, then the code from the email. For the code to appear,
+the Supabase "Magic Link" and "Confirm signup" email templates must include `{{ .Token }}` (keep
+the link for the website). Your progress merges with the website's, line by line.
+
+## Tests
+
+```sh
+xcodebuild -project apps/ios/Chesshouse.xcodeproj -scheme Chesshouse \
+    -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
+```
+
+- **`ChesshouseTests`:** replays `fixtures/progress-vectors.json` (the website's learning rules),
+  storage, sync with a fake transport, and reminders.
+- **`ChesshouseUITests`:** the board (tap, drag, illegal move, promotion) and the core flow
+  (learn the Italian, drill it perfectly, find it due 30 days later).
+
+The contract the code follows is [CONTRACT.md](CONTRACT.md).

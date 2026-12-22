@@ -7,7 +7,7 @@
 - **Review:** spaced repetition (FSRS) brings each line back just before it would be forgotten.
 - **Explore:** names any position from the Lichess openings catalog.
 
-Web only. The product name is **Chesshouse** for now; a rename is an open question. Until December 2026 this repo was a real-money head-to-head chess platform. That code is recoverable from commit `9804e55`, and none of it is live.
+A website and a native iPhone app. The product name is **Chesshouse** for now; a rename is an open question. Until December 2026 this repo was a real-money head-to-head chess platform. That code is recoverable from commit `9804e55`, and none of it is live.
 
 This file is the **single source of truth** for what Chesshouse is, its stack, and how we work on it. Read it top to bottom before doing anything.
 
@@ -19,15 +19,15 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 2. **Every move the learner plays is explained.** If an explanation is missing, the build fails, not the lesson.
 3. **The content is ours or public domain.** Opening names come from `lichess-org/chess-openings` (CC0). Explanations are our own writing. Never paste annotations from books, courses or other sites.
 4. **No GPL code in the shipped app.** That rules out `chessground` and Stockfish/WASM in the client. Check the licence before adding any dependency (`pnpm licenses list`).
-5. **Learner state (progress and the starred repertoire) goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. Its account sync lives in `lib/progress-sync.ts`, which only `progress.ts` imports.
-6. **Chess rules are called only from `packages/shared/src/chess.ts`.** Never import chess.js anywhere else.
+5. **Learner state (progress and the starred repertoire) goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. Its account sync lives in `lib/progress-sync.ts`, which only `progress.ts` imports. In the iPhone app the twin is `Progress/ProgressStore.swift` (+ `ProgressRules`, sync in `ProgressSync.swift`); `progress.ts` stays the reference, and the Swift tests must reproduce `fixtures/progress-vectors.json` exactly.
+6. **Chess rules are called only from `packages/shared/src/chess.ts`.** Never import chess.js anywhere else. The iPhone app runs no chess rules: the content build precomputes every legal learner move (`legal`) through `chess.ts`.
 7. **Every table has row-level security, and the app never uses the service-role key.** A user reads and writes only their own rows; `check-rls` proves it on every `pnpm check`.
 
 ## Stack (authoritative — update here when it changes)
 
 - **Monorepo**: pnpm workspaces + Turborepo:
     - `apps/web`: the site.
-    - `apps/ios`: the iOS app, a Capacitor shell (no build or typecheck task; Turbo and CI skip it).
+    - `apps/ios`: the native iPhone app (Xcode; no Turbo tasks, its own CI job).
     - `packages/openings`: content, the content build and the Lichess catalog.
     - `packages/shared`: the chess.js wrapper.
 - **Web**: Next.js (App Router) + React 19 + TypeScript (strict) + Tailwind v4 + shadcn/ui (`apps/web/components.json`). Every opening and line page is **statically generated** at build time. Hosted on Vercel.
@@ -39,7 +39,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 - **Accounts** (optional): Supabase Auth, email magic link (PKCE), entirely in the browser so every page stays static. Tables `line_progress` and `learner` in `supabase/migrations/`, RLS own-rows-only. Without the two `NEXT_PUBLIC_SUPABASE_*` env vars the site is guest-only and works exactly the same.
 - **PWA**: installable and offline. `app/manifest.ts`, icons drawn with `next/og` (`app/icon.tsx`, `app/apple-icon.tsx`, `app/icons/[name]/`, shared code in `lib/app-icon.tsx`), and a hand-written service worker, `public/sw.js` (no dependency). Visited pages and the starred openings (every line) work offline; anything else shows `/offline`. `lib/pwa.ts` is the only module that talks to the worker or the install prompt; the install option is in the Board and theme dialog. **Bump `VERSION` in `sw.js` whenever its logic changes.** The worker registers only in production builds.
 - **Share previews**: Open Graph cards (1200×630) drawn at build with `next/og` in the Dark, Walnut and Classic look, through `opengraph-image.tsx` routes for the site, each opening, and each line's learn and drill pages. Every page's share metadata goes through `lib/share.ts` (`shareMetadata`; Next replaces a parent's whole `openGraph`, image included, so pages list their card explicitly). Bump `OG_VERSION` there when the cards' look changes. Fonts are vendored WOFFs in `apps/web/assets/og/` (OFL).
-- **iOS app** (`apps/ios`): Capacitor 9 (MIT) around a web view that loads the **live site**, so a deploy updates the app; `www/` is only the can't-connect page. `WKAppBoundDomains` in `Info.plist` plus `limitsNavigationsToAppBoundDomains` let the service worker run inside the app. `lib/native.ts` (plus its pre-paint `lib/native-boot.ts`) is the only web code that knows about the shell: it reads `window.Capacitor` and calls plugins through `window.Capacitor.Plugins`, so `apps/web` imports no `@capacitor/*` package. Run `pnpm --filter @chesshouse/ios sync` after every `pnpm install` and after changing `capacitor.config.ts` or plugins (it writes git-ignored files Xcode needs). Never commit a `DEVELOPMENT_TEAM` Xcode adds. Steps for running it on a phone: `apps/ios/README.md`.
+- **iOS app** (`apps/ios`): native SwiftUI, iOS 26+ (Liquid Glass), SPM deps `supabase-swift` and `swift-fsrs` (MIT); the Xcode project uses synchronized folders, so new Swift files need no project edits. Everything single-source is generated by `pnpm --filter @chesshouse/ios generate` (`scripts/export-ios.ts`, all git-ignored): the lessons with `legal` moves, `Theme.generated.swift` from `globals.css`/`theme-config.ts`, the piece sets as vector assets with licences, the Supabase config from the same env vars (absent → guest-only), and the parity vectors. Run it after every content, theme or piece change. Sign-in is an emailed code (the Supabase templates need `{{ .Token }}`). Contract and layout: `apps/ios/CONTRACT.md`; running it: `apps/ios/README.md`. Never commit a `DEVELOPMENT_TEAM` Xcode adds.
 - **Later**: move statistics or an engine in Phase D, after a licence decision.
 
 ## Repository conventions
@@ -47,7 +47,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 **When you change a convention, update this section in the same commit.**
 
 - **Package manager**: `pnpm` (pinned in `packageManager`; `corepack enable` installs it). Reject other lockfiles.
-- **Formatting**: 4 spaces, print width 100, Prettier (`.prettierrc.json`) + `.editorconfig`. `pnpm format` / `pnpm format:check`.
+- **Formatting**: 4 spaces, print width 100, Prettier (`.prettierrc.json`) + `.editorconfig`. `pnpm format` / `pnpm format:check`; Swift uses the same widths through `xcrun swift-format` (`apps/ios/.swift-format`).
 - **TypeScript**: strict plus `noUncheckedIndexedAccess`, from `tsconfig.base.json`. `scripts/tsconfig.json` covers the check scripts (Node types), and `pnpm typecheck` checks them too, so editor errors there fail CI. The packages ship TS source, and `apps/web` transpiles them (`transpilePackages`).
 - **Content** (full rules in `docs/decisions/content.md`):
     - **Files.** `packages/openings/content/<slug>.pgn`, one game per line. The first game carries the opening's tags: `Opening`, `Side`, `Level`, `Order`, `Family`, `Summary`, `Ideas`. Every game carries `Line` and `Plans`. A **sideline** (a short lesson for an early deviation by the opponent) is a game appended with `[Kind "sideline"]`; it may carry its own `[Family]` when it leaves the opening before its defining position.
@@ -78,10 +78,10 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - **Concept: an annotated chess book that plays itself.** The landing page's teaching board is the one memorable moment; everything else is quiet, typographic and flat.
     - **Fonts.** **Newsreader** (`font-display` and `font-serif`, optical sizes) is used for headings and for every move explanation (about 20px, 1.6 line height, at most 60ch). **Inter** (`font-sans`) is for UI, with `tabular-nums` for counts.
     - **Figurine notation.** Moves are shown as ♘f3, not Nf3: `<Move>` and `<MoveLine>` in `components/figurine.tsx` draw the Classic set (react-chessboard's `defaultPieces`) whatever set the board uses, as a solid silhouette in the text colour, with plain SAN for screen readers.
-    - **Flat only: no CSS gradients anywhere** (owner's rule; `check-themes` enforces it). Cards have a hairline border, not a shadow; only the board and the phone's floating glass tab bar cast a shadow. Board hint dots and rings are elements (`squareRenderer`), not gradients.
+    - **Flat only: no CSS gradients anywhere** (owner's rule; `check-themes` enforces it). Cards have a hairline border, not a shadow; only the board and the phone's floating glass tab bar cast a shadow (the iPhone app's board too). Board hint dots and rings are elements (`squareRenderer`), not gradients.
     - **No template chrome:** no all-caps or tracked labels, no middle-dot meta strings, no monospace, no "→" on buttons, no single accented word in headlines, numbering only for real sequences, lists as rows rather than identical cards. Copy is sentence case, with plain verbs that stay the same through a flow ("Drill again", "Back to the Italian Game").
-    - **Phones** (below `sm`): Openings, Review and Explore are a floating glass tab bar (a capsule `--tabbar-offset` above the bottom edge), and the body keeps `--bottom-nav` of room for it (`viewport-fit=cover`, safe-area insets). Lesson boards use the `lesson-board` utility, which shrinks the board below `lg` so the board, its controls and the first lines of text fit one screen. Tap targets are at least 44px on phones. The phone look is app-like: lists sit in rounded card groups (`card-group`, still rows with hairline dividers), the header and tab bar are Liquid Glass (`glass`, `glass-float`: a translucent `--glass` tint, blur, a bright top edge on the tab bar; no refraction, no gradients; `check-themes` keeps labels AA over any board), and the active tab has a pill. Controls press down on tap (`press`, off with reduced motion). On touch screens scrollbars are hidden, controls and the board aren't selectable, and there's no tap highlight; the iOS app hides the page's scroll indicator natively (`CapacitorView.swift`).
-    - **Motion:** two orchestrated moments: the teaching board's self-play, and the iPhone app's launch (on a cold start `native-boot.ts` sets `data-splash` before paint and the brass king draws itself, lifts and fades, about 1.2s, CSS only, on `--launch`, the native launch colour). Every other animation answers the user: `animate-fade-in` when an explanation changes, `animate-shake` plus `navigator.vibrate` on a wrong drill move, `animate-inlay` (a single frame flash) on a perfect drill. `prefers-reduced-motion` turns all of them off, and the teaching board then waits for "Next move".
+    - **Phones** (below `sm`): Openings, Review and Explore are a floating glass tab bar (a capsule `--tabbar-offset` above the bottom edge), and the body keeps `--bottom-nav` of room for it (`viewport-fit=cover`, safe-area insets). Lesson boards use the `lesson-board` utility, which shrinks the board below `lg` so the board, its controls and the first lines of text fit one screen. Tap targets are at least 44px on phones. The phone look is app-like: lists sit in rounded card groups (`card-group`, still rows with hairline dividers), the header and tab bar are Liquid Glass (`glass`, `glass-float`: a translucent `--glass` tint, blur, a bright top edge on the tab bar; no refraction, no gradients; `check-themes` keeps labels AA over any board), and the active tab has a pill. Controls press down on tap (`press`, off with reduced motion). On touch screens scrollbars are hidden, controls and the board aren't selectable, and there's no tap highlight;
+    - **Motion:** one orchestrated moment on the site, the teaching board's self-play (the iPhone app's is its launch king, `LaunchKing.swift`). Every other animation answers the user: `animate-fade-in` when an explanation changes, `animate-shake` plus `navigator.vibrate` on a wrong drill move, `animate-inlay` (a single frame flash) on a perfect drill. `prefers-reduced-motion` turns all of them off, and the teaching board then waits for "Next move".
     - **Sound:** `lib/sound.ts` is the only sound module. WebAudio synthesises a wooden "tock" (a capture sounds fuller, a wrong move gives a low thud), so there are no audio files. It's on by default, toggled in the header and saved to localStorage `chesshouse.sound`. The `AudioContext` starts only after a user gesture. The board plays a sound on every position change.
     - **Board colours** in `components/board/board.tsx` follow the board theme through CSS variables. Arrows are SVG attributes, where `var()` doesn't resolve, so the Y (hint) arrow reads the computed `--board-highlight` through `useThemeColor`. G (our idea, green) and R (danger, red) stay fixed in every theme because their colour carries meaning.
     - **shadcn.** The primitives in `components/ui/` are generated, and `cn` comes from `@/lib/utils`. The shadcn CLI once resolved `cn` to an unrelated npm package, so check its output.
@@ -113,7 +113,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `sound.ts`: THE sound module.
         - `theme-config.ts` (appearance, board and piece-set lists, boot script) and `theme.ts` (runtime switching).
         - `opening-lines.ts`: fetches lessons on demand (`useOpeningLines`).
-        - `native.ts`: THE native-app module (inside the iOS shell: `isNativeApp`, the status bar); `native-boot.ts`: its pre-paint splash script. `king-paths.ts`: the mark's SVG paths (data only).
+        - `king-paths.ts`: the mark's SVG paths (data only).
         - `pwa.ts`: THE service-worker and install-prompt module. `app-icon.tsx`: the app icon drawing (server only).
         - `share.ts`: share metadata, card size and alt text (data-free). `og-card.tsx` and `og-board.tsx`: the share cards (server only; only the `opengraph-image` routes import them).
         - `nav.ts`: the three sections, shared by the header and the bottom tab bar.
@@ -121,13 +121,14 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - `packages/openings/`:
         - `content/*.pgn`
         - `data/lichess/*.tsv` (CC0, vendored)
-        - `src/build.ts`: parse, validate, derive names; the CLI writes `generated/`.
+        - `src/build.ts`: parse, validate, derive names; the CLI writes `generated/` (and `generated/app/openings.json` for the iPhone app, via `src/app-json.ts`).
         - `src/types.ts`
         - `src/index.ts`: the lessons.
         - `src/catalog.ts`: the Lichess catalog, `nameOf(epd)`.
         - `src/keys.ts`: data-free.
     - `packages/shared/src/chess.ts`
-    - `scripts/check-*`: the gates (see Checks). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
+    - `apps/ios/`: `Chesshouse/` (`App/`, `Content/`, `Progress/`, `Board/`, `Screens/`, `Account/`, `Notify/`, `Design/`, `Resources/`), `ChesshouseTests/`, `ChesshouseUITests/`, `CONTRACT.md`.
+    - `scripts/check-*`: the gates (see Checks); `scripts/lib/theme-css.ts` (the CSS parser and colour maths, shared with `export-ios.ts`); `scripts/gen-progress-vectors.ts` (`pnpm vectors` rewrites `fixtures/progress-vectors.json`). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
 - **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None need setting by hand; `VERCEL_PROJECT_PRODUCTION_URL` comes from Vercel (and is listed in `turbo.json`'s build `env`, or strict env mode hides it). Add a key there in the same commit that reads it.
 - **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs five checks:
     - **`check-claude-md-size`**
@@ -137,6 +138,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - the Lichess catalog loads
         - every line has a kind and a branch ply; a valid sideline (with and without its own `[Family]`) builds with the right `branchPly`
         - it then breaks a copy of the content on purpose (an illegal move, a missing comment, a bad arrow, a missing tag, a wrong family, and for sidelines: an unknown kind, a duplicate of a main line, one that only continues a main line, two identical sidelines, a wrong family, too long, a family tag on a main line, a sideline first, a branch on the learner's move) and confirms each is caught
+        - the iPhone app's JSON: every learner step has a sorted `legal` that holds its own move (two mutations)
     - **`check-progress`** (fake clock):
         - grading
         - FSRS spacing grows on clean reviews and resets on a lapse
@@ -145,6 +147,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - junk or unknown-version storage starts fresh
         - repertoire stars and their merge; the repertoire drill's line picking and branch matching
         - trouble spots: misses add, two clean passes resolve, practice never reschedules, the later `trouble.at` wins a merge (an empty `spots` is a tombstone); 8 mutated copies of the rules must each fail
+        - `fixtures/progress-vectors.json` matches what `progress.ts` produces now (stale → run `pnpm vectors`)
     - **`check-themes`**:
         - the CSS blocks match `MODES`, `BOARDS` and `PIECE_SETS`
         - WCAG AA text contrast in Dark and Light on every surface (and success/destructive); faint text at least 3:1 and fainter than muted; the `theme-color` hex hasn't drifted from the CSS
@@ -158,6 +161,8 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - a user reads and writes only their own rows; anonymous visitors get nothing
         - it breaks a copy of the migrations on purpose (RLS off, an open read policy, a write without an owner check, anon access) and confirms each is caught
 
+    The CI `ios` job (macOS) also runs `generate` and `xcodebuild test`: the parity vectors, the board and the core flow.
+
     **"Done" means these passed, not that the code looks right.**
 
 - **Commits**: a one-line lowercase subject. Reasoning for non-obvious choices goes in the commit body.
@@ -168,7 +173,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         1. **The lead writes the contract first**: shared types, lists, CSS variable names and function names, in the one file everyone imports. Teammates build against it in parallel.
         2. **Teammates split by FILE.** Name each one (`styles`, `board`, `settings`, …) and give it an explicit write scope. It edits only those files, lists errors it finds in other teammates' files without fixing them, and reports contract problems to the lead instead of changing the contract. Content splits naturally, one PGN per agent.
         3. **A fresh reviewer goes last.** It hasn't seen the work, checks the whole diff against the contract and CLAUDE.md, reports ranked findings with `file:line`, and edits nothing. For content, the reviewer checks every claim against the board and changes wording only.
-        4. **The lead integrates:** fixes what the reviewer confirms, runs the gates, and drives the app in a browser.
+        4. **The lead integrates:** fixes what the reviewer confirms, runs the gates, and drives the app in a browser (or the iPhone simulator).
     - **Brief teammates fully.** Each prompt gives the goal, the files it owns, the contract, and what "done" means. Tell them to run commands in the foreground and never wait on a Monitor (one agent stalled that way). Tell them not to start a dev server while the lead is testing.
     - **Verification.** An agent's report is evidence, not truth, so verify any claim you would act on, and run the checks yourself. Passing type checks don't prove a page works: the theme split's agents all passed `tsc` while the board showed no pieces, and only the lead's browser test caught it.
 
@@ -201,4 +206,5 @@ The decision log lives in `docs/decisions/`. Before you change an area, read its
 - [Learning](docs/decisions/learning.md): learn, drill and review behavior, FSRS, `lib/progress.ts`
 - [Design system & UI](docs/decisions/design-system-ui.md): `apps/web/components/**`, `globals.css`
 - [Auth & accounts](docs/decisions/auth-accounts.md): Supabase auth, progress sync, `supabase/migrations/**`
+- [iOS app](docs/decisions/ios.md): `apps/ios/**`, `scripts/export-ios.ts`, the parity vectors
 - [Infra, CI & tooling](docs/decisions/infra-tooling.md): `.github/**`, `.husky/**`, `scripts/**`, `turbo.json`, hosting

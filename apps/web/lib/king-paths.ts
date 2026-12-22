@@ -1,5 +1,5 @@
-// The mark, data only (no imports), so the root layout's launch splash and the next/og
-// drawings share it without pulling next/og into every page render.
+// The mark, data only (no imports), so the next/og drawings (the share cards and the app icon)
+// share it.
 // lucide's ChessKing (ISC licence, Lucide Icons and Contributors), the mark in
 // components/wordmark.tsx. A 24-unit stroke icon.
 export const KING_PATHS = [

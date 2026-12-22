@@ -28,6 +28,15 @@ export function legalTargets(game: Chess, from: string): string[] {
     }
 }
 
+// Every legal move in a position as UCI ("e2e4", "e7e8q"), sorted. The content build ships
+// these with the iOS app's lessons, so the app checks a learner's move without chess rules.
+export function legalUcis(fen: string): string[] {
+    return new Chess(fen)
+        .moves({ verbose: true })
+        .map((m) => `${m.from}${m.to}${m.promotion ?? ""}`)
+        .sort();
+}
+
 // True if moving from -> to is a pawn reaching the last rank (the UI must ask for a piece).
 export function isPromotion(game: Chess, from: string, to: string): boolean {
     return game

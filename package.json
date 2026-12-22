@@ -15,7 +15,8 @@
         "check": "node scripts/check-claude-md-size.mjs && tsx scripts/check-openings.ts && tsx scripts/check-progress.ts && tsx scripts/check-themes.ts && tsx scripts/check-rls.ts",
         "prepare": "husky",
         "content": "pnpm --filter @chesshouse/openings build",
-        "audit:theory": "tsx scripts/audit-theory.ts"
+        "audit:theory": "tsx scripts/audit-theory.ts",
+        "vectors": "tsx scripts/gen-progress-vectors.ts"
     },
     "devDependencies": {
         "@electric-sql/pglite": "^0.6.3",

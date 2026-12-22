@@ -2,7 +2,6 @@
 // prompt (docs/decisions/infra-tooling.md). Listeners attach at module load, so an install
 // prompt that fires before any component mounts is still caught.
 import { useSyncExternalStore } from "react";
-import { isNativeApp } from "@/lib/native";
 
 // The worker's only message. It fetches /data/openings/<slug> itself and saves the opening's
 // page and every line's learn and drill pages, plus the assets they reference.
@@ -28,8 +27,6 @@ let state: InstallState = SERVER_STATE;
 const listeners = new Set<() => void>();
 
 function compute(): InstallState {
-    // Inside the iOS app (apps/ios) the site is already an app: no install option or tip.
-    if (isNativeApp()) return { canInstall: false, iosTip: false, installed: true };
     const standalone =
         window.matchMedia("(display-mode: standalone)").matches ||
         (navigator as Navigator & { standalone?: boolean }).standalone === true;

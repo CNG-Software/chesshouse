@@ -29,6 +29,7 @@ import {
 } from "../apps/web/lib/progress";
 import { continuation, pickLine } from "../apps/web/lib/repertoire-drill";
 import { buildAll } from "../packages/openings/src/build";
+import { buildVectors, renderVectors, rowsProblems, VECTORS_PATH } from "./gen-progress-vectors";
 
 let failed = false;
 const say = (ok: boolean, msg: string) => {
@@ -550,6 +551,39 @@ function troubleSuite(p: Progress): Result[] {
 
 for (const [ok, msg] of troubleSuite(progress)) say(ok, msg);
 
+// Parity vectors: the iOS app replays fixtures/progress-vectors.json against its Swift twin of
+// these rules (apps/ios/CONTRACT.md), so the committed file must be what progress.ts does now.
+const vectors = renderVectors(buildVectors(progress));
+{
+    let committed = "";
+    try {
+        committed = readFileSync(VECTORS_PATH, "utf8");
+    } catch {
+        // missing: reported as stale below
+    }
+    const sameVectors = (a: string) => a === vectors;
+    say(
+        sameVectors(committed),
+        sameVectors(committed)
+            ? "parity vectors match progress.ts"
+            : "stale parity vectors: run pnpm vectors",
+    );
+    say(
+        rowsProblems(JSON.parse(vectors)).length === 0,
+        "every rows vector round-trips through fromRows",
+    );
+    // Break on purpose: a committed file with one altered expected value must read as stale,
+    // through the same comparison as the real check.
+    const doc = JSON.parse(committed || vectors) as { cases: { kind: string; expect: unknown }[] };
+    const grade = doc.cases.find((c) => c.kind === "grade");
+    if (grade) grade.expect = Number(grade.expect) + 1;
+    const altered = renderVectors(doc as never);
+    say(
+        grade !== undefined && altered !== committed && !sameVectors(altered),
+        "an altered parity vector is caught as stale",
+    );
+}
+
 // Mutants: break one trouble rule in a copy of progress.ts; the named test must then fail.
 // The copy sits in apps/web/node_modules so it resolves the same packages (and no build or
 // typecheck sees it), and it is deleted afterwards.
@@ -625,6 +659,11 @@ for (const [ok, msg] of troubleSuite(progress)) say(ok, msg);
             const mod = (await import(file)) as Progress;
             const hit = troubleSuite(mod).find(([, msg]) => msg === `trouble: ${m.test}`);
             say(hit !== undefined && !hit[0], `breaking "${m.rule}" is caught`);
+            // The vectors must pin the rule too, or the Swift twin could break it unnoticed.
+            say(
+                renderVectors(buildVectors(mod)) !== vectors,
+                `breaking "${m.rule}" changes the parity vectors`,
+            );
         }
     } finally {
         rmSync(dir, { recursive: true, force: true });

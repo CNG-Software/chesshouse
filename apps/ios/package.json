@@ -1,17 +1,7 @@
 {
     "name": "@chesshouse/ios",
     "private": true,
-    "type": "module",
     "scripts": {
-        "sync": "cap sync ios",
-        "open": "cap open ios"
-    },
-    "dependencies": {
-        "@capacitor/core": "^9.2.0",
-        "@capacitor/ios": "^9.2.0",
-        "@capacitor/status-bar": "^9.0.2"
-    },
-    "devDependencies": {
-        "@capacitor/cli": "^9.2.0"
+        "generate": "pnpm --filter @chesshouse/openings build && pnpm -w exec tsx scripts/export-ios.ts"
     }
 }
