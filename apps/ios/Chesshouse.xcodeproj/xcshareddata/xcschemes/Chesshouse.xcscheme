@@ -10,9 +10,6 @@
    <TestAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv = "YES">
       <Testables>
          <TestableReference skipped = "NO" parallelizable = "NO">
-            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AA0000000000000000000012" BuildableName = "ChesshouseTests.xctest" BlueprintName = "ChesshouseTests" ReferencedContainer = "container:Chesshouse.xcodeproj"></BuildableReference>
-         </TestableReference>
-         <TestableReference skipped = "NO" parallelizable = "NO">
             <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AA0000000000000000000013" BuildableName = "ChesshouseUITests.xctest" BlueprintName = "ChesshouseUITests" ReferencedContainer = "container:Chesshouse.xcodeproj"></BuildableReference>
          </TestableReference>
       </Testables>

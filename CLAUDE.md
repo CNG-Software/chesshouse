@@ -27,7 +27,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 
 - **Monorepo**: pnpm workspaces + Turborepo:
     - `apps/web`: the site.
-    - `apps/ios`: the native iPhone app (Xcode; no Turbo tasks, its own CI job).
+    - `apps/ios`: the native iPhone app (Xcode; no Turbo tasks; CI runs its unit tests on Linux).
     - `packages/openings`: content, the content build and the Lichess catalog.
     - `packages/shared`: the chess.js wrapper.
 - **Web**: Next.js (App Router) + React 19 + TypeScript (strict) + Tailwind v4 + shadcn/ui (`apps/web/components.json`). Every opening and line page is **statically generated** at build time. Hosted on Vercel.
@@ -127,7 +127,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `src/catalog.ts`: the Lichess catalog, `nameOf(epd)`.
         - `src/keys.ts`: data-free.
     - `packages/shared/src/chess.ts`
-    - `apps/ios/`: `Chesshouse/` (`App/`, `Content/`, `Progress/`, `Board/`, `Screens/`, `Account/`, `Notify/`, `Design/`, `Resources/`), `ChesshouseTests/`, `ChesshouseUITests/`, `CONTRACT.md`.
+    - `apps/ios/`: `Chesshouse/` (`App/`, `Content/`, `Progress/`, `Board/`, `Screens/`, `Account/`, `Notify/`, `Design/`, `Resources/`), `ChesshouseTests/` (unit tests, run through `Package.swift`), `ChesshouseUITests/`, `CONTRACT.md`.
     - `scripts/check-*`: the gates (see Checks); `scripts/lib/theme-css.ts` (the CSS parser and colour maths, shared with `export-ios.ts`); `scripts/gen-progress-vectors.ts` (`pnpm vectors` rewrites `fixtures/progress-vectors.json`). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
 - **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None need setting by hand; `VERCEL_PROJECT_PRODUCTION_URL` comes from Vercel (and is listed in `turbo.json`'s build `env`, or strict env mode hides it). Add a key there in the same commit that reads it.
 - **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs five checks:
@@ -161,7 +161,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - a user reads and writes only their own rows; anonymous visitors get nothing
         - it breaks a copy of the migrations on purpose (RLS off, an open read policy, a write without an owner check, anon access) and confirms each is caught
 
-    The CI `ios` job (macOS) also runs `generate` and `xcodebuild test`: the parity vectors, the board and the core flow. It runs only when a change touches the app's inputs (the `changes` job, `scripts/ios-changed.sh`); when unsure, it runs. When both pass on a push, the `promote` job merges it on (see Branches); a merge commit CI never tested is checked again before it's pushed.
+    CI then runs the iPhone app's `generate` and its unit tests on Linux (`swift test --package-path apps/ios`: the parity vectors, content, progress, sync, reminders). CI has no macOS runner; the UI tests need the simulator and run in Xcode. When CI passes on a push, the `promote` job merges it on (see Branches); a merge commit CI never tested is checked again before it's pushed.
 
     **"Done" means these passed, not that the code looks right.**
 

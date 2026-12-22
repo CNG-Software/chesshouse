@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import Chesshouse
+@testable import ChesshouseCore
 
 // ProgressSync against a fake transport: no network, short delays.
 private actor FakeTransport: SyncTransport {
@@ -351,7 +351,7 @@ final class SyncWireTests: XCTestCase {
             line_key: "italian/main", learned_at: "2026-06-01T09:00:00.000Z", card: nil,
             last_drill: nil, trouble: nil)
         let body = try json(
-            SupabaseSyncTransport.LineUpsert(
+            SyncRows.LineUpsert(
                 row: row, user_id: "abc", updated_at: "2026-06-10T10:00:00.000Z"))
         XCTAssertEqual(
             Set(body.keys),
@@ -364,7 +364,7 @@ final class SyncWireTests: XCTestCase {
 
     func testLearnerUpsertWritesAnObjectRepertoire() throws {
         let body = try json(
-            SupabaseSyncTransport.LearnerUpsert(
+            SyncRows.LearnerUpsert(
                 user_id: "abc", last_opened: nil,
                 repertoire: ["london": RepertoireMark(on: true, at: "2026-06-10T10:00:00.000Z")],
                 updated_at: "2026-06-10T10:00:00.000Z"))
@@ -373,7 +373,7 @@ final class SyncWireTests: XCTestCase {
         let marks = try XCTUnwrap(body["repertoire"] as? [String: Any])
         XCTAssertEqual((marks["london"] as? [String: Any])?["on"] as? Bool, true)
         let empty = try json(
-            SupabaseSyncTransport.LearnerUpsert(
+            SyncRows.LearnerUpsert(
                 user_id: "abc", last_opened: nil, repertoire: [:], updated_at: "x"))
         XCTAssertEqual((empty["repertoire"] as? [String: Any])?.count, 0, "{} not null")
     }
@@ -389,7 +389,7 @@ final class SyncWireTests: XCTestCase {
         XCTAssertEqual(rows.map(\.line_key), ["italian/main", "london/main"])
         XCTAssertNil(rows[0].card)
         let learner = try JSONDecoder().decode(
-            [SupabaseSyncTransport.LearnerSelect].self,
+            [SyncRows.LearnerSelect].self,
             from: Data(#"[{"last_opened":null,"repertoire":{}}]"#.utf8))
         XCTAssertEqual(learner.first?.repertoire, .object([:]))
     }

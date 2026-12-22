@@ -11,7 +11,7 @@ set -euo pipefail
 
 branch="${1:?pushed branch}"
 sha="${2:?pushed commit}"
-check="${PROMOTE_CHECK:-pnpm install --frozen-lockfile && pnpm format:check && pnpm typecheck && pnpm check && pnpm build}"
+check="${PROMOTE_CHECK:-pnpm install --frozen-lockfile && pnpm format:check && pnpm typecheck && pnpm check && pnpm build && pnpm --filter @chesshouse/ios generate && swift test --package-path apps/ios}"
 summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 fail() {

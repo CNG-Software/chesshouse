@@ -66,12 +66,15 @@ final class ContentStore {
     let openings: [Opening]
     private let bySlug: [String: Opening]
 
-    init(bundle: Bundle = .main) {
+    convenience init(bundle: Bundle = .main) {
+        self.init(url: bundle.url(forResource: "openings", withExtension: "json"))
+    }
+
+    // From a file path: the unit tests (apps/ios/Package.swift) read the generated JSON in place.
+    init(url: URL?) {
         var list: [Opening] = []
         do {
-            guard let url = bundle.url(forResource: "openings", withExtension: "json") else {
-                throw CocoaError(.fileNoSuchFile)
-            }
+            guard let url else { throw CocoaError(.fileNoSuchFile) }
             list = try JSONDecoder().decode([Opening].self, from: Data(contentsOf: url))
         } catch {
             // A stale or mismatched openings.json: run pnpm --filter @chesshouse/ios generate.

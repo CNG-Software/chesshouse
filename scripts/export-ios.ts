@@ -7,7 +7,6 @@
 //   - Chesshouse/Resources/Generated/PieceLicenses/<set>-LICENSE.txt
 //   - Chesshouse/Resources/Generated/openings.json: packages/openings/generated/app/openings.json
 //     (the content build writes it; run `pnpm content` first)
-//   - ChesshouseTests/Generated/progress-vectors.json: fixtures/progress-vectors.json
 //   - Chesshouse/Account/Generated/SupabaseConfig.generated.swift: the Supabase URL and
 //     publishable key, from the environment or apps/web/.env.local (nil when unset, so the app
 //     is guest-only). The key is public by design; this script never prints either value.
@@ -38,10 +37,8 @@ const WEB = join(ROOT, "apps/web");
 const IOS = join(ROOT, "apps/ios");
 const DESIGN_OUT = join(IOS, "Chesshouse/Design/Generated");
 const RESOURCES_OUT = join(IOS, "Chesshouse/Resources/Generated");
-const TESTS_OUT = join(IOS, "ChesshouseTests/Generated");
 const ACCOUNT_OUT = join(IOS, "Chesshouse/Account/Generated");
 const APP_JSON = join(ROOT, "packages/openings/generated/app/openings.json");
-const VECTORS = join(ROOT, "fixtures/progress-vectors.json");
 
 // Palette.swift's Token raw values: the CSS variables the app uses, without "--".
 const TOKENS = [
@@ -274,7 +271,7 @@ const swift = themeSwift(readFileSync(join(WEB, "app/globals.css"), "utf8"));
 
 const supabase = supabaseSwift();
 
-for (const dir of [DESIGN_OUT, RESOURCES_OUT, TESTS_OUT, ACCOUNT_OUT]) {
+for (const dir of [DESIGN_OUT, RESOURCES_OUT, ACCOUNT_OUT]) {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
 }
@@ -283,11 +280,6 @@ writeFileSync(join(ACCOUNT_OUT, "SupabaseConfig.generated.swift"), supabase.swif
 const pieces = writePieces();
 copyFileSync(APP_JSON, join(RESOURCES_OUT, "openings.json"));
 const kb = Math.round(readFileSync(APP_JSON).length / 1024);
-if (existsSync(VECTORS)) {
-    copyFileSync(VECTORS, join(TESTS_OUT, "progress-vectors.json"));
-} else {
-    console.warn("export-ios: fixtures/progress-vectors.json is missing; the parity tests skip it");
-}
 console.log(
     `export-ios: theme (${TOKENS.length} tokens x 2 modes, ${BOARDS.length} boards, ` +
         `${PIECE_SETS.length} piece sets), ${pieces} piece images, openings.json (${kb} KB), ` +

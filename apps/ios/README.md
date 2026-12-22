@@ -54,14 +54,23 @@ the link for the website). Your progress merges with the website's, line by line
 
 ## Tests
 
-```sh
-xcodebuild -project apps/ios/Chesshouse.xcodeproj -scheme Chesshouse \
-    -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
-```
+- **Unit tests (`ChesshouseTests`)**: they replay `fixtures/progress-vectors.json` (the website's
+  learning rules) and cover content, storage, sync with a fake transport, and reminders. They run
+  as a Swift package, on a Mac or on Linux, and CI runs them on every push:
 
-- **`ChesshouseTests`:** replays `fixtures/progress-vectors.json` (the website's learning rules),
-  storage, sync with a fake transport, and reminders.
-- **`ChesshouseUITests`:** the board (tap, drag, illegal move, promotion) and the core flow
-  (learn the Italian, drill it perfectly, find it due 30 days later).
+    ```sh
+    pnpm --filter @chesshouse/ios generate
+    swift test --package-path apps/ios
+    ```
+
+- **UI tests (`ChesshouseUITests`)**: the board (tap, drag, illegal move, promotion), the core
+  flow (learn the Italian, drill it perfectly, find it due 30 days later), the appearance switch
+  and hidden scroll indicators. They need the iPhone simulator, so CI doesn't run them: use ⌘U
+  in Xcode, or:
+
+    ```sh
+    xcodebuild -project apps/ios/Chesshouse.xcodeproj -scheme Chesshouse \
+        -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
+    ```
 
 The contract the code follows is [CONTRACT.md](CONTRACT.md).

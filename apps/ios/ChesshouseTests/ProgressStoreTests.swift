@@ -2,7 +2,7 @@
 // fake clock and a temporary file.
 import XCTest
 
-@testable import Chesshouse
+@testable import ChesshouseCore
 
 @MainActor
 final class ProgressStoreTests: XCTestCase {

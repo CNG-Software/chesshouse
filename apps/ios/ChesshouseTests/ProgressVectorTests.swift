@@ -4,7 +4,7 @@
 // ints and bools exactly; stability and difficulty within 1e-6; dates exactly.
 import XCTest
 
-@testable import Chesshouse
+@testable import ChesshouseCore
 
 final class ProgressVectorTests: XCTestCase {
     private static let tolerance = 1e-6
@@ -14,13 +14,8 @@ final class ProgressVectorTests: XCTestCase {
     }
 
     private static func loadVectors() throws -> Vectors {
-        let bundle = Bundle(for: ProgressVectorTests.self)
-        let url = try XCTUnwrap(
-            bundle.url(forResource: "progress-vectors", withExtension: "json")
-                ?? bundle.url(
-                    forResource: "progress-vectors", withExtension: "json",
-                    subdirectory: "Generated"),
-            "progress-vectors.json is missing from the test bundle (ChesshouseTests/Generated)")
+        // The committed file itself, so the tests can never replay a stale copy.
+        let url = RepoFiles.root.appendingPathComponent("fixtures/progress-vectors.json")
         let doc = try XCTUnwrap(
             JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         XCTAssertEqual(doc["version"] as? Int, 1)
@@ -153,9 +148,7 @@ final class ProgressVectorTests: XCTestCase {
         case (is NSNull, is NSNull):
             return []
         case (let g as NSNumber, let w as NSNumber):
-            let gb = CFGetTypeID(g) == CFBooleanGetTypeID()
-            let wb = CFGetTypeID(w) == CFBooleanGetTypeID()
-            if gb != wb { return ["\(path): \(g) and \(w) differ in type"] }
+            if Self.isBool(g) != Self.isBool(w) { return ["\(path): \(g) and \(w) differ in type"] }
             let loose = path.hasSuffix(".stability") || path.hasSuffix(".difficulty")
             let delta = abs(g.doubleValue - w.doubleValue)
             return (loose ? delta <= Self.tolerance : delta == 0) ? [] : ["\(path): \(g) != \(w)"]
@@ -164,6 +157,12 @@ final class ProgressVectorTests: XCTestCase {
         default:
             return ["\(path): \(got) (\(type(of: got))) != \(want) (\(type(of: want)))"]
         }
+    }
+
+    // A JSON true or false: Foundation uses one shared NSNumber for each, on Apple platforms and
+    // on Linux alike (where CFGetTypeID isn't available).
+    private static func isBool(_ n: NSNumber) -> Bool {
+        n === NSNumber(value: true) || n === NSNumber(value: false)
     }
 
     private func expectShape(

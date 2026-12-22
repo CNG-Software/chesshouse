@@ -1,5 +1,5 @@
 import XCTest
-@testable import Chesshouse
+@testable import ChesshouseCore
 
 final class SmokeTests: XCTestCase {
     func testISODateRoundTrip() {

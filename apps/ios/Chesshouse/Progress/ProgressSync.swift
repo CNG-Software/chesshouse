@@ -12,8 +12,15 @@
 //   - "Start over" during the pull skips the merge (the old rows would come back), and the clear
 //     is retried like a push and always runs before the next push.
 import Foundation
-import Network
-import Supabase
+
+// The engine is plain Foundation, so apps/ios/Package.swift unit-tests it on Linux. The network
+// monitor (Apple's Network) and the Supabase transport build only in the app.
+#if canImport(Network)
+    import Network
+#endif
+#if canImport(Supabase)
+    import Supabase
+#endif
 
 // The account's learner row as stored: raw JSON, cleaned by ProgressRules.fromRows.
 struct RemoteProgress: Sendable {
@@ -243,39 +250,41 @@ protocol SyncTransport: Sendable {
         schedule(.zero)
     }
 
-    // MARK: - Network
+    #if canImport(Network)
+        // MARK: - Network
 
-    private var monitor: NWPathMonitor?
+        private var monitor: NWPathMonitor?
 
-    // Retries as soon as the phone is back online (the web's "online" event).
-    func startNetworkMonitor() {
-        guard monitor == nil else { return }
-        let monitor = NWPathMonitor()
-        self.monitor = monitor
-        let last = LastPath()
-        monitor.pathUpdateHandler = { [weak self] path in
-            let online = path.status == .satisfied
-            let wasOnline = last.online
-            last.online = online
-            guard online, !wasOnline else { return }
-            Task { @MainActor in self?.networkReturned() }
+        // Retries as soon as the phone is back online (the web's "online" event).
+        func startNetworkMonitor() {
+            guard monitor == nil else { return }
+            let monitor = NWPathMonitor()
+            self.monitor = monitor
+            let last = LastPath()
+            monitor.pathUpdateHandler = { [weak self] path in
+                let online = path.status == .satisfied
+                let wasOnline = last.online
+                last.online = online
+                guard online, !wasOnline else { return }
+                Task { @MainActor in self?.networkReturned() }
+            }
+            monitor.start(queue: DispatchQueue(label: "chesshouse.sync.network"))
         }
-        monitor.start(queue: DispatchQueue(label: "chesshouse.sync.network"))
+    #endif
+}
+
+#if canImport(Network)
+
+    // The previous path status. Only touched on the monitor's own serial queue.
+    private final class LastPath: @unchecked Sendable {
+        var online = true
     }
-}
+#endif
 
-// The previous path status. Only touched on the monitor's own serial queue.
-private final class LastPath: @unchecked Sendable {
-    var online = true
-}
+// MARK: - Supabase rows
 
-// MARK: - Supabase transport
-
-// The same tables, columns and conflict targets as progress-sync.ts and supabase/migrations.
-// RLS is own-rows-only, so every row carries the signed-in user's id.
-struct SupabaseSyncTransport: SyncTransport {
-    let client: SupabaseClient
-
+// The rows the transport sends and reads, kept outside it so the tests can encode them.
+enum SyncRows {
     struct LearnerSelect: Decodable {
         let last_opened: JSONValue?
         let repertoire: JSONValue?
@@ -317,53 +326,68 @@ struct SupabaseSyncTransport: SyncTransport {
             try c.encode(updated_at, forKey: .updated_at)
         }
     }
+}
 
-    // Postgres prints uuids in lower case; match it.
-    private func uid(_ user: UUID) -> String { user.uuidString.lowercased() }
+// MARK: - Supabase transport
 
-    func pull(user: UUID) async throws -> RemoteProgress {
-        async let lines: [LineRow] = client.from("line_progress")
-            .select("line_key, learned_at, card, last_drill, trouble")
-            .eq("user_id", value: uid(user))
-            .execute().value
-        async let learner: [LearnerSelect] = client.from("learner")
-            .select("last_opened, repertoire")
-            .eq("user_id", value: uid(user))
-            .limit(1)
-            .execute().value
-        let (rows, learnerRows) = try await (lines, learner)
-        return RemoteProgress(
-            rows: rows, lastOpened: learnerRows.first?.last_opened,
-            repertoire: learnerRows.first?.repertoire)
-    }
+#if canImport(Supabase)
 
-    func push(user: UUID, rows: [LineRow], learner: LearnerRow?, at: String) async throws {
-        let id = uid(user)
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            if !rows.isEmpty {
-                let body = rows.map { LineUpsert(row: $0, user_id: id, updated_at: at) }
-                group.addTask {
-                    try await client.from("line_progress")
-                        .upsert(body, onConflict: "user_id,line_key", returning: .minimal)
-                        .execute()
+    // The same tables, columns and conflict targets as progress-sync.ts and supabase/migrations.
+    // RLS is own-rows-only, so every row carries the signed-in user's id.
+    struct SupabaseSyncTransport: SyncTransport {
+        let client: SupabaseClient
+        typealias LearnerSelect = SyncRows.LearnerSelect
+        typealias LineUpsert = SyncRows.LineUpsert
+        typealias LearnerUpsert = SyncRows.LearnerUpsert
+
+        // Postgres prints uuids in lower case; match it.
+        private func uid(_ user: UUID) -> String { user.uuidString.lowercased() }
+
+        func pull(user: UUID) async throws -> RemoteProgress {
+            async let lines: [LineRow] = client.from("line_progress")
+                .select("line_key, learned_at, card, last_drill, trouble")
+                .eq("user_id", value: uid(user))
+                .execute().value
+            async let learner: [LearnerSelect] = client.from("learner")
+                .select("last_opened, repertoire")
+                .eq("user_id", value: uid(user))
+                .limit(1)
+                .execute().value
+            let (rows, learnerRows) = try await (lines, learner)
+            return RemoteProgress(
+                rows: rows, lastOpened: learnerRows.first?.last_opened,
+                repertoire: learnerRows.first?.repertoire)
+        }
+
+        func push(user: UUID, rows: [LineRow], learner: LearnerRow?, at: String) async throws {
+            let id = uid(user)
+            try await withThrowingTaskGroup(of: Void.self) { group in
+                if !rows.isEmpty {
+                    let body = rows.map { LineUpsert(row: $0, user_id: id, updated_at: at) }
+                    group.addTask {
+                        try await client.from("line_progress")
+                            .upsert(body, onConflict: "user_id,line_key", returning: .minimal)
+                            .execute()
+                    }
                 }
-            }
-            if let learner {
-                let body = LearnerUpsert(
-                    user_id: id, last_opened: learner.lastOpened,
-                    repertoire: learner.repertoire, updated_at: at)
-                group.addTask {
-                    try await client.from("learner")
-                        .upsert(body, onConflict: "user_id", returning: .minimal)
-                        .execute()
+                if let learner {
+                    let body = LearnerUpsert(
+                        user_id: id, last_opened: learner.lastOpened,
+                        repertoire: learner.repertoire, updated_at: at)
+                    group.addTask {
+                        try await client.from("learner")
+                            .upsert(body, onConflict: "user_id", returning: .minimal)
+                            .execute()
+                    }
                 }
+                try await group.waitForAll()
             }
-            try await group.waitForAll()
+        }
+
+        func clear(user: UUID) async throws {
+            try await client.from("line_progress").delete().eq("user_id", value: uid(user))
+                .execute()
+            try await client.from("learner").delete().eq("user_id", value: uid(user)).execute()
         }
     }
-
-    func clear(user: UUID) async throws {
-        try await client.from("line_progress").delete().eq("user_id", value: uid(user)).execute()
-        try await client.from("learner").delete().eq("user_id", value: uid(user)).execute()
-    }
-}
+#endif

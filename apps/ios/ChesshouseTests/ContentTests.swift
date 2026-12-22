@@ -3,22 +3,26 @@
 // from its position, including its own move.
 import XCTest
 
-@testable import Chesshouse
+@testable import ChesshouseCore
 
 @MainActor
 final class ContentTests: XCTestCase {
+    private static let loaded = ContentStore(url: RepoFiles.openingsJSON)
+    private var store: ContentStore { Self.loaded }
+
     // Decoding directly first, so a schema mismatch fails with the decoder's error message
     // (ContentStore falls back to no openings).
     func testOpeningsJSONDecodes() throws {
-        let url = try XCTUnwrap(
-            Bundle.main.url(forResource: "openings", withExtension: "json"),
-            "openings.json is missing from the app bundle")
+        let url = RepoFiles.openingsJSON
+        XCTAssertTrue(
+            FileManager.default.fileExists(atPath: url.path),
+            "openings.json is missing: run pnpm --filter @chesshouse/ios generate")
         let list = try JSONDecoder().decode([Opening].self, from: Data(contentsOf: url))
         XCTAssertEqual(list.count, 40)
     }
 
     func testCounts() {
-        let openings = ContentStore.shared.openings
+        let openings = store.openings
         XCTAssertEqual(openings.count, 40)
         XCTAssertEqual(openings.reduce(0) { $0 + $1.lines.count }, 156)
         XCTAssertEqual(Set(openings.map(\.slug)).count, openings.count, "duplicate slugs")
@@ -27,7 +31,7 @@ final class ContentTests: XCTestCase {
 
     func testLearnerStepsCarryTheirLegalMoves() {
         var learnerSteps = 0
-        for o in ContentStore.shared.openings {
+        for o in store.openings {
             for l in o.lines {
                 XCTAssertFalse(l.steps.isEmpty, "\(o.slug)/\(l.id): no steps")
                 for s in l.steps {
@@ -50,7 +54,6 @@ final class ContentTests: XCTestCase {
     }
 
     func testEveryLineKeyResolves() {
-        let store = ContentStore.shared
         for o in store.openings {
             XCTAssertEqual(store.opening(o.slug)?.slug, o.slug)
             for l in o.lines {

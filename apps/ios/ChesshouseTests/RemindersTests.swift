@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import Chesshouse
+@testable import ChesshouseCore
 
 final class RemindersTests: XCTestCase {
     // A fixed zone with DST (Europe/London: clocks go forward 2026-03-29 01:00 UTC, back

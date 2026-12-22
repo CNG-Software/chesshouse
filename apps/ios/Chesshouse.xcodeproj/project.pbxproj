@@ -12,13 +12,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		AA0000000000000000000201 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = AA0000000000000000000001 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = AA0000000000000000000011;
-			remoteInfo = Chesshouse;
-		};
 		AA0000000000000000000202 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AA0000000000000000000001 /* Project object */;
@@ -30,7 +23,6 @@
 
 /* Begin PBXFileReference section */
 		AA0000000000000000000301 /* Chesshouse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Chesshouse.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA0000000000000000000302 /* ChesshouseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChesshouseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000303 /* ChesshouseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChesshouseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -53,11 +45,6 @@
 			path = Chesshouse;
 			sourceTree = "<group>";
 		};
-		AA0000000000000000000502 /* ChesshouseTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ChesshouseTests;
-			sourceTree = "<group>";
-		};
 		AA0000000000000000000503 /* ChesshouseUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ChesshouseUITests;
@@ -75,13 +62,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AA0000000000000000000602 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		AA0000000000000000000603 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -96,7 +76,6 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000501 /* Chesshouse */,
-				AA0000000000000000000502 /* ChesshouseTests */,
 				AA0000000000000000000503 /* ChesshouseUITests */,
 				AA0000000000000000000702 /* Products */,
 			);
@@ -106,7 +85,6 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000301 /* Chesshouse.app */,
-				AA0000000000000000000302 /* ChesshouseTests.xctest */,
 				AA0000000000000000000303 /* ChesshouseUITests.xctest */,
 			);
 			name = Products;
@@ -139,27 +117,6 @@
 			productName = Chesshouse;
 			productReference = AA0000000000000000000301 /* Chesshouse.app */;
 			productType = "com.apple.product-type.application";
-		};
-		AA0000000000000000000012 /* ChesshouseTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = AA0000000000000000000822 /* Build configuration list for PBXNativeTarget "ChesshouseTests" */;
-			buildPhases = (
-				AA0000000000000000000622 /* Sources */,
-				AA0000000000000000000602 /* Frameworks */,
-				AA0000000000000000000623 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				AA0000000000000000000211 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				AA0000000000000000000502 /* ChesshouseTests */,
-			);
-			name = ChesshouseTests;
-			productName = ChesshouseTests;
-			productReference = AA0000000000000000000302 /* ChesshouseTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		AA0000000000000000000013 /* ChesshouseUITests */ = {
 			isa = PBXNativeTarget;
@@ -195,10 +152,6 @@
 					AA0000000000000000000011 = {
 						CreatedOnToolsVersion = 27.3;
 					};
-					AA0000000000000000000012 = {
-						CreatedOnToolsVersion = 27.3;
-						TestTargetID = AA0000000000000000000011;
-					};
 					AA0000000000000000000013 = {
 						CreatedOnToolsVersion = 27.3;
 						TestTargetID = AA0000000000000000000011;
@@ -224,7 +177,6 @@
 			projectRoot = "";
 			targets = (
 				AA0000000000000000000011 /* Chesshouse */,
-				AA0000000000000000000012 /* ChesshouseTests */,
 				AA0000000000000000000013 /* ChesshouseUITests */,
 			);
 		};
@@ -232,13 +184,6 @@
 
 /* Begin PBXResourcesBuildPhase section */
 		AA0000000000000000000613 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		AA0000000000000000000623 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -272,19 +217,12 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The lessons, colours and piece sets come from the website's sources (pnpm --filter @chesshouse/ios generate).\nfor f in \"$SRCROOT/Chesshouse/Resources/Generated/openings.json\" \"$SRCROOT/Chesshouse/Design/Generated/Theme.generated.swift\"; do\n  if [ ! -f \"$f\" ]; then\n    echo \"error: $f is missing. Run: pnpm --filter @chesshouse/ios generate\"\n    exit 1\n  fi\ndone\n# The parity tests must replay the committed vectors, not a stale copy.\nif ! cmp -s \"$SRCROOT/../../fixtures/progress-vectors.json\" \"$SRCROOT/ChesshouseTests/Generated/progress-vectors.json\"; then\n  echo \"error: ChesshouseTests/Generated/progress-vectors.json is stale. Run: pnpm --filter @chesshouse/ios generate\"\n  exit 1\nfi\n";
+			shellScript = "# The lessons, colours and piece sets come from the website's sources (pnpm --filter @chesshouse/ios generate).\nfor f in \"$SRCROOT/Chesshouse/Resources/Generated/openings.json\" \"$SRCROOT/Chesshouse/Design/Generated/Theme.generated.swift\"; do\n  if [ ! -f \"$f\" ]; then\n    echo \"error: $f is missing. Run: pnpm --filter @chesshouse/ios generate\"\n    exit 1\n  fi\ndone\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		AA0000000000000000000612 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		AA0000000000000000000622 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -301,11 +239,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		AA0000000000000000000211 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = AA0000000000000000000011 /* Chesshouse */;
-			targetProxy = AA0000000000000000000201 /* PBXContainerItemProxy */;
-		};
 		AA0000000000000000000212 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = AA0000000000000000000011 /* Chesshouse */;
@@ -413,32 +346,6 @@
 			};
 			name = Release;
 		};
-		AA0000000000000000000813 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.cngsoftware.chesshouse.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Chesshouse.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Chesshouse";
-			};
-			name = Debug;
-		};
-		AA0000000000000000000814 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.cngsoftware.chesshouse.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Chesshouse.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Chesshouse";
-			};
-			name = Release;
-		};
 		AA0000000000000000000815 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -480,15 +387,6 @@
 			buildConfigurations = (
 				AA0000000000000000000811 /* Debug */,
 				AA0000000000000000000812 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		AA0000000000000000000822 /* Build configuration list for PBXNativeTarget "ChesshouseTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				AA0000000000000000000813 /* Debug */,
-				AA0000000000000000000814 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

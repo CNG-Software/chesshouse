@@ -15,7 +15,7 @@ The native app's shared interfaces. Teammates build against this file and the le
     DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project apps/ios/Chesshouse.xcodeproj -scheme Chesshouse -destination 'platform=iOS Simulator,id=A927D028-32A2-4DD6-9F5A-957B2090DA64' -derivedDataPath <your scratch dir> build
     ```
 
-    For tests, replace `build` with `test` (or `test -only-testing:ChesshouseTests`). Use your own `-derivedDataPath` so parallel builds don't collide.
+    For the unit tests, `swift test --package-path apps/ios` (after `generate`); `test` instead of `build` runs the UI tests. Use your own `-derivedDataPath` so parallel builds don't collide.
 
 - **The project uses synchronized folders.** Drop a `.swift` file into `apps/ios/Chesshouse/<Folder>/` and it compiles; never edit `project.pbxproj` (report to the lead instead).
 - **Swift style:** `swift format` (4 spaces, width 100). Comments say why, as in the web code.
@@ -48,7 +48,7 @@ The native app's shared interfaces. Teammates build against this file and the le
     }
     ```
 
-- **`ChesshouseTests/Generated/progress-vectors.json`:** a copy of `fixtures/progress-vectors.json`, so the test bundle carries it.
+- **No copy for the tests.** The unit tests read `fixtures/progress-vectors.json` and `Chesshouse/Resources/Generated/openings.json` in place (`ChesshouseTests/RepoFiles.swift`).
 
 The fonts are committed in `Chesshouse/Resources/Fonts/` (OFL) and registered in `Info.plist`. Their family names are `"Newsreader"` and `"Inter"`; both are variable fonts, so use `.custom(_:size:relativeTo:)` with `.weight(...)`.
 
