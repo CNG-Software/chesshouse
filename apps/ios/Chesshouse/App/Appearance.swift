@@ -49,7 +49,8 @@ enum Appearance: String, CaseIterable, Identifiable {
 }
 
 // Wraps the app's root: applies the stored appearance from the first frame, on every change,
-// and whenever the scene becomes active (a window SwiftUI recreated starts unspecified).
+// and whenever the scene becomes active (a window SwiftUI recreated starts unspecified). It also
+// hides scroll indicators app-wide.
 struct AppearanceRoot<Content: View>: View {
     @AppStorage(Appearance.storageKey) private var stored = Appearance.fallback.rawValue
     @Environment(\.scenePhase) private var scenePhase
@@ -58,6 +59,9 @@ struct AppearanceRoot<Content: View>: View {
     var body: some View {
         let appearance = Appearance(stored: stored)
         content()
+            // No scroll indicators anywhere, like the website on touch screens; it's an
+            // environment value, so every List, Form and ScrollView in every tab inherits it.
+            .scrollIndicators(.never)
             .preferredColorScheme(appearance.colorScheme)
             .onAppear { Appearance.apply(appearance) }
             .onChange(of: stored) { Appearance.apply(Appearance(stored: stored)) }
