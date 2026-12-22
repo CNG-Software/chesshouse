@@ -52,6 +52,11 @@ jobs:
         if: needs.changes.outputs.ios == 'true'
         runs-on: macos-26
         timeout-minutes: 45
+        # A newer push to the same branch cancels this one (queued or running): its commit
+        # contains this one, and its own run tests and promotes both.
+        concurrency:
+            group: ios-${{ github.ref }}
+            cancel-in-progress: true
         steps:
             - uses: actions/checkout@v7
 
