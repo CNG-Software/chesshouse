@@ -3,7 +3,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @AppStorage("appearance") private var appearance = "dark"
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.fallback.rawValue
     @AppStorage("board") private var boardId = GeneratedTheme.defaultBoard
     @AppStorage("pieces") private var pieceSet = GeneratedTheme.defaultPieces
     @AppStorage("sound") private var sound = true
@@ -14,9 +14,9 @@ struct SettingsView: View {
         Form {
             Section {
                 Picker("Appearance", selection: $appearance) {
-                    Text("Dark").tag("dark")
-                    Text("Light").tag("light")
-                    Text("System").tag("system")
+                    ForEach(Appearance.allCases) { a in
+                        Text(a.label).tag(a.rawValue)
+                    }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)

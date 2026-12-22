@@ -1,6 +1,8 @@
 // DEBUG-only launch arguments for UI tests: `-uitestResetProgress` starts from empty progress,
 // and `-uitestClockOffsetDays N` moves the progress clock N days ahead (time travel to make
-// lines due). Release builds ignore them.
+// lines due), and `-uitestAppearance dark|light|system` stores that appearance before launch (a
+// plain `-appearance` argument would pin the setting, since arguments outrank stored values).
+// Release builds ignore them.
 import Foundation
 
 enum DebugLaunch {
@@ -15,6 +17,9 @@ enum DebugLaunch {
             {
                 let offset = days * 86_400
                 ProgressStore.shared.now = { Date().addingTimeInterval(offset) }
+            }
+            if let i = args.firstIndex(of: "-uitestAppearance"), i + 1 < args.count {
+                UserDefaults.standard.set(args[i + 1], forKey: Appearance.storageKey)
             }
         #endif
     }

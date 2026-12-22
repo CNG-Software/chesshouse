@@ -4,8 +4,6 @@ import SwiftUI
 
 @main
 struct ChesshouseApp: App {
-    @AppStorage("appearance") private var appearance = "dark"
-
     init() {
         UIFonts.applyNavigationTitles()
         DebugLaunch.apply()
@@ -26,21 +24,14 @@ struct ChesshouseApp: App {
         }
     }
 
+    // The appearance (Dark by default, like the site) is applied by AppearanceRoot.
     private var root: some View {
-        ZStack {
-            RootView()
-            LaunchKing()
-        }
-        .tint(Color.ch(.primary))
-        .preferredColorScheme(colorScheme)
-    }
-
-    // Dark is the default, like the site; System follows the OS.
-    private var colorScheme: ColorScheme? {
-        switch appearance {
-        case "light": .light
-        case "system": nil
-        default: .dark
+        AppearanceRoot {
+            ZStack {
+                RootView()
+                LaunchKing()
+            }
+            .tint(Color.ch(.primary))
         }
     }
 }
