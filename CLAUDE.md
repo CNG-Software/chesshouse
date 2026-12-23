@@ -130,7 +130,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - `apps/ios/`: `Chesshouse/` (`App/`, `Content/`, `Progress/`, `Board/`, `Screens/`, `Account/`, `Notify/`, `Design/`, `Resources/`), `ChesshouseTests/` (unit tests, run through `Package.swift`; the portable files it compiles are listed there), `ChesshouseUITests/`, `CONTRACT.md`.
     - `scripts/check-*`: the gates (see Checks); `scripts/lib/theme-css.ts` (the CSS parser and colour maths, shared with `export-ios.ts`); `scripts/gen-progress-vectors.ts` (`pnpm vectors` rewrites `fixtures/progress-vectors.json`). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
 - **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None need setting by hand; `VERCEL_PROJECT_PRODUCTION_URL` comes from Vercel (and is listed in `turbo.json`'s build `env`, or strict env mode hides it). Add a key there in the same commit that reads it.
-- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs five checks:
+- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs six checks:
     - **`check-claude-md-size`**
     - **`check-openings`**:
         - all content builds cleanly
@@ -160,11 +160,13 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - every public table enables RLS and has a policy
         - a user reads and writes only their own rows; anonymous visitors get nothing
         - it breaks a copy of the migrations on purpose (RLS off, an open read policy, a write without an owner check, anon access) and confirms each is caught
+    - **`check-version`**: `VERSION` is 1.xx and equals every `MARKETING_VERSION` in the Xcode project; five deliberate breakages are each caught
 
     CI then runs the iPhone app's `generate` and its unit tests on Linux (`swift test --package-path apps/ios`: the parity vectors, content, progress, sync, reminders). CI has no macOS runner; the UI tests need the simulator and run in Xcode. When CI passes on a push, the `promote` job merges it on (see Branches); a merge commit CI never tested is checked again before it's pushed.
 
     **"Done" means these passed, not that the code looks right.**
 
+- **Version**: the root `VERSION` file (v1.xx, shared by the website and the iPhone app; shown in the Board and theme dialog and in the app's Settings). **Every change that ships (code, content or styles of either app) bumps it by 0.01 in the same commit**, in `VERSION` and in Xcode's `MARKETING_VERSION` (both build configurations); `check-version` keeps them equal. Docs-, CI- and test-only changes don't bump. After 1.99, ask the owner. On a merge conflict in `VERSION`, take the higher number plus 0.01.
 - **Branches**: two long-lived branches, `dev` and `main`. A push to any other branch, once CI passes, is merged into `dev` and `main` is fast-forwarded to it by CI's `promote` job (`scripts/promote.sh`); a push to `dev` goes on to `main`. Never push to `main` directly. A conflict with `dev` fails the job: merge `dev` into your branch and push again.
 - **Commits**: a one-line lowercase subject. Reasoning for non-obvious choices goes in the commit body.
 - **Agents** (owner's standing request: **use teams of agents to help out**):

@@ -195,6 +195,9 @@ function Settings() {
             </fieldset>
 
             <InstallApp />
+            <p className="mt-4 text-sm tabular-nums text-faint-foreground">
+                Version {process.env.NEXT_PUBLIC_APP_VERSION}
+            </p>
         </>
     );
 }

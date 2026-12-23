@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
+// The product version (the root VERSION file, shared with the iPhone app), inlined at build for
+// the Board and theme dialog. turbo.json lists VERSION as a global dependency, so a bump rebuilds.
+const version = readFileSync(join(__dirname, "../../VERSION"), "utf8").trim();
+
 const nextConfig: NextConfig = {
+    env: { NEXT_PUBLIC_APP_VERSION: version },
     // packages/shared and packages/openings ship TypeScript source.
     transpilePackages: ["@chesshouse/shared", "@chesshouse/openings"],
     async headers() {

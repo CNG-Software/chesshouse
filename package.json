@@ -12,7 +12,7 @@
         "typecheck": "turbo typecheck && tsc -p scripts",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "check": "node scripts/check-claude-md-size.mjs && tsx scripts/check-openings.ts && tsx scripts/check-progress.ts && tsx scripts/check-themes.ts && tsx scripts/check-rls.ts",
+        "check": "node scripts/check-claude-md-size.mjs && tsx scripts/check-openings.ts && tsx scripts/check-progress.ts && tsx scripts/check-themes.ts && tsx scripts/check-rls.ts && tsx scripts/check-version.ts",
         "prepare": "husky",
         "content": "pnpm --filter @chesshouse/openings build",
         "audit:theory": "tsx scripts/audit-theory.ts",
