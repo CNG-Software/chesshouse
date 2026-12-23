@@ -5,12 +5,15 @@
 //
 // Kinds: grade, sequence (ops on a start state, then the end state and checks against it),
 // merge, parse, rows (toRow of each line equals `rows`, sorted by line_key; fromRows(rows)
-// equals `state`), and fromRows (malformed rows, one way only: fromRows(rows) equals `expect`).
+// equals `state`), fromRows (malformed rows, one way only: fromRows(rows) equals `expect`), and
+// repertoire (apps/web/lib/repertoire-drill.ts: `fn` is lineWeight, pickLine or continuation).
 // progress.ts has no upcomingDue, so checks never carry it.
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { Line } from "../packages/openings/src/types";
 import * as progress from "../apps/web/lib/progress";
+import { continuation, lineWeight, pickLine } from "../apps/web/lib/repertoire-drill";
 import type { DrillResult, MoveRef, PracticeResult, ProgressState } from "../apps/web/lib/progress";
 
 type Progress = typeof progress;
@@ -796,6 +799,158 @@ export function buildVectors(p: Progress = progress): Json {
         fromRows("fromRows: an all-off repertoire stays (tombstones)", [], null, {
             vienna: { on: false, at: iso() },
         });
+    }
+
+    // --- Repertoire drill (lib/repertoire-drill.ts) -----------------------------------------
+    // lineWeight: how likely a line is to be picked, from its status and last drill.
+    const weight = (name: string, state: ProgressState, key: string, now: Date) =>
+        cases.push({
+            name,
+            kind: "repertoire",
+            fn: "lineWeight",
+            state: canon(state),
+            key,
+            at: now.toISOString(),
+            expect: lineWeight(state, key, now),
+        });
+    // pickLine: `rand` returns the listed values in order; `expect` is the picked key.
+    const pick = (
+        name: string,
+        state: ProgressState,
+        keys: string[],
+        now: Date,
+        rands: number[],
+        avoid: string | null,
+    ) => {
+        let i = 0;
+        const rand = () => {
+            const r = rands[i++];
+            if (r === undefined) throw new Error(`${name}: rand called too often`);
+            return r;
+        };
+        const got = pickLine(
+            keys.map((key) => ({ key })),
+            state,
+            now,
+            rand,
+            avoid ?? undefined,
+        );
+        cases.push({
+            name,
+            kind: "repertoire",
+            fn: "pickLine",
+            state: canon(state),
+            keys,
+            at: now.toISOString(),
+            rand: rands,
+            avoid,
+            expect: got?.key ?? null,
+        });
+    };
+    // continuation: lines as UCI moves; `expect` is the index of the continuing line.
+    const cont = (name: string, lines: string[][], played: string[], uci: string) => {
+        // Only each step's uci is read.
+        const cands: { index: number; line: Pick<Line, "steps"> }[] = lines.map((moves, index) => ({
+            index,
+            line: { steps: moves.map((uci) => ({ uci }) as Line["steps"][number]) },
+        }));
+        cases.push({
+            name,
+            kind: "repertoire",
+            fn: "continuation",
+            lines,
+            played,
+            uci,
+            expect: continuation(cands, played, uci)?.index ?? null,
+        });
+    };
+    {
+        const clean = drilled(EMPTY, K, at());
+        const hard = drilled(EMPTY, K, at(), { mistakes: 1, revealed: 0 });
+        const shown = drilled(EMPTY, K, at(), { mistakes: 0, revealed: 1 });
+        const dueOf = (s: ProgressState) => new Date(s.lines[K]!.card!.due);
+        weight("lineWeight: a line never touched is new", EMPTY, K, at());
+        weight(
+            "lineWeight: learned but never drilled is new",
+            p.withLearned(EMPTY, K, at()),
+            K,
+            at(HOUR),
+        );
+        weight("lineWeight: clean, before it's due", clean, K, before(dueOf(clean)));
+        weight("lineWeight: clean, the moment it's due", clean, K, dueOf(clean));
+        weight("lineWeight: clean, long overdue", clean, K, at(60 * DAY));
+        weight("lineWeight: a mistake last time, scheduled", hard, K, before(dueOf(hard)));
+        weight("lineWeight: a mistake last time, due", hard, K, at(60 * DAY));
+        weight("lineWeight: a shown move last time, scheduled", shown, K, before(dueOf(shown)));
+        weight("lineWeight: a shown move last time, due", shown, K, at(60 * DAY));
+        weight(
+            "lineWeight: a last drill with no card (new, shaky)",
+            {
+                version: 1,
+                lines: {
+                    [K]: {
+                        learnedAt: null,
+                        card: null,
+                        lastDrill: { at: iso(), mistakes: 2, revealed: 0 },
+                    },
+                },
+            },
+            K,
+            at(),
+        );
+        weight(
+            "lineWeight: practice alone doesn't make a line shaky",
+            p.withPractice(EMPTY, K, { missed: [OO], played: [OO] }, at()),
+            K,
+            at(HOUR),
+        );
+
+        // K due (4), K2 new (2), K3 scheduled (1): 7 in all.
+        const now = at(30 * DAY);
+        const pool = drilled(drilled(EMPTY, K, at()), K3, now);
+        const keys = [K, K2, K3];
+        for (const r of [0, 0.3, 0.5, 4 / 7, 0.6, 6 / 7, 0.99]) {
+            pick(`pickLine: rand ${r}`, pool, keys, now, [r], null);
+        }
+        for (const r of [0, 0.5, 2 / 3, 0.7, 0.99]) {
+            pick(`pickLine: rand ${r}, avoiding the due line`, pool, keys, now, [r], K);
+        }
+        pick("pickLine: avoiding a key that isn't a candidate", pool, keys, now, [0.99], "x/y");
+        pick(
+            "pickLine: a single candidate is picked even when avoided",
+            pool,
+            [K2],
+            now,
+            [0.5],
+            K2,
+        );
+        pick("pickLine: two candidates, one avoided", pool, [K, K3], now, [0], K);
+        pick("pickLine: no candidates", pool, [], now, [], null);
+        pick("pickLine: no candidates, with an avoid key", pool, [], now, [], K);
+        // Both scheduled: K2 shaky (3), K3 clean (1). 0.6 of 4 lands on K2; of 2 it wouldn't.
+        const shaky = drilled(drilled(EMPTY, K3, now), K2, now, { mistakes: 1, revealed: 0 });
+        pick("pickLine: a shaky line weighs more", shaky, [K2, K3], now, [0.6], null);
+
+        const italian = ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4"];
+        const ruy = ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5"];
+        const sicilian = ["e2e4", "c7c5", "g1f3"];
+        const qgd = ["d2d4", "d7d5"];
+        const lines = [italian, ruy, sicilian, qgd];
+        cont("continuation: the first move of the first matching line", lines, [], "e2e4");
+        cont("continuation: a first move only a later line plays", lines, [], "d2d4");
+        cont(
+            "continuation: the move picks between lines sharing a start",
+            lines,
+            italian.slice(0, 4),
+            "f1b5",
+        );
+        cont("continuation: the same start, the other move", lines, italian.slice(0, 4), "f1c4");
+        cont("continuation: switching to another line", lines, ["e2e4", "c7c5"], "g1f3");
+        cont("continuation: no line plays the move", lines, ["e2e4", "e7e5"], "d2d4");
+        cont("continuation: the played moves match no line", lines, ["e2e4", "e7e6"], "g1f3");
+        cont("continuation: past the end of every line", lines, qgd, "c2c4");
+        cont("continuation: past the end of the italian", lines, italian, "e1g1");
+        cont("continuation: no lines", [], [], "e2e4");
     }
 
     return { version: 1, generatedBy: "scripts/gen-progress-vectors.ts", cases };

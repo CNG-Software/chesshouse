@@ -1,6 +1,7 @@
 // Replays fixtures/progress-vectors.json (written by scripts/gen-progress-vectors.ts from
 // apps/web/lib/progress.ts) against ProgressRules, so the app and the site agree on grading,
-// scheduling, trouble spots, cleaning and merging. Matching (apps/ios/CONTRACT.md): strings,
+// scheduling, trouble spots, cleaning and merging, and the repertoire drill's picking and matching
+// against RepertoireDrill (apps/web/lib/repertoire-drill.ts). Matching (apps/ios/CONTRACT.md): strings,
 // ints and bools exactly; stability and difficulty within 1e-6; dates exactly.
 import XCTest
 
@@ -353,9 +354,52 @@ final class ProgressVectorTests: XCTestCase {
         }
     }
 
+    // lineWeight, pickLine (through pickKey: `rand` returns the listed values in order, and must
+    // be called exactly that often) and continuation (as line indices).
+    func testRepertoireVectors() throws {
+        var seen: Set<String> = []
+        for c in try cases("repertoire") {
+            let name = c["name"] as! String
+            let fn = c["fn"] as! String
+            seen.insert(fn)
+            switch fn {
+            case "lineWeight":
+                XCTAssertEqual(
+                    RepertoireDrill.lineWeight(
+                        try decode(ProgressState.self, c["state"]), c["key"] as! String,
+                        now: try date(c["at"])),
+                    c["expect"] as? Int, name)
+            case "pickLine":
+                let rands = (c["rand"] as! [Any]).map { ($0 as! NSNumber).doubleValue }
+                var used = 0
+                let got = RepertoireDrill.pickKey(
+                    c["keys"] as! [String], state: try decode(ProgressState.self, c["state"]),
+                    now: try date(c["at"]),
+                    rand: {
+                        defer { used += 1 }
+                        return used < rands.count ? rands[used] : .nan
+                    },
+                    avoid: c["avoid"] as? String)
+                XCTAssertEqual(got, c["expect"] as? String, name)
+                XCTAssertEqual(used, rands.count, "\(name): rand calls")
+            case "continuation":
+                XCTAssertEqual(
+                    RepertoireDrill.continuationIndex(
+                        c["lines"] as! [[String]], played: c["played"] as! [String],
+                        uci: c["uci"] as! String),
+                    c["expect"] as? Int, name)
+            default:
+                XCTFail("\(name): unknown fn \(fn)")
+            }
+        }
+        XCTAssertEqual(seen, ["lineWeight", "pickLine", "continuation"])
+    }
+
     // Every case in the file is of a kind replayed above.
     func testEveryVectorKindIsReplayed() throws {
-        let known: Set = ["grade", "parse", "merge", "rows", "fromRows", "sequence"]
+        let known: Set = [
+            "grade", "parse", "merge", "rows", "fromRows", "sequence", "repertoire",
+        ]
         let all = try Self.loadVectors().cases
         XCTAssertGreaterThan(all.count, 0)
         for c in all {

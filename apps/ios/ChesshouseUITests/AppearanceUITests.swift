@@ -12,10 +12,10 @@ final class AppearanceUITests: XCTestCase {
     }
 
     func testSystemFollowsThePhoneAfterAForcedMode() {
-        app.launchArguments = ["-uitestAppearance", "system"]
+        app.launchArguments = ["-uitestAppearance", "system", "-uitestSkipWelcome"]
         app.launch()
 
-        let settings = app.tabBars.buttons["Settings"]
+        let settings = app.buttons["settings-button"].firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: 20))
         settings.tap()
         XCTAssertTrue(app.buttons["System"].waitForExistence(timeout: 10))
@@ -30,8 +30,8 @@ final class AppearanceUITests: XCTestCase {
         }
     }
 
-    // The screen background at the left edge, halfway down (the Settings list's margin, clear
-    // of the floating tab bar), after the switch has settled.
+    // The screen background at the left edge, halfway down (the Settings sheet's margin), after
+    // the switch has settled.
     private func isDark(file: StaticString = #filePath, line: UInt = #line) -> Bool {
         Thread.sleep(forTimeInterval: 0.8)
         guard let image = XCUIScreen.main.screenshot().image.cgImage,

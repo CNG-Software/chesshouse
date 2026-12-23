@@ -3,7 +3,8 @@
 import Observation
 import SwiftUI
 
-enum AppTab: Hashable { case openings, review, settings }
+// Settings isn't a tab: it opens as a sheet from the profile button (`settingsShown`).
+enum AppTab: Hashable { case openings, review, progress, search }
 
 // A screen in a tab's NavigationStack. Lines are named by their progress key ("slug/line").
 enum Route: Hashable {
@@ -12,6 +13,7 @@ enum Route: Hashable {
     case drill(String)  // line key
     case practice(String, ply: Int)  // a trouble spot: line key and index into line.steps
     case reviewSession([String])  // the due queue, frozen when the review starts
+    case repertoireDrill  // rounds over the starred openings' lines
 }
 
 @MainActor @Observable final class Navigator {
@@ -37,6 +39,41 @@ enum Route: Hashable {
     var tab: AppTab = .openings
     let openings = Navigator()
     let review = Navigator()
+    let progress = Navigator()
+    let search = Navigator()
+    // The Settings sheet, from the profile button on each tab's root screen (or the first run's
+    // "I have an account").
+    var settingsShown = false
+    // The first run (WelcomeView), as a full-screen cover. RootView decides at launch.
+    var welcomeShown = false
+
+    // Spotlight and other links into the app: show an opening, or a line's Learn, on Openings.
+    func openOpening(_ slug: String) {
+        settingsShown = false
+        tab = .openings
+        openings.path = [.opening(slug)]
+    }
+
+    // "Review N lines" and the like: Review from its start, not wherever it was left.
+    func showReview() {
+        review.popToRoot()
+        tab = .review
+    }
+
+    // A reminder tap: Review, in front of any sheet or the first run. A review already under
+    // way stays where it was.
+    func openReview() {
+        settingsShown = false
+        welcomeShown = false
+        tab = .review
+    }
+
+    func openLine(_ key: String) {
+        settingsShown = false
+        tab = .openings
+        let slug = String(key.split(separator: "/", maxSplits: 1).first ?? "")
+        openings.path = [.opening(slug), .learn(key)]
+    }
     // Set when a review session finishes, so Review shows "Review done" until the queue
     // fills again (the web keeps this in the page's state).
     var reviewFinished = false

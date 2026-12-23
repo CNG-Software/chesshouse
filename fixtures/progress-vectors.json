@@ -6823,6 +6823,1692 @@
         },
         "version": 1
       }
+    },
+    {
+      "name": "lineWeight: a line never touched is new",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T09:00:00.000Z",
+      "expect": 2
+    },
+    {
+      "name": "lineWeight: learned but never drilled is new",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T10:00:00.000Z",
+      "expect": 2
+    },
+    {
+      "name": "lineWeight: clean, before it's due",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T09:09:59.999Z",
+      "expect": 1
+    },
+    {
+      "name": "lineWeight: clean, the moment it's due",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T09:10:00.000Z",
+      "expect": 4
+    },
+    {
+      "name": "lineWeight: clean, long overdue",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-04-30T09:00:00.000Z",
+      "expect": 4
+    },
+    {
+      "name": "lineWeight: a mistake last time, scheduled",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T09:05:29.999Z",
+      "expect": 3
+    },
+    {
+      "name": "lineWeight: a mistake last time, due",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-01T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-04-30T09:00:00.000Z",
+      "expect": 6
+    },
+    {
+      "name": "lineWeight: a shown move last time, scheduled",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 1
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T09:00:59.999Z",
+      "expect": 3
+    },
+    {
+      "name": "lineWeight: a shown move last time, due",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 6.4133,
+              "due": "2026-03-01T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 0.212,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 1
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-04-30T09:00:00.000Z",
+      "expect": 6
+    },
+    {
+      "name": "lineWeight: a last drill with no card (new, shaky)",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": null
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T09:00:00.000Z",
+      "expect": 4
+    },
+    {
+      "name": "lineWeight: practice alone doesn't make a line shaky",
+      "kind": "repertoire",
+      "fn": "lineWeight",
+      "state": {
+        "lines": {
+          "italian-game/main": {
+            "card": null,
+            "lastDrill": null,
+            "learnedAt": null,
+            "trouble": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "spots": {
+                "6": {
+                  "at": "2026-03-01T09:00:00.000Z",
+                  "clean": 0,
+                  "misses": 1,
+                  "san": "O-O",
+                  "uci": "e1g1"
+                }
+              }
+            }
+          }
+        },
+        "version": 1
+      },
+      "key": "italian-game/main",
+      "at": "2026-03-01T10:00:00.000Z",
+      "expect": 2
+    },
+    {
+      "name": "pickLine: rand 0",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0
+      ],
+      "avoid": null,
+      "expect": "italian-game/main"
+    },
+    {
+      "name": "pickLine: rand 0.3",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.3
+      ],
+      "avoid": null,
+      "expect": "italian-game/main"
+    },
+    {
+      "name": "pickLine: rand 0.5",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.5
+      ],
+      "avoid": null,
+      "expect": "italian-game/main"
+    },
+    {
+      "name": "pickLine: rand 0.5714285714285714",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.5714285714285714
+      ],
+      "avoid": null,
+      "expect": "italian-game/evans"
+    },
+    {
+      "name": "pickLine: rand 0.6",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.6
+      ],
+      "avoid": null,
+      "expect": "italian-game/evans"
+    },
+    {
+      "name": "pickLine: rand 0.8571428571428571",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.8571428571428571
+      ],
+      "avoid": null,
+      "expect": "caro-kann-defense/advance"
+    },
+    {
+      "name": "pickLine: rand 0.99",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.99
+      ],
+      "avoid": null,
+      "expect": "caro-kann-defense/advance"
+    },
+    {
+      "name": "pickLine: rand 0, avoiding the due line",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0
+      ],
+      "avoid": "italian-game/main",
+      "expect": "italian-game/evans"
+    },
+    {
+      "name": "pickLine: rand 0.5, avoiding the due line",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.5
+      ],
+      "avoid": "italian-game/main",
+      "expect": "italian-game/evans"
+    },
+    {
+      "name": "pickLine: rand 0.6666666666666666, avoiding the due line",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.6666666666666666
+      ],
+      "avoid": "italian-game/main",
+      "expect": "caro-kann-defense/advance"
+    },
+    {
+      "name": "pickLine: rand 0.7, avoiding the due line",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.7
+      ],
+      "avoid": "italian-game/main",
+      "expect": "caro-kann-defense/advance"
+    },
+    {
+      "name": "pickLine: rand 0.99, avoiding the due line",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.99
+      ],
+      "avoid": "italian-game/main",
+      "expect": "caro-kann-defense/advance"
+    },
+    {
+      "name": "pickLine: avoiding a key that isn't a candidate",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.99
+      ],
+      "avoid": "x/y",
+      "expect": "caro-kann-defense/advance"
+    },
+    {
+      "name": "pickLine: a single candidate is picked even when avoided",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/evans"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.5
+      ],
+      "avoid": "italian-game/evans",
+      "expect": "italian-game/evans"
+    },
+    {
+      "name": "pickLine: two candidates, one avoided",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/main",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0
+      ],
+      "avoid": "italian-game/main",
+      "expect": "caro-kann-defense/advance"
+    },
+    {
+      "name": "pickLine: no candidates",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [],
+      "avoid": null,
+      "expect": null
+    },
+    {
+      "name": "pickLine: no candidates, with an avoid key",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [],
+      "avoid": "italian-game/main",
+      "expect": null
+    },
+    {
+      "name": "pickLine: a shaky line weighs more",
+      "kind": "repertoire",
+      "fn": "pickLine",
+      "state": {
+        "lines": {
+          "caro-kann-defense/advance": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-31T09:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          },
+          "italian-game/evans": {
+            "card": {
+              "difficulty": 5.11217071,
+              "due": "2026-03-31T09:05:30.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-31T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 1.2931,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-31T09:00:00.000Z",
+              "mistakes": 1,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-31T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "keys": [
+        "italian-game/evans",
+        "caro-kann-defense/advance"
+      ],
+      "at": "2026-03-31T09:00:00.000Z",
+      "rand": [
+        0.6
+      ],
+      "avoid": null,
+      "expect": "italian-game/evans"
+    },
+    {
+      "name": "continuation: the first move of the first matching line",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [],
+      "uci": "e2e4",
+      "expect": 0
+    },
+    {
+      "name": "continuation: a first move only a later line plays",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [],
+      "uci": "d2d4",
+      "expect": 3
+    },
+    {
+      "name": "continuation: the move picks between lines sharing a start",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6"
+      ],
+      "uci": "f1b5",
+      "expect": 1
+    },
+    {
+      "name": "continuation: the same start, the other move",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6"
+      ],
+      "uci": "f1c4",
+      "expect": 0
+    },
+    {
+      "name": "continuation: switching to another line",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [
+        "e2e4",
+        "c7c5"
+      ],
+      "uci": "g1f3",
+      "expect": 2
+    },
+    {
+      "name": "continuation: no line plays the move",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [
+        "e2e4",
+        "e7e5"
+      ],
+      "uci": "d2d4",
+      "expect": null
+    },
+    {
+      "name": "continuation: the played moves match no line",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [
+        "e2e4",
+        "e7e6"
+      ],
+      "uci": "g1f3",
+      "expect": null
+    },
+    {
+      "name": "continuation: past the end of every line",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [
+        "d2d4",
+        "d7d5"
+      ],
+      "uci": "c2c4",
+      "expect": null
+    },
+    {
+      "name": "continuation: past the end of the italian",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1c4"
+        ],
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        [
+          "d2d4",
+          "d7d5"
+        ]
+      ],
+      "played": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4"
+      ],
+      "uci": "e1g1",
+      "expect": null
+    },
+    {
+      "name": "continuation: no lines",
+      "kind": "repertoire",
+      "fn": "continuation",
+      "lines": [],
+      "played": [],
+      "uci": "e2e4",
+      "expect": null
     }
   ]
 }

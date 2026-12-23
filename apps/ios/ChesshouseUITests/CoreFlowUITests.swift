@@ -19,7 +19,7 @@ final class CoreFlowUITests: XCTestCase {
     }
 
     func testLearnDrillReview() {
-        app.launchArguments = ["-uitestResetProgress"]
+        app.launchArguments = ["-uitestResetProgress", "-uitestSkipWelcome"]
         app.launch()
 
         // Openings → Italian Game.
@@ -85,7 +85,7 @@ final class CoreFlowUITests: XCTestCase {
 
         // A month later the line is due: Review lists it.
         app.terminate()
-        app.launchArguments = ["-uitestClockOffsetDays", "30"]
+        app.launchArguments = ["-uitestClockOffsetDays", "30", "-uitestSkipWelcome"]
         app.launch()
         let reviewTab = app.tabBars.buttons["Review"]
         XCTAssertTrue(reviewTab.waitForExistence(timeout: 20))

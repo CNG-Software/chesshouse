@@ -24,12 +24,16 @@ let package = Package(
             ],
             sources: [
                 "Content/Content.swift",
+                "Content/OpeningSearch.swift",
+                "Content/StarterRepertoire.swift",
                 "Notify/Reminders.swift",
                 "Progress/JSONValue.swift",
                 "Progress/ProgressRules.swift",
                 "Progress/ProgressState.swift",
+                "Progress/ProgressStats.swift",
                 "Progress/ProgressStore.swift",
                 "Progress/ProgressSync.swift",
+                "Progress/RepertoireDrill.swift",
             ]
         ),
         .testTarget(

@@ -1,6 +1,8 @@
 // Guided mode (the site's components/lesson/learn-view.tsx): step through a line one move at a
 // time and read why each move is played, or press Play and let it narrate itself. Reaching the
-// end marks the line as learned.
+// end marks the line as learned. Swiping the board left or right steps forward or back (the board
+// takes no moves here, so the swipe can't clash with dragging a piece), and dragging along the
+// ticks scrubs through the line.
 import SwiftUI
 
 struct LearnView: View {
@@ -12,6 +14,10 @@ struct LearnView: View {
     @State private var ply = 0
     @State private var playing = false
     @State private var opened = false  // markOpened once per screen, not on popping back
+    @State private var viewport: CGFloat = 0  // the scroll view's visible height
+    // The room kept under the board on short screens: ticks, controls and the first lines of
+    // the explanation.
+    @ScaledMetric(relativeTo: .body) private var belowBoard: CGFloat = 300
 
     private static let narrate: Duration = .milliseconds(3200)
 
@@ -27,10 +33,11 @@ struct LearnView: View {
                     fen: fen, orientation: opening.side, lastMove: step?.uci,
                     arrows: step?.arrows ?? [], highlights: step?.highlights ?? []
                 )
-                .frame(maxWidth: 560)
+                .frame(maxWidth: LessonBoard.maxSide(viewport: viewport, below: belowBoard))
                 .frame(maxWidth: .infinity)
+                .simultaneousGesture(swipe)
 
-                PlyTicks(steps: line.steps, upTo: ply, side: opening.side)
+                PlyTicks(steps: line.steps, upTo: ply, side: opening.side) { jump($0) }
                     .padding(.horizontal, 4)
                 controls
                 narration
@@ -42,6 +49,7 @@ struct LearnView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .onViewportHeight { viewport = $0 }
         .background(Color.ch(.background))
         .navigationTitle(line.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -94,6 +102,21 @@ struct LearnView: View {
     private func jump(_ p: Int) {
         playing = false
         go(p)
+    }
+
+    // A mostly horizontal swipe of at least 40pt: left for the next move, right for the
+    // previous one. Vertical drags are left to the scroll view.
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 20).onEnded { v in
+            let dx = v.translation.width
+            let dy = v.translation.height
+            guard abs(dx) >= 40, abs(dx) > abs(dy) * 1.5 else { return }
+            if dx < 0 {
+                if !atEnd { jump(ply + 1) }
+            } else if ply > 0 {
+                jump(ply - 1)
+            }
+        }
     }
 
     // MARK: - Controls

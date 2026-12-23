@@ -75,6 +75,18 @@ import Observation
         ProgressRules.upcomingDue(state, now: now(), limit: limit)
     }
     func troubleSpots() -> [TroubleSpot] { ProgressRules.troubleSpots(state) }
+    // `known`: the line keys that still have a lesson (the content's), so the numbers agree
+    // with the Review badge.
+    func stats(days: Int = 14, known: Set<String>? = nil) -> ProgressStats {
+        ProgressStats.make(state, now: now(), days: days, known: known)
+    }
+
+    // The repertoire drill's next line among `cands` (RepertoireDrill.targets), skipping the
+    // previous round's when there's another.
+    func pickRepertoireLine(_ cands: [DrillTarget], avoid: String?) -> DrillTarget? {
+        RepertoireDrill.pickLine(
+            cands, state: state, now: now(), rand: { Double.random(in: 0..<1) }, avoid: avoid)
+    }
 
     // MARK: - Writes
 

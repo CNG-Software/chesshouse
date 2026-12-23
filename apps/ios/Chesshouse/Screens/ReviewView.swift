@@ -1,7 +1,8 @@
 // The Review tab (the site's components/review/review-view.tsx): the lines whose spaced-
 // repetition date has arrived, most overdue first, drilled one after another; what comes back
 // next; and the trouble spots. The queue is frozen when a review starts, so finishing a line
-// (which reschedules it) doesn't reshuffle what's left.
+// (which reschedules it) doesn't reshuffle what's left. With openings starred, the repertoire
+// drill starts here too.
 import SwiftUI
 
 struct ReviewView: View {
@@ -54,6 +55,9 @@ struct ReviewView: View {
                         subtitle: "The lines you are due to review, most overdue first.")
                 }
             }
+            if !store.repertoireSlugs().isEmpty {
+                repertoireSection
+            }
             upcomingSection(now: now)
             if !spots.isEmpty {
                 Section {
@@ -69,6 +73,7 @@ struct ReviewView: View {
         }
         .warmList()
         .navigationTitle("Review")
+        .profileToolbar()
         .onAppear { clock.refresh() }
         // Lines falling due again start a new review, so "Review done" no longer applies.
         .onChange(of: due) { _, keys in if !keys.isEmpty { router.reviewFinished = false } }
@@ -107,6 +112,37 @@ struct ReviewView: View {
             .padding(.vertical, 8)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
+        }
+    }
+
+    // The repertoire drill: rounds over the starred openings' lines, the opponent picking.
+    private var repertoireSection: some View {
+        Section {
+            Button {
+                nav.push(.repertoireDrill)
+            } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Drill my repertoire")
+                            .font(.display(20, relativeTo: .title3, weight: .medium))
+                            .foregroundStyle(Color.ch(.foreground))
+                        Text("Your opponent picks one of your lines.")
+                            .font(.ui(14, relativeTo: .subheadline))
+                            .foregroundStyle(Color.ch(.mutedForeground))
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.ch(.faintForeground))
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 2)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("review-repertoire")
+            .warmRow()
         }
     }
 

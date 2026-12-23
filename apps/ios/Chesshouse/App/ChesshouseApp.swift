@@ -1,5 +1,7 @@
-// The app entry: the three tabs, the appearance setting and the launch king. The DEBUG board
-// harness (launch argument -boardHarness) replaces the root for BoardUITests.
+// The app entry: the tabs, the appearance setting and the launch king, plus Spotlight (indexed
+// at launch, results opened here). The DEBUG board harness (launch argument -boardHarness)
+// replaces the root for BoardUITests.
+import CoreSpotlight
 import SwiftUI
 
 @main
@@ -32,6 +34,12 @@ struct ChesshouseApp: App {
                 LaunchKing()
             }
             .tint(Color.ch(.primary))
+        }
+        .task { Spotlight.indexIfNeeded() }
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            if let id = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String {
+                Spotlight.open(id)
+            }
         }
     }
 }

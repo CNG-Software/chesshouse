@@ -8,6 +8,11 @@
 // stays a trouble spot. In practice mode the drill is a short run around one trouble spot: it
 // starts two learner moves before it, ends one learner move after it, and updates the trouble
 // spots only (recordPractice), never the line's FSRS card.
+//
+// With `alternatives` (the repertoire drill) the drill is blind: the line isn't named until the
+// result, and a learner move that continues another same-side starred line (matching every move
+// so far) is right and switches the drill to that line, which is then graded
+// (docs/decisions/learning.md, the web's `alternatives`).
 import SwiftUI
 
 struct DrillAction {
@@ -118,16 +123,25 @@ private struct PracticeOutcome {
 
 struct DrillView: View {
     let opening: Opening
-    let line: Line
+    let line: Line  // the line the run starts on; `target` is the one being drilled
     let practice: Int?
     let next: DrillAction?
     let back: DrillAction
     let practiceBack: DrillAction
     let onRetry: () -> Void
     let onWholeLine: () -> Void
+    let alternatives: [DrillTarget]?
 
     private let store = ProgressStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(Prefs.hideDrillMovesKey) private var hideMoves = false
+
+    // The line being drilled. Only a blind drill changes it: the moves played so far are the
+    // same in both lines, so the ply carries over.
+    @State private var target: DrillTarget
+    @State private var viewport: CGFloat = 0  // the scroll view's visible height
+    // The room kept under the board on short screens: the ticks and the prompt's first lines.
+    @ScaledMetric(relativeTo: .body) private var belowBoard: CGFloat = 260
 
     @State private var ply: Int
     @State private var mistakes = 0
@@ -148,7 +162,7 @@ struct DrillView: View {
     init(
         opening: Opening, line: Line, practice: Int?, next: DrillAction?, back: DrillAction,
         practiceBack: DrillAction, onRetry: @escaping () -> Void,
-        onWholeLine: @escaping () -> Void
+        onWholeLine: @escaping () -> Void, alternatives: [DrillTarget]? = nil
     ) {
         self.opening = opening
         self.line = line
@@ -158,14 +172,21 @@ struct DrillView: View {
         self.practiceBack = practiceBack
         self.onRetry = onRetry
         self.onWholeLine = onWholeLine
+        self.alternatives = alternatives
         _ply = State(initialValue: Self.window(line.steps, opening.side, practice).from)
+        _target = State(
+            initialValue: DrillTarget(
+                key: lineKey(opening.slug, line.id), slug: opening.slug,
+                openingName: opening.name, side: opening.side, line: line))
     }
 
     // MARK: - Derived
 
     private var side: Side { opening.side }
-    private var steps: [Step] { line.steps }
-    private var key: String { lineKey(opening.slug, line.id) }
+    private var current: Line { target.line }
+    private var steps: [Step] { current.steps }
+    private var key: String { lineKey(target.slug, current.id) }
+    private var blind: Bool { alternatives != nil }
 
     // The practice window around a trouble spot: start at the learner move two learner moves
     // earlier (or at the very start), finish after the learner move that follows it.
@@ -199,7 +220,12 @@ struct DrillView: View {
             VStack(alignment: .leading, spacing: 16) {
                 board
                 HStack(spacing: 12) {
-                    PlyTicks(steps: steps, upTo: ply, side: side)
+                    // A blind drill hides the ticks: the line's length would give it away.
+                    if blind {
+                        Spacer(minLength: 0)
+                    } else {
+                        PlyTicks(steps: steps, upTo: ply, side: side)
+                    }
                     if !done {
                         Button {
                             reveal()
@@ -227,8 +253,11 @@ struct DrillView: View {
                     prompt
                 }
 
-                LessonCard {
-                    MoveListView(steps: steps, upTo: ply, side: side, hideFuture: !done)
+                // "Hide moves while drilling" (Settings) keeps the list away until the end.
+                if !hideMoves || done {
+                    LessonCard {
+                        MoveListView(steps: steps, upTo: ply, side: side, hideFuture: !done)
+                    }
                 }
                 Text(tally)
                     .font(.ui(14, relativeTo: .footnote))
@@ -237,8 +266,11 @@ struct DrillView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .onViewportHeight { viewport = $0 }
         .background(Color.ch(.background))
         .onAppear { store.markOpened(opening.slug) }
+        // A blind drill that switched to another opening's line has opened that one too.
+        .onChange(of: target.slug) { _, slug in store.markOpened(slug) }
         // The opponent replies on its own after a short pause; the end records the run.
         .task(id: ply) {
             if done {
@@ -273,7 +305,7 @@ struct DrillView: View {
                 .opacity(glow ? 1 : 0)
                 .allowsHitTesting(false)
         }
-        .frame(maxWidth: 560)
+        .frame(maxWidth: LessonBoard.maxSide(viewport: viewport, below: belowBoard))
         .frame(maxWidth: .infinity)
     }
 
@@ -293,14 +325,22 @@ struct DrillView: View {
     private func onMove(_ uci: String) -> Bool {
         guard myTurn, let expected else { return false }
         let to = String(uci.dropFirst(2).prefix(2))
-        if uci == expected.uci {
+        // A blind drill: another starred line of this side that continues the moves so far.
+        let other =
+            uci != expected.uci
+            ? alternatives.flatMap {
+                RepertoireDrill.continuation($0, played: steps[0..<ply].map(\.uci), uci: uci)
+            } : nil
+        if uci == expected.uci || other != nil {
+            let made = other?.line.steps[ply] ?? expected
+            if let other { target = other }
             ply += 1
             tries = 0
             hint = false
             flash = BoardFlash(square: to, good: true)
             Haptics.play(.move)
             Announce.say(
-                "Right, \(Figurine.number(index: ply - 1))\(expected.san). \(expected.comment ?? "")"
+                "Right, \(Figurine.number(index: ply - 1))\(made.san). \(made.comment ?? "")"
             )
             return true
         }
@@ -426,9 +466,14 @@ struct DrillView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(
                     "Practise \(Figurine.number(index: practice))\(steps[practice].san)\(tail)")
+            } else if blind {
+                Text(
+                    "Play your repertoire from memory. Your opponent's moves decide the line."
+                )
+                .prose(22)
             } else {
                 Text(
-                    "Play the \(line.name) from memory. Each move you get right shows why it is played."
+                    "Play the \(current.name) from memory. Each move you get right shows why it is played."
                 )
                 .prose(22)
             }
@@ -456,6 +501,10 @@ struct DrillView: View {
         let body = drillBody
         return VStack(alignment: .leading, spacing: 12) {
             resultTitle(title, check: perfect)
+            if blind {
+                Text("That was the \(current.name), \(target.openingName).").prose(24)
+                    .accessibilityIdentifier("drill-reveal")
+            }
             if let nextReview {
                 Text(nextReview)
                     .font(.ui(15, relativeTo: .subheadline))
@@ -482,7 +531,7 @@ struct DrillView: View {
                         + added.map { "\(Figurine.number(index: $0.ply))\($0.san)" }
                         .joined(separator: ", ") + ".")
             }
-            PlansBlock(plans: line.plans).padding(.top, 8)
+            PlansBlock(plans: current.plans).padding(.top, 8)
             ActionRow {
                 if let next {
                     Button(next.label, action: next.action).buttonStyle(.primaryAction)
@@ -494,6 +543,13 @@ struct DrillView: View {
                     Label("Drill again", systemImage: "arrow.counterclockwise")
                 }
                 .buttonStyle(.secondaryAction)
+                if perfect {
+                    ShareDrillButton(
+                        card: ShareCard(
+                            openingName: target.openingName, lineName: current.name,
+                            fen: fen, lastMove: last?.uci, orientation: side),
+                        url: Site.lineURL(slug: target.slug, lineId: current.id, mode: .drill))
+                }
             }
             .padding(.top, 6)
         }
@@ -544,7 +600,7 @@ struct DrillView: View {
                     .font(.ui(15, relativeTo: .subheadline))
                     .foregroundStyle(Color.ch(.mutedForeground))
             }
-            PlansBlock(plans: line.plans).padding(.top, 8)
+            PlansBlock(plans: current.plans).padding(.top, 8)
             ActionRow {
                 Button(practiceBack.label, action: practiceBack.action).buttonStyle(.primaryAction)
                 Button(action: onRetry) {

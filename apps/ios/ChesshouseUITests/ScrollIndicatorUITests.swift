@@ -11,6 +11,7 @@ final class ScrollIndicatorUITests: XCTestCase {
     }
 
     func testNoScrollIndicatorWhileScrolling() {
+        app.launchArguments = ["-uitestSkipWelcome"]
         app.launch()
 
         let italian = element("opening-italian-game")
@@ -33,9 +34,10 @@ final class ScrollIndicatorUITests: XCTestCase {
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.tabBars.buttons["Settings"].tap()
+        app.buttons["settings-button"].firstMatch.tap()
         XCTAssertTrue(app.buttons["System"].waitForExistence(timeout: 10))
         assertNoIndicator(on: "Settings")
+        app.buttons["settings-done"].tap()
     }
 
     // Scroll, then look while the indicator would still be showing.

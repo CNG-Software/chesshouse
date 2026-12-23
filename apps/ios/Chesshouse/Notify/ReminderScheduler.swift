@@ -130,7 +130,7 @@ final class NotificationTaps: NSObject, UNUserNotificationCenterDelegate, Sendab
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         if response.notification.request.identifier == ReminderScheduler.requestID {
-            Task { @MainActor in AppRouter.shared.tab = .review }
+            Task { @MainActor in AppRouter.shared.openReview() }
         }
         completionHandler()
     }

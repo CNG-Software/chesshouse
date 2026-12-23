@@ -1,7 +1,7 @@
 // The Openings tab (the site's /openings with its welcome-back strip): where the learner left
 // off, their starred repertoire in three slots, then every opening shelved the way a repertoire
-// is built: for White, against 1.e4, against 1.d4. Search matches opening and line names; the
-// filter menu narrows by side, level and stars.
+// is built: for White, against 1.e4, against 1.d4. The filter menu narrows by side, level and
+// stars; finding by name is the Search tab's job.
 import SwiftUI
 
 enum SideFilter: String, CaseIterable, Identifiable {
@@ -35,35 +35,38 @@ struct Shelf: Identifiable {
     let blurb: String
     let items: [Opening]
 
-    // The three shelves, in reading order (the web's shelves()).
+    // The three shelves, in reading order (the web's shelves()); which openings sit on each is
+    // ShelfID's, shared with the first run's starter pick.
     @MainActor static var all: [Shelf] {
         let list = ContentStore.shared.openings
-        return [
-            Shelf(
-                id: "white", title: "Openings for White", slot: "For White",
-                blurb: "Pick one to open with.", items: list.filter { $0.side == .white }),
-            Shelf(
-                id: "e4", title: "Against 1.e4", slot: "Against 1.e4",
-                blurb: "Pick one to answer 1.e4.",
-                items: list.filter { $0.side == .black && $0.against == .e4 }),
-            Shelf(
-                id: "d4", title: "Against 1.d4", slot: "Against 1.d4",
-                blurb: "Pick one to answer 1.d4.",
-                items: list.filter { $0.side == .black && $0.against != .e4 }),
-        ]
+        return ShelfID.allCases.map { id in
+            let items = id.items(list)
+            switch id {
+            case .white:
+                return Shelf(
+                    id: id.rawValue, title: "Openings for White", slot: "For White",
+                    blurb: "Pick one to open with.", items: items)
+            case .e4:
+                return Shelf(
+                    id: id.rawValue, title: "Against 1.e4", slot: "Against 1.e4",
+                    blurb: "Pick one to answer 1.e4.", items: items)
+            case .d4:
+                return Shelf(
+                    id: id.rawValue, title: "Against 1.d4", slot: "Against 1.d4",
+                    blurb: "Pick one to answer 1.d4.", items: items)
+            }
+        }
     }
 }
 
 struct OpeningsListView: View {
     private let store = ProgressStore.shared
     private let shelves = Shelf.all
-    @State private var query = ""
     @State private var side = SideFilter.all
     @State private var level = LevelFilter.all
     @State private var mine = false
 
-    private var filtered: Bool { side != .all || level != .all || mine || !trimmed.isEmpty }
-    private var trimmed: String { query.trimmingCharacters(in: .whitespaces) }
+    private var filtered: Bool { side != .all || level != .all || mine }
 
     var body: some View {
         let starred = Set(store.repertoireSlugs())
@@ -93,46 +96,31 @@ struct OpeningsListView: View {
             ForEach(shelves.filter { side == .all || ($0.id == "white") == (side == .white) }) {
                 shelf in
                 let items = shelf.items.filter { ok($0, starred) }
-                // While searching, shelves without a match are left out.
-                if !(items.isEmpty && !trimmed.isEmpty) {
-                    Section {
-                        if items.isEmpty {
-                            Text(
-                                mine
-                                    ? "You haven't starred an opening here yet."
-                                    : "No \(level.rawValue) openings here yet."
-                            )
-                            .font(.ui(15, relativeTo: .subheadline))
-                            .foregroundStyle(Color.ch(.mutedForeground))
-                            .warmRow()
-                        }
-                        ForEach(items) { o in
-                            OpeningRow(opening: o).warmRow()
-                        }
-                    } header: {
-                        SectionHeading(title: shelf.title, subtitle: shelf.blurb)
-                    }
-                }
-            }
-            if !trimmed.isEmpty && matches.isEmpty {
                 Section {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("No opening or line matches “\(trimmed)”.")
-                            .foregroundStyle(Color.ch(.mutedForeground))
-                        Button("Clear search") { query = "" }
-                            .buttonStyle(.borderless)
-                            .foregroundStyle(Color.ch(.primary))
+                    if items.isEmpty {
+                        Text(
+                            mine
+                                ? "You haven't starred an opening here yet."
+                                : "No \(level.rawValue) openings here yet."
+                        )
+                        .font(.ui(15, relativeTo: .subheadline))
+                        .foregroundStyle(Color.ch(.mutedForeground))
+                        .warmRow()
                     }
-                    .font(.ui(16))
-                    .listRowBackground(Color.clear)
+                    ForEach(items) { o in
+                        OpeningRow(opening: o).warmRow()
+                    }
+                } header: {
+                    SectionHeading(title: shelf.title, subtitle: shelf.blurb)
                 }
             }
         }
         .warmList()
         .navigationTitle("Openings")
-        .searchable(text: $query, prompt: "Find an opening or line")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { filterMenu }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarItem(placement: .topBarTrailing) { ProfileButton() }
         }
     }
 
@@ -162,69 +150,53 @@ struct OpeningsListView: View {
         side = .all
         level = .all
         mine = false
-        query = ""
     }
 
     private func ok(_ o: Opening, _ starred: Set<String>) -> Bool {
         (side == .all || o.side.rawValue == side.rawValue)
             && (level == .all || o.level.rawValue == level.rawValue)
             && (!mine || starred.contains(o.slug))
-            && queryOk(o)
-    }
-
-    // Case- and accent-insensitive, so "grunfeld" finds the Grünfeld and "reti" the Réti.
-    private func queryOk(_ o: Opening) -> Bool {
-        guard !trimmed.isEmpty else { return true }
-        let names = [o.name] + o.lines.flatMap { [$0.name, $0.catalogName] }
-        return names.contains {
-            $0.range(of: trimmed, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-        }
     }
 }
 
 // One opening: its key position, name, the moves that reach it, and how far along the learner
-// is. The row opens the opening; the star adds it to the repertoire.
+// is. The row opens the opening (its mini board zooms into the page); the star adds it to the
+// repertoire; a long press previews the key position and offers Learn, Drill and the star.
 struct OpeningRow: View {
     let opening: Opening
     private let store = ProgressStore.shared
+    @Environment(Navigator.self) private var nav: Navigator?
+    @Environment(\.openingZoom) private var zoom
 
     var body: some View {
         let _ = Clock.shared.now  // due counts follow the clock
-        let key = KeyPosition(opening)
-        let progress = OpeningProgress(opening, store)
-        NavigationLink(value: Route.opening(opening.slug)) {
-            HStack(alignment: .center, spacing: 14) {
-                MiniBoard(fen: key.fen, orientation: opening.side, arrow: key.arrow)
-                    .frame(width: 76, height: 76)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 3).stroke(Color.ch(.border), lineWidth: 1))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(opening.name)
-                        .font(.display(22, relativeTo: .title3, weight: .medium))
-                        .foregroundStyle(Color.ch(.foreground))
-                        .fixedSize(horizontal: false, vertical: true)
-                    MoveLine(sans: key.sans, size: 14, relativeTo: .footnote)
-                        .font(.ui(14, relativeTo: .footnote))
-                        .foregroundStyle(Color.ch(.mutedForeground))
-                        .lineLimit(2)
-                    Text(StatusText.lineCount(opening))
-                        .font(.ui(13, relativeTo: .caption))
-                        .foregroundStyle(Color.ch(.mutedForeground))
-                    Text(progress.label)
-                        .font(
-                            .ui(
-                                13, relativeTo: .caption,
-                                weight: progress.due > 0 ? .medium : .regular)
-                        )
-                        .foregroundStyle(
-                            progress.due > 0 ? Color.ch(.primary) : Color.ch(.mutedForeground))
+        Group {
+            if let nav {
+                // A button rather than a NavigationLink, so the zoom knows this row was tapped
+                // (the list's row button highlights the whole row, as a link does).
+                Button {
+                    zoom?.arm.slug = opening.slug
+                    nav.push(.opening(opening.slug))
+                } label: {
+                    HStack(spacing: 8) {
+                        label
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.ch(.faintForeground))
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 0)
-                StarButton(opening: opening)
+            } else {
+                NavigationLink(value: Route.opening(opening.slug)) { label }
             }
-            .padding(.vertical, 6)
         }
         .accessibilityIdentifier("opening-\(opening.slug)")
+        .contextMenu {
+            menuItems
+        } preview: {
+            OpeningPreview(opening: opening)
+        }
         .swipeActions(edge: .trailing) {
             let on = store.inRepertoire(opening.slug)
             Button(
@@ -235,6 +207,88 @@ struct OpeningRow: View {
             }
             .tint(Color.ch(.primary))
         }
+    }
+
+    private var label: some View {
+        let key = KeyPosition(opening)
+        let progress = OpeningProgress(opening, store)
+        return HStack(alignment: .center, spacing: 14) {
+            MiniBoard(fen: key.fen, orientation: opening.side, arrow: key.arrow)
+                .frame(width: 76, height: 76)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3).stroke(Color.ch(.border), lineWidth: 1)
+                )
+                .openingZoomSource(opening.slug, zoom)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(opening.name)
+                    .font(.display(22, relativeTo: .title3, weight: .medium))
+                    .foregroundStyle(Color.ch(.foreground))
+                    .fixedSize(horizontal: false, vertical: true)
+                MoveLine(sans: key.sans, size: 14, relativeTo: .footnote)
+                    .font(.ui(14, relativeTo: .footnote))
+                    .foregroundStyle(Color.ch(.mutedForeground))
+                    .lineLimit(2)
+                Text(StatusText.lineCount(opening))
+                    .font(.ui(13, relativeTo: .caption))
+                    .foregroundStyle(Color.ch(.mutedForeground))
+                Text(progress.label)
+                    .font(
+                        .ui(
+                            13, relativeTo: .caption,
+                            weight: progress.due > 0 ? .medium : .regular)
+                    )
+                    .foregroundStyle(
+                        progress.due > 0 ? Color.ch(.primary) : Color.ch(.mutedForeground))
+            }
+            Spacer(minLength: 0)
+            StarButton(opening: opening)
+        }
+        .padding(.vertical, 6)
+    }
+
+    @ViewBuilder private var menuItems: some View {
+        if let main = opening.lines.first(where: { $0.kind != .sideline }) {
+            let key = lineKey(opening.slug, main.id)
+            Button("Learn the main line", systemImage: "book") { push(.learn(key)) }
+            Button("Drill it", systemImage: "checkmark.circle") { push(.drill(key)) }
+        }
+        let on = store.inRepertoire(opening.slug)
+        Button(
+            on ? "Remove from my repertoire" : "Add to my repertoire",
+            systemImage: on ? "star.slash" : "star"
+        ) {
+            store.toggleRepertoire(opening.slug)
+        }
+    }
+
+    private func push(_ route: Route) {
+        if let nav { nav.push(route) }
+    }
+}
+
+// The long-press preview: the key position large, with the name and summary, on the card surface.
+private struct OpeningPreview: View {
+    let opening: Opening
+
+    var body: some View {
+        let key = KeyPosition(opening)
+        VStack(alignment: .leading, spacing: 12) {
+            MiniBoard(fen: key.fen, orientation: opening.side, arrow: key.arrow)
+                .frame(width: 300, height: 300)
+                .accessibilityHidden(true)
+            Text(opening.name)
+                .font(.display(26, relativeTo: .title2, weight: .medium))
+                .foregroundStyle(Color.ch(.foreground))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(opening.summary)
+                .font(.prose(17, relativeTo: .body))
+                .foregroundStyle(Color.ch(.foreground).opacity(0.9))
+                .lineLimit(4)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(18)
+        .frame(width: 336, alignment: .leading)
+        .background(Color.ch(.card))
     }
 }
 
