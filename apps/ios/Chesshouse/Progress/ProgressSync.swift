@@ -27,12 +27,14 @@ struct RemoteProgress: Sendable {
     var rows: [LineRow]
     var lastOpened: JSONValue?
     var repertoire: JSONValue?
+    var chesscom: JSONValue? = nil
 }
 
 // What one push sends: line rows, and the learner row when it changed.
 struct LearnerRow: Equatable, Sendable {
     var lastOpened: LastOpened?
     var repertoire: [String: RepertoireMark]
+    var chesscom: ChessComLink? = nil
 }
 
 // The network side, a protocol so the tests replace it (they never touch the network).
@@ -147,7 +149,8 @@ protocol SyncTransport: Sendable {
             return
         }
         let remote = ProgressRules.fromRows(
-            result.rows, rawLastOpened: result.lastOpened, rawRepertoire: result.repertoire)
+            result.rows, rawLastOpened: result.lastOpened, rawRepertoire: result.repertoire,
+            rawChessCom: result.chesscom)
         let next = ProgressRules.merge(local: store.state, remote: remote)
         store.replace(next)
         // Push everything the account doesn't have yet (or has older).
@@ -155,6 +158,7 @@ protocol SyncTransport: Sendable {
         let noMarks: [String: RepertoireMark] = [:]
         if (next.lastOpened != nil && next.lastOpened?.at != remote.lastOpened?.at)
             || (next.repertoire ?? noMarks) != (remote.repertoire ?? noMarks)
+            || next.chesscom != remote.chesscom
         {
             pendingLearner = true
         }
@@ -207,7 +211,9 @@ protocol SyncTransport: Sendable {
         let rows = keys.compactMap { k in state.lines[k].map { ProgressRules.toRow(k, $0) } }
         let learner =
             learnerToo
-            ? LearnerRow(lastOpened: state.lastOpened, repertoire: state.repertoire ?? [:]) : nil
+            ? LearnerRow(
+                lastOpened: state.lastOpened, repertoire: state.repertoire ?? [:],
+                chesscom: state.chesscom) : nil
         if rows.isEmpty && learner == nil {
             inFlight = false
             return
@@ -288,6 +294,7 @@ enum SyncRows {
     struct LearnerSelect: Decodable {
         let last_opened: JSONValue?
         let repertoire: JSONValue?
+        let chesscom: JSONValue?
     }
 
     struct LineUpsert: Encodable {
@@ -315,14 +322,20 @@ enum SyncRows {
         let user_id: String
         let last_opened: LastOpened?
         let repertoire: [String: RepertoireMark]
+        var chesscom: ChessComLink? = nil
         let updated_at: String
 
-        enum CodingKeys: String, CodingKey { case user_id, last_opened, repertoire, updated_at }
+        enum CodingKeys: String, CodingKey {
+            case user_id, last_opened, repertoire, chesscom, updated_at
+        }
         func encode(to encoder: Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(user_id, forKey: .user_id)
             try c.encode(last_opened, forKey: .last_opened)
             try c.encode(repertoire, forKey: .repertoire)
+            // No key without a link, so neither the insert nor the update writes null (the
+            // server's trigger also never lets null replace a link), as on the web.
+            try c.encodeIfPresent(chesscom, forKey: .chesscom)
             try c.encode(updated_at, forKey: .updated_at)
         }
     }
@@ -349,14 +362,14 @@ enum SyncRows {
                 .eq("user_id", value: uid(user))
                 .execute().value
             async let learner: [LearnerSelect] = client.from("learner")
-                .select("last_opened, repertoire")
+                .select("last_opened, repertoire, chesscom")
                 .eq("user_id", value: uid(user))
                 .limit(1)
                 .execute().value
             let (rows, learnerRows) = try await (lines, learner)
             return RemoteProgress(
                 rows: rows, lastOpened: learnerRows.first?.last_opened,
-                repertoire: learnerRows.first?.repertoire)
+                repertoire: learnerRows.first?.repertoire, chesscom: learnerRows.first?.chesscom)
         }
 
         func push(user: UUID, rows: [LineRow], learner: LearnerRow?, at: String) async throws {
@@ -373,7 +386,8 @@ enum SyncRows {
                 if let learner {
                     let body = LearnerUpsert(
                         user_id: id, last_opened: learner.lastOpened,
-                        repertoire: learner.repertoire, updated_at: at)
+                        repertoire: learner.repertoire, chesscom: learner.chesscom,
+                        updated_at: at)
                     group.addTask {
                         try await client.from("learner")
                             .upsert(body, onConflict: "user_id", returning: .minimal)

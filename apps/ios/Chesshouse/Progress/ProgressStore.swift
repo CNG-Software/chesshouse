@@ -13,7 +13,7 @@ import Observation
     private(set) var state: ProgressState
 
     // For ProgressSync only: called after each local write with the line keys that changed and
-    // whether the account-wide row (lastOpened, repertoire) changed.
+    // whether the account-wide row (lastOpened, repertoire, chesscom) changed.
     @ObservationIgnored var onLocalChange:
         ((_ changedKeys: [String], _ learnerChanged: Bool) -> Void)?
     // For ProgressSync only: `reset()` also clears the account (the web's clearRemote).
@@ -75,6 +75,8 @@ import Observation
         ProgressRules.upcomingDue(state, now: now(), limit: limit)
     }
     func troubleSpots() -> [TroubleSpot] { ProgressRules.troubleSpots(state) }
+    // The linked Chess.com account, if any (`username` nil after an unlink).
+    var chessCom: ChessComLink? { state.chesscom }
     // `known`: the line keys that still have a lesson (the content's), so the numbers agree
     // with the Review badge.
     func stats(days: Int = 14, known: Set<String>? = nil) -> ProgressStats {
@@ -111,6 +113,17 @@ import Observation
 
     func dropTrouble(_ key: String, ply: Int) {
         write { ProgressRules.withoutTrouble($0, key, ply: ply, now: $1) }
+    }
+
+    // Links a Chess.com username ("Your games"); nil or empty unlinks, keeping any spots added.
+    func linkChessCom(_ username: String?) {
+        write { ProgressRules.withChessCom($0, username, now: $1) }
+    }
+
+    // Adds the learner's own exits from their games as trouble spots, and marks the games up to
+    // `through` (the newest analysed game's end time) as imported. No-op when nothing is linked.
+    func addGameHoles(_ spots: [HoleSpot], through: String) {
+        write { ProgressRules.withGameHoles($0, spots, through: through, now: $1) }
     }
 
     // Starts over everywhere: this device and, when signed in, the account.

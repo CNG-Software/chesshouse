@@ -25,6 +25,8 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 - [ ] Owner: Supabase email templates carry `{{ .Token }}`, custom SMTP; run it on the iPhone; two-device sync test with the website
 - [ ] v1.1: Explore (needs move generation: a licence decision)
 - [ ] Home-screen widget with the due count (owner deferred it)
+- [x] Your games (Chess.com): holes in the learner's own games become trouble spots, on the web and the iPhone
+- [ ] Owner: written OK from Chess.com (legal@chess.com), then turn on `NEXT_PUBLIC_CHESSCOM_GAMES`; set `CHESSCOM_CONTACT`
 - [ ] Paid Apple account: home-screen widget (App Group), Sign in with Apple, App Store (account deletion, privacy policy and labels)
 - [ ] Real-device check after deploy: Android install, iPhone Add to Home Screen (full screen, header clear of the status bar), offline drill
 - [ ] CI green on GitHub (no database step any more)

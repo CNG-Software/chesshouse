@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { createEmptyCard, fsrs, Rating, State, type Card, type Grade } from "ts-fsrs";
 import { clearRemote, connectSync, queuePush } from "./progress-sync";
+import type { HoleSpot } from "./game-insights";
 
 export { Rating };
 
@@ -49,9 +50,21 @@ export type ProgressState = {
     // Openings the learner starred into their own repertoire, by slug. A removal is kept as
     // { on: false } (a tombstone) so syncing can't bring back an older star.
     repertoire?: Record<string, RepertoireMark>;
+    // The linked Chess.com account ("Your games", lib/game-insights.ts). `at` changes with the
+    // username, and a sync merge keeps the later `at` (an unlink is { username: null }, a
+    // tombstone). `through` is the newest game whose holes were already added as trouble spots,
+    // so no device adds them twice; a merge keeps the later `through`. `last` is the most recently
+    // linked username, kept through an unlink, so relinking it keeps `through` (no double count).
+    chesscom?: ChessComLink;
 };
 
 export type RepertoireMark = { on: boolean; at: string };
+export type ChessComLink = {
+    username: string | null;
+    at: string;
+    through: string | null;
+    last: string | null;
+};
 
 export type LineStatus =
     | { kind: "new" } // never drilled
@@ -76,10 +89,12 @@ function stateOf(
     lines: Record<string, LineProgress>,
     lastOpened: ProgressState["lastOpened"],
     repertoire: ProgressState["repertoire"],
+    chesscom: ProgressState["chesscom"],
 ): ProgressState {
     const s: ProgressState = { version: 1, lines };
     if (lastOpened) s.lastOpened = lastOpened;
     if (repertoire && Object.keys(repertoire).length) s.repertoire = repertoire;
+    if (chesscom) s.chesscom = chesscom;
     return s;
 }
 
@@ -104,6 +119,22 @@ function cleanRepertoire(v: unknown): Record<string, RepertoireMark> {
 
 const isIso = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
 const isCount = (v: unknown, min: number): v is number => Number.isInteger(v) && Number(v) >= min;
+
+// Untrusted Chess.com link (storage or network): dropped whole unless `at` is a date, the
+// username a string or null, `through` a date, null or absent, and `last` a string, null or
+// absent. Names are trimmed, and an empty one reads as null (unlinked). A linked username is
+// also `last`.
+function cleanChessCom(v: unknown): ChessComLink | undefined {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+    const c = v as Partial<Record<keyof ChessComLink, unknown>>;
+    if (!isIso(c.at)) return undefined;
+    if (c.username !== null && typeof c.username !== "string") return undefined;
+    if (c.through !== undefined && c.through !== null && !isIso(c.through)) return undefined;
+    if (c.last !== undefined && c.last !== null && typeof c.last !== "string") return undefined;
+    const username = c.username?.trim() || null;
+    const last = username ?? (c.last?.trim() || null);
+    return { username, at: c.at, through: c.through ?? null, last };
+}
 
 // Untrusted trouble data (storage or network): a malformed object is dropped whole, a malformed
 // spot alone. An empty `spots` is kept: it is a tombstone (see nextTrouble).
@@ -158,6 +189,7 @@ export function parse(raw: string | null): ProgressState {
                 lines,
                 cleanLastOpened(data.lastOpened),
                 cleanRepertoire(data.repertoire),
+                cleanChessCom(data.chesscom),
             );
         }
     } catch {
@@ -321,6 +353,63 @@ export function troubleSpots(state: ProgressState): TroubleSpot[] {
     );
 }
 
+// --- Your games (lib/game-insights.ts; docs/decisions/learning.md) ----------------------------
+
+// Links a Chess.com username (trimmed; empty or null unlinks). An unlink keeps `through` and
+// remembers the name in `last`; linking keeps `through` only when the name is `last` again,
+// ignoring case, so another account's games are all read afresh and the same account's never
+// count twice.
+export function withChessCom(
+    state: ProgressState,
+    username: string | null,
+    now: Date,
+): ProgressState {
+    const name = username?.trim() || null;
+    const old = state.chesscom;
+    const keep = name === null || old?.last?.toLowerCase() === name.toLowerCase();
+    const link: ChessComLink = {
+        username: name,
+        at: now.toISOString(),
+        through: keep ? (old?.through ?? null) : null,
+        last: name ?? old?.last ?? null,
+    };
+    return { ...state, chesscom: link };
+}
+
+// Adds the holes from the learner's games as trouble spots: each spot is one miss of our move
+// at that ply, through the same rules as a drill (nextTrouble; a repeated spot counts again),
+// and `through` moves on to the later of the old one and `through` (`at` is kept: it dates the
+// username). Only lines the learner studies get spots: the line was learned or drilled
+// (learnedAt or card set, in `state` as passed in), or its opening (the key up to the first "/")
+// is starred. Other spots are skipped, and `through` still moves on. Returns `state` itself when
+// nothing is linked or nothing changed.
+export function withGameHoles(
+    state: ProgressState,
+    spots: HoleSpot[],
+    through: string,
+    now: Date,
+): ProgressState {
+    const link = state.chesscom;
+    if (!link) return state;
+    let lines = state.lines;
+    const studied = (key: string) => {
+        const line = state.lines[key];
+        const slug = key.split("/")[0]!;
+        return Boolean(line?.learnedAt || line?.card) || inRepertoire(state, slug);
+    };
+    for (const spot of spots) {
+        if (!studied(spot.key)) continue;
+        const prev = lines[spot.key];
+        const missed = [{ ply: spot.ply, uci: spot.uci, san: spot.san }];
+        const trouble = nextTrouble(prev?.trouble, missed, [], now);
+        if (trouble && trouble !== prev?.trouble)
+            lines = { ...lines, [spot.key]: { ...(prev ?? BLANK_LINE), trouble } };
+    }
+    const newest = later(link.through, through) ?? null;
+    if (lines === state.lines && newest === link.through) return state;
+    return { ...state, lines, chesscom: { ...link, through: newest } };
+}
+
 // Lines due now, most overdue first.
 export function dueKeys(state: ProgressState, now: Date): string[] {
     return Object.entries(state.lines)
@@ -345,6 +434,7 @@ export function fromRows(
     rows: unknown[],
     lastOpened: unknown,
     repertoire: unknown = null,
+    chesscom: unknown = null,
 ): ProgressState {
     const lines: Record<string, LineProgress> = {};
     for (const r of rows) {
@@ -367,7 +457,12 @@ export function fromRows(
         lines[row.line_key] = line;
     }
     const last = cleanLastOpened(lastOpened);
-    return stateOf(lines, last && isIso(last.at) ? last : undefined, cleanRepertoire(repertoire));
+    return stateOf(
+        lines,
+        last && isIso(last.at) ? last : undefined,
+        cleanRepertoire(repertoire),
+        cleanChessCom(chesscom),
+    );
 }
 
 export function toRow(key: string, p: LineProgress): LineRow {
@@ -388,7 +483,9 @@ const earlier = (a: string | null, b: string | null) => (!a ? b : !b ? a : a <= 
 // comes from whichever side drilled the line most recently; a line learned on either side stays
 // learned (the earliest date wins); lines on only one side are kept. Trouble spots come, whole,
 // from the side whose `trouble.at` is later (none counts as oldest); a resolved spot stays
-// resolved because resolving leaves a tombstone carrying its `at` (see nextTrouble).
+// resolved because resolving leaves a tombstone carrying its `at` (see nextTrouble). The Chess.com
+// link comes, whole, from the side with the later `at`; when both sides' `last` name the same
+// account (ignoring case) it takes the later of both sides' `through`, else it keeps its own.
 export function mergeProgress(local: ProgressState, remote: ProgressState): ProgressState {
     const lines: Record<string, LineProgress> = { ...remote.lines };
     for (const [key, mine] of Object.entries(local.lines)) {
@@ -416,12 +513,24 @@ export function mergeProgress(local: ProgressState, remote: ProgressState): Prog
         const theirs = repertoire[slug];
         if (!theirs || mine.at >= theirs.at) repertoire[slug] = mine;
     }
-    return stateOf(lines, lastOpened, repertoire);
+    const c = local.chesscom;
+    const d = remote.chesscom;
+    let chesscom = c ?? d;
+    if (c && d) {
+        const won = c.at >= d.at ? c : d;
+        const same = c.last !== null && c.last.toLowerCase() === d.last?.toLowerCase();
+        chesscom = { ...won, through: same ? (later(c.through, d.through) ?? null) : won.through };
+    }
+    return stateOf(lines, lastOpened, repertoire, chesscom);
 }
 
-// Whether the account-wide row (last opening, repertoire) changed.
+// Whether the account-wide row (last opening, repertoire, Chess.com link) changed.
 export function learnerChanged(prev: ProgressState, next: ProgressState): boolean {
-    return prev.lastOpened !== next.lastOpened || prev.repertoire !== next.repertoire;
+    return (
+        prev.lastOpened !== next.lastOpened ||
+        prev.repertoire !== next.repertoire ||
+        prev.chesscom !== next.chesscom
+    );
 }
 
 // Keys whose progress changed between two states (for pushing only what changed).
@@ -500,6 +609,14 @@ export function recordPractice(key: string, result: PracticeResult): void {
 
 export function dropTrouble(key: string, ply: number): void {
     write((s) => withoutTrouble(s, key, ply, new Date()));
+}
+
+export function linkChessCom(username: string | null): void {
+    write((s) => withChessCom(s, username, new Date()));
+}
+
+export function addGameHoles(spots: HoleSpot[], through: string): void {
+    write((s) => withGameHoles(s, spots, through, new Date()));
 }
 
 // Starts over everywhere: this browser and, when signed in, the account.

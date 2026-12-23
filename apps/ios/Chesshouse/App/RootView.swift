@@ -235,6 +235,8 @@ struct RouteView: View {
             ReviewSessionView(queue: keys)
         case .repertoireDrill:
             RepertoireDrillView()
+        case .yourGames:
+            YourGamesView()
         }
     }
 }

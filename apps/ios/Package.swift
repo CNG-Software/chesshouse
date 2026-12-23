@@ -19,13 +19,15 @@ let package = Package(
             path: "Chesshouse",
             exclude: [
                 "Account", "App", "Assets.xcassets", "Board", "Design", "Info.plist",
-                "Resources", "Screens", "Notify/ReminderScheduler.swift",
+                "Resources", "Screens", "Games/ChessComClient.swift", "Games/Generated",
+                "Notify/ReminderScheduler.swift",
                 "Notify/RemindersSettingsSection.swift",
             ],
             sources: [
                 "Content/Content.swift",
                 "Content/OpeningSearch.swift",
                 "Content/StarterRepertoire.swift",
+                "Games/GameInsights.swift",
                 "Notify/Reminders.swift",
                 "Progress/JSONValue.swift",
                 "Progress/ProgressRules.swift",

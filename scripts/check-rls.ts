@@ -125,6 +125,114 @@ async function behaviourProblems(sql: string): Promise<string[]> {
         const bRep = await as<{ repertoire: unknown }>(B, "select repertoire from public.learner");
         if (JSON.stringify(bRep[0]?.repertoire ?? {}) !== "{}")
             problems.push("a user can change someone else's repertoire");
+
+        // The linked Chess.com account: B links one; A can neither see nor overwrite it.
+        const link = `{"username":"bee","at":"2026-12-23T00:00:00.000Z","through":null,"last":"bee"}`;
+        await as(B, `update public.learner set chesscom = '${link}' where user_id = '${B}'`);
+        const seen = await as<{ chesscom: unknown }>(
+            A,
+            "select chesscom from public.learner where chesscom is not null",
+        );
+        if (seen.length !== 0) problems.push("a user can read someone else's Chess.com link");
+        // No WHERE: Postgres then applies only the update policy, not the select one.
+        await as(
+            A,
+            `update public.learner set chesscom = '{"username":"eve","at":"2027","through":null}'`,
+        );
+        const bLink = await as<{ chesscom: { username?: string } | null }>(
+            B,
+            "select chesscom from public.learner",
+        );
+        if (bLink[0]?.chesscom?.username !== "bee")
+            problems.push("a user can change someone else's Chess.com link");
+        const anonLink = await as<unknown>(
+            null,
+            "select chesscom from public.learner where chesscom is not null",
+        ).catch(() => []);
+        if (anonLink.length !== 0) problems.push("anonymous visitors can read Chess.com links");
+        if (
+            !(await fails(
+                null,
+                `update public.learner set chesscom = '{"username":"eve","at":"2027","through":null}'`,
+            ))
+        ) {
+            const after = await as<{ chesscom: { username?: string } | null }>(
+                B,
+                "select chesscom from public.learner",
+            );
+            if (after[0]?.chesscom?.username !== "bee")
+                problems.push("anonymous visitors can change Chess.com links");
+        }
+
+        // A stale device's whole-row upsert (as PostgREST sends it) can't regress B's link: null
+        // never replaces it, an older `at` loses, and the same account keeps the later `through`.
+        type Link = { username: string | null; at: string; through: string | null; last: string };
+        const push = (l: Link | null) =>
+            as(
+                B,
+                `insert into public.learner (user_id, chesscom)
+                     values ('${B}', ${l ? `'${JSON.stringify(l)}'` : "null"})
+                     on conflict (user_id) do update set chesscom = excluded.chesscom`,
+            );
+        const bNow = async () =>
+            (await as<{ chesscom: Link | null }>(B, "select chesscom from public.learner"))[0]
+                ?.chesscom ?? null;
+        const T1 = "2026-12-23T00:00:00.000Z";
+        const stale: [string, Link | null, Link][] = [
+            [
+                "a later through for the same link applies",
+                { username: "bee", at: T1, through: "2026-12-20T00:00:00.000Z", last: "bee" },
+                { username: "bee", at: T1, through: "2026-12-20T00:00:00.000Z", last: "bee" },
+            ],
+            [
+                "a stale push of null",
+                null,
+                { username: "bee", at: T1, through: "2026-12-20T00:00:00.000Z", last: "bee" },
+            ],
+            [
+                "a stale push with an older at",
+                {
+                    username: "zed",
+                    at: "2026-12-01T00:00:00.000Z",
+                    through: "2026-12-30T00:00:00.000Z",
+                    last: "zed",
+                },
+                { username: "bee", at: T1, through: "2026-12-20T00:00:00.000Z", last: "bee" },
+            ],
+            [
+                "a stale push with an older through",
+                { username: "bee", at: T1, through: "2026-12-10T00:00:00.000Z", last: "bee" },
+                { username: "bee", at: T1, through: "2026-12-20T00:00:00.000Z", last: "bee" },
+            ],
+            [
+                "a newer relink of the same account (any case) with an older through",
+                {
+                    username: "Bee",
+                    at: "2026-12-24T00:00:00.000Z",
+                    through: "2026-12-15T00:00:00.000Z",
+                    last: "Bee",
+                },
+                {
+                    username: "Bee",
+                    at: "2026-12-24T00:00:00.000Z",
+                    through: "2026-12-20T00:00:00.000Z",
+                    last: "Bee",
+                },
+            ],
+            [
+                "a newer link of another account starts its own through",
+                { username: "zed", at: "2026-12-25T00:00:00.000Z", through: null, last: "zed" },
+                { username: "zed", at: "2026-12-25T00:00:00.000Z", through: null, last: "zed" },
+            ],
+        ];
+        for (const [what, sent, want] of stale) {
+            await push(sent);
+            const got = await bNow();
+            const same =
+                got !== null &&
+                (Object.keys(want) as (keyof Link)[]).every((k) => got[k] === want[k]);
+            if (!same) problems.push(`the Chess.com link regresses on ${what}`);
+        }
         if (!(await fails(A, `update public.line_progress set user_id = '${B}'`)))
             problems.push("a user can hand their rows to someone else");
 
@@ -178,6 +286,15 @@ await caught("a write policy without an owner check", (q) =>
         /(line_progress_insert[\s\S]*?)with check \(user_id = \(select auth\.uid\(\)\)\)/,
         "$1with check (true)",
     ),
+);
+await caught("a learner update without an owner check", (q) =>
+    q.replace(
+        /(learner_update[\s\S]*?)using \(user_id = \(select auth\.uid\(\)\)\) with check \(user_id = \(select auth\.uid\(\)\)\)/,
+        "$1using (true) with check (true)",
+    ),
+);
+await caught("the Chess.com keep trigger missing", (q) =>
+    q.replace(/create trigger learner_keep_chesscom[\s\S]*?;/, ""),
 );
 await caught(
     "anonymous access granted",

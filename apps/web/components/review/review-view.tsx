@@ -137,6 +137,9 @@ export function ReviewView({ names }: { names: LineNames }) {
                 </div>
             </section>
             <TroubleSpots progress={progress} names={names} />
+            {/* lib/chesscom.ts CHESSCOM_GAMES, written out so that importing it doesn't
+                bring the Chess.com code into this page, and the card is dropped when off. */}
+            {process.env.NEXT_PUBLIC_CHESSCOM_GAMES === "1" && <YourGamesCard />}
         </>
     );
 }
@@ -195,6 +198,22 @@ function TroubleSpots({ progress, names }: { progress: ProgressState; names: Lin
                     );
                 })}
             </ul>
+        </section>
+    );
+}
+
+// The way into "Your games" (/review/games), when the feature is switched on.
+function YourGamesCard() {
+    return (
+        <section className="mt-12 max-w-xl rounded-lg border border-border bg-card p-5 max-sm:rounded-2xl">
+            <h2 className="font-display text-3xl">Your games</h2>
+            <p className="mt-2 leading-relaxed text-muted-foreground">
+                See where your Chess.com games leave the lines you&apos;ve learned, and practise
+                those moves.
+            </p>
+            <Button asChild variant="secondary" className="mt-4 max-sm:h-11">
+                <Link href="/review/games">Open your games</Link>
+            </Button>
         </section>
     );
 }

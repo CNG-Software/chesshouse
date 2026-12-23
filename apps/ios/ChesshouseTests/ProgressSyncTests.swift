@@ -368,6 +368,7 @@ final class SyncWireTests: XCTestCase {
                 user_id: "abc", last_opened: nil,
                 repertoire: ["london": RepertoireMark(on: true, at: "2026-06-10T10:00:00.000Z")],
                 updated_at: "2026-06-10T10:00:00.000Z"))
+        // No Chess.com link: no `chesscom` key at all, so the upsert can't write null over one.
         XCTAssertEqual(Set(body.keys), ["user_id", "last_opened", "repertoire", "updated_at"])
         XCTAssertTrue(body["last_opened"] is NSNull)
         let marks = try XCTUnwrap(body["repertoire"] as? [String: Any])
@@ -376,6 +377,26 @@ final class SyncWireTests: XCTestCase {
             SyncRows.LearnerUpsert(
                 user_id: "abc", last_opened: nil, repertoire: [:], updated_at: "x"))
         XCTAssertEqual((empty["repertoire"] as? [String: Any])?.count, 0, "{} not null")
+    }
+
+    // The Chess.com link goes out as the web writes it: all three keys, null when empty.
+    func testLearnerUpsertWritesTheChessComLink() throws {
+        let body = try json(
+            SyncRows.LearnerUpsert(
+                user_id: "abc", last_opened: nil, repertoire: [:],
+                chesscom: ChessComLink(
+                    username: "bee", at: "2026-12-23T10:00:00.000Z", through: nil, last: "bee"),
+                updated_at: "2026-12-23T10:00:00.000Z"))
+        let link = try XCTUnwrap(body["chesscom"] as? [String: Any])
+        XCTAssertEqual(Set(link.keys), ["username", "at", "through", "last"])
+        XCTAssertEqual(link["username"] as? String, "bee")
+        XCTAssertTrue(link["through"] is NSNull)
+        let learner = try JSONDecoder().decode(
+            [SyncRows.LearnerSelect].self,
+            from: Data(
+                #"[{"last_opened":null,"repertoire":{},"chesscom":{"username":null,"at":"2026-12-23T10:00:00.000Z","through":null}}]"#
+                    .utf8))
+        XCTAssertEqual(learner.first?.chesscom?["at"]?.string, "2026-12-23T10:00:00.000Z")
     }
 
     func testPulledRowsDecodeLeniently() throws {

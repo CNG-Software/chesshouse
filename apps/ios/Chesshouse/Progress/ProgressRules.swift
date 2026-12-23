@@ -73,11 +73,11 @@ enum ProgressRules {
     // Builds a state, leaving out empty optional parts so stored JSON stays minimal.
     private static func stateOf(
         _ lines: [String: LineProgress], _ lastOpened: LastOpened?,
-        _ repertoire: [String: RepertoireMark]?
+        _ repertoire: [String: RepertoireMark]?, _ chesscom: ChessComLink?
     ) -> ProgressState {
         ProgressState(
             version: 1, lines: lines, lastOpened: lastOpened,
-            repertoire: (repertoire?.isEmpty ?? true) ? nil : repertoire)
+            repertoire: (repertoire?.isEmpty ?? true) ? nil : repertoire, chesscom: chesscom)
     }
 
     static func cleanLastOpened(_ v: JSONValue?) -> LastOpened? {
@@ -95,6 +95,55 @@ enum ProgressRules {
             }
         }
         return out
+    }
+
+    // Dropped whole unless `at` is a date, the username a string or null (present), `through` a
+    // date, null or absent, and `last` a string, null or absent. A username is trimmed (as JS
+    // trims), and an empty one reads as nil (unlinked). A linked link's `last` is its username;
+    // an unlinked one keeps its trimmed `last`.
+    static func cleanChessCom(_ v: JSONValue?) -> ChessComLink? {
+        guard let c = v?.object, let at = c["at"]?.string, isIso(at) else { return nil }
+        let username: String?
+        switch c["username"] {
+        case .null: username = nil
+        case .string(let s): username = s
+        default: return nil
+        }
+        let through: String?
+        switch c["through"] {
+        case nil, .null: through = nil
+        case .string(let s) where isIso(s): through = s
+        default: return nil
+        }
+        let last: String?
+        switch c["last"] {
+        case nil, .null: last = nil
+        case .string(let s): last = s
+        default: return nil
+        }
+        let name = jsTrimmedName(username)
+        return ChessComLink(
+            username: name, at: at, through: through, last: name ?? jsTrimmedName(last))
+    }
+
+    // The same checks on an already-typed link (vectors and decoded rows).
+    static func cleanChessCom(_ c: ChessComLink) -> ChessComLink? {
+        guard isIso(c.at), c.through == nil || isIso(c.through) else { return nil }
+        let name = jsTrimmedName(c.username)
+        return ChessComLink(
+            username: name, at: c.at, through: c.through, last: name ?? jsTrimmedName(c.last))
+    }
+
+    // JS `name?.trim() || null`: String.prototype.trim's whitespace and line terminators.
+    private static let jsWhitespace = CharacterSet(
+        charactersIn:
+            "\t\n\u{0B}\u{0C}\r \u{A0}\u{1680}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}"
+            + "\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}\u{2028}\u{2029}\u{202F}"
+            + "\u{205F}\u{3000}\u{FEFF}")
+    static func jsTrimmedName(_ s: String?) -> String? {
+        guard let s else { return nil }
+        let t = s.trimmingCharacters(in: jsWhitespace)
+        return t.isEmpty ? nil : t
     }
 
     // JS `!Number.isNaN(Date.parse(v))`: the ISO forms JS writes and reads (date-only, with or
@@ -201,7 +250,8 @@ enum ProgressRules {
         var lines: [String: LineProgress] = [:]
         for (k, p) in entries { if let o = p.object { lines[k] = cleanLine(o) } }
         return stateOf(
-            lines, cleanLastOpened(data["lastOpened"]), cleanRepertoire(data["repertoire"]))
+            lines, cleanLastOpened(data["lastOpened"]), cleanRepertoire(data["repertoire"]),
+            cleanChessCom(data["chesscom"]))
     }
 
     // MARK: - Grading and status
@@ -400,6 +450,61 @@ enum ProgressRules {
         }
     }
 
+    // MARK: - Your games (Games/GameInsights.swift; docs/decisions/learning.md)
+
+    // Links a Chess.com username (trimmed; empty or nil unlinks). `through` survives an unlink,
+    // and a relink of the `last` name (ignoring case); another name's games are all read afresh.
+    // `last` remembers the most recent name through an unlink.
+    static func withChessCom(_ s: ProgressState, _ username: String?, now: Date) -> ProgressState {
+        let name = jsTrimmedName(username)
+        let old = s.chesscom
+        let keep = name == nil || old?.last?.lowercased() == name!.lowercased()
+        var next = s
+        next.chesscom = ChessComLink(
+            username: name, at: ISODate.string(now), through: keep ? old?.through : nil,
+            last: name ?? old?.last)
+        return next
+    }
+
+    // Adds the holes from the learner's games as trouble spots, on lines they study only: each
+    // spot is one miss of our move at that ply, through the same rules as a drill (nextTrouble; a
+    // repeated spot counts again), and `through` moves on to the later of the old one and
+    // `through` (`at` is kept: it dates the username). Returns `s` unchanged when nothing is
+    // linked or nothing changed.
+    static func withGameHoles(
+        _ s: ProgressState, _ spots: [HoleSpot], through: String, now: Date
+    ) -> ProgressState {
+        guard var link = s.chesscom else { return s }
+        // Only lines the learner studies: learned or drilled, or in a starred opening (the slug
+        // is the key up to the first "/").
+        func studied(_ key: String) -> Bool {
+            let line = s.lines[key]
+            let slug = String(key.prefix { $0 != "/" })
+            return !(line?.learnedAt ?? "").isEmpty || line?.card != nil
+                || inRepertoire(s, slug)
+        }
+        var lines = s.lines
+        var linesChanged = false
+        for spot in spots {
+            if !studied(spot.key) { continue }
+            let prev = lines[spot.key]
+            let missed = [MoveRef(ply: spot.ply, uci: spot.uci, san: spot.san)]
+            let next = nextTrouble(prev?.trouble, missed: missed, played: [], now: now)
+            guard next.changed, let trouble = next.trouble else { continue }
+            var line = prev ?? LineProgress()
+            line.trouble = trouble
+            lines[spot.key] = line
+            linesChanged = true
+        }
+        let newest = later(link.through, through)
+        if !linesChanged && newest == link.through { return s }
+        link.through = newest
+        var out = s
+        out.lines = lines
+        out.chesscom = link
+        return out
+    }
+
     // Lines due now, most overdue first. Equal due dates keep key order (the web keeps object
     // insertion order, which a Swift dictionary doesn't have).
     static func dueKeys(_ s: ProgressState, now: Date) -> [String] {
@@ -426,7 +531,8 @@ enum ProgressRules {
 
     // Rows from the network are untrusted: anything malformed is dropped, not crashed on.
     static func fromRows(
-        _ rows: [LineRow], lastOpened: LastOpened?, repertoire: [String: RepertoireMark]?
+        _ rows: [LineRow], lastOpened: LastOpened?, repertoire: [String: RepertoireMark]?,
+        chesscom: ChessComLink? = nil
     ) -> ProgressState {
         var lines: [String: LineProgress] = [:]
         for row in rows {
@@ -441,23 +547,31 @@ enum ProgressRules {
             lines[row.line_key] = line
         }
         let last = lastOpened.flatMap { isIso($0.at) ? $0 : nil }
-        return stateOf(lines, last, (repertoire ?? [:]).filter { !$0.key.isEmpty })
+        return stateOf(
+            lines, last, (repertoire ?? [:]).filter { !$0.key.isEmpty },
+            chesscom.flatMap(cleanChessCom))
     }
 
-    // The same from the learner row's raw JSON (`last_opened`, `repertoire`), checked as the web
-    // checks its `unknown` inputs.
+    // The same from the learner row's raw JSON (`last_opened`, `repertoire`, `chesscom`), checked
+    // as the web checks its `unknown` inputs.
     static func fromRows(
         _ rows: [LineRow], rawLastOpened lastOpened: JSONValue?,
-        rawRepertoire repertoire: JSONValue?
+        rawRepertoire repertoire: JSONValue?, rawChessCom chesscom: JSONValue? = nil
     ) -> ProgressState {
         fromRows(
-            rows, lastOpened: cleanLastOpened(lastOpened), repertoire: cleanRepertoire(repertoire))
+            rows, lastOpened: cleanLastOpened(lastOpened), repertoire: cleanRepertoire(repertoire),
+            chesscom: cleanChessCom(chesscom))
     }
 
     static func toRow(_ key: String, _ p: LineProgress) -> LineRow {
         LineRow(
             line_key: key, learned_at: p.learnedAt, card: p.card, last_drill: p.lastDrill,
             trouble: p.trouble)
+    }
+
+    // The web's `later`: `(a ?? "") >= (b ?? "") ? a : b`.
+    private static func later(_ a: String?, _ b: String?) -> String? {
+        (a ?? "") >= (b ?? "") ? a : b
     }
 
     // JS truthiness: null and "" are both "no date".
@@ -501,12 +615,23 @@ enum ProgressRules {
             if let theirs = repertoire[slug], mine.at < theirs.at { continue }
             repertoire[slug] = mine
         }
-        return stateOf(lines, lastOpened, repertoire)
+        // The Chess.com link: the later `at` wins, whole (ties go local). When both sides are the
+        // same account (`last`, ignoring case), `through` is the later of both, so games already
+        // imported on either device aren't counted again; otherwise the winner keeps its own.
+        var chesscom = local.chesscom ?? remote.chesscom
+        if let c = local.chesscom, let d = remote.chesscom {
+            var won = c.at >= d.at ? c : d
+            let same = c.last != nil && c.last!.lowercased() == d.last?.lowercased()
+            if same { won.through = later(c.through, d.through) }
+            chesscom = won
+        }
+        return stateOf(lines, lastOpened, repertoire, chesscom)
     }
 
-    // Whether the account-wide row (last opening, repertoire) changed.
+    // Whether the account-wide row (last opening, repertoire, Chess.com link) changed.
     static func learnerChanged(_ prev: ProgressState, _ next: ProgressState) -> Bool {
         prev.lastOpened != next.lastOpened || prev.repertoire != next.repertoire
+            || prev.chesscom != next.chesscom
     }
 
     // Keys whose progress changed between two states (for pushing only what changed).

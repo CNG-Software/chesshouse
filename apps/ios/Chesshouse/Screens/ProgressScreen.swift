@@ -1,5 +1,6 @@
-// The Progress tab: today's goal, what comes back over the next two weeks, totals and the
-// repertoire. Owner: `screens`. It only reads progress (ProgressStore.stats), never writes it.
+// The Progress tab: today's goal, what comes back over the next two weeks, totals, "Your games"
+// (when switched on) and the repertoire. Owner: `screens`. It only reads progress
+// (ProgressStore.stats), never writes it.
 import Charts
 import SwiftUI
 
@@ -21,6 +22,7 @@ struct ProgressScreen: View {
             todaySection(stats, due: due)
             forecastSection(stats)
             totalsSection(stats)
+            if GamesConfig.enabled { YourGamesSection() }
             repertoireSection
         }
         .warmList()
@@ -183,6 +185,70 @@ struct ProgressScreen: View {
         } header: {
             SectionHeading(title: "Your repertoire")
         }
+    }
+}
+
+// MARK: - Your games
+
+// "Your games" (Screens/YourGamesView.swift): an invitation to link Chess.com, or the top line of
+// the latest analysis. It never reads Chess.com itself; the games are read when the learner
+// opens "Your games" or refreshes there.
+private struct YourGamesSection: View {
+    private let store = ProgressStore.shared
+    private let model = YourGamesModel.shared
+    @Environment(Navigator.self) private var nav
+
+    var body: some View {
+        let username = store.chessCom?.username
+        Section {
+            if let username {
+                let top = model.summary(for: username)?.openings.first
+                Text(
+                    top.map(InsightText.results)
+                        ?? "Linked to Chess.com as \(username). See where your games leave the lines you've learned."
+                )
+                .prose(18)
+                .foregroundStyle(Color.ch(.foreground))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 4)
+                .warmRow()
+                link(top == nil ? "See your games" : "See all")
+            } else {
+                Text(
+                    "Link your Chess.com account to see where your games leave the lines you've learned."
+                )
+                .font(.ui(15, relativeTo: .subheadline))
+                .foregroundStyle(Color.ch(.mutedForeground))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 4)
+                .warmRow()
+                link("Link your Chess.com account")
+            }
+        } header: {
+            SectionHeading(title: "Your games")
+        }
+    }
+
+    private func link(_ title: String) -> some View {
+        Button {
+            nav.push(.yourGames)
+        } label: {
+            HStack(spacing: 10) {
+                Text(title)
+                    .font(.ui(17, relativeTo: .body, weight: .medium))
+                    .foregroundStyle(Color.ch(.primary))
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.ch(.faintForeground))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("progress-your-games")
+        .warmRow()
     }
 }
 

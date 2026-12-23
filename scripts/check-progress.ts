@@ -1,11 +1,15 @@
 // Gate for apps/web/lib/progress.ts: grading, FSRS scheduling, due ordering, and that
 // unreadable storage starts fresh instead of crashing. Uses a fake clock and a memory store.
-// The trouble-spot rules are also run against mutated copies of progress.ts, to prove each
-// rule's test fails when the rule is broken.
+// "Your games" (apps/web/lib/game-insights.ts and its progress.ts writers) is checked against a
+// sample book and the real one. The trouble-spot and "Your games" rules are also run against
+// mutated copies of progress.ts and game-insights.ts, to prove each rule's test fails when the
+// rule is broken.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as progress from "../apps/web/lib/progress";
+import * as insights from "../apps/web/lib/game-insights";
+import type { BookLine, GameVerdict } from "../apps/web/lib/game-insights";
 import {
     STORAGE_KEY,
     dueKeys,
@@ -29,7 +33,16 @@ import {
 } from "../apps/web/lib/progress";
 import { continuation, pickLine } from "../apps/web/lib/repertoire-drill";
 import { buildAll } from "../packages/openings/src/build";
-import { buildVectors, renderVectors, rowsProblems, VECTORS_PATH } from "./gen-progress-vectors";
+import {
+    buildVectors,
+    renderVectors,
+    rowsProblems,
+    SAMPLE_BOOK,
+    SAMPLE_PGNS,
+    sampleGame,
+    sampleGames,
+    VECTORS_PATH,
+} from "./gen-progress-vectors";
 
 let failed = false;
 const say = (ok: boolean, msg: string) => {
@@ -551,6 +564,281 @@ function troubleSuite(p: Progress): Result[] {
 
 for (const [ok, msg] of troubleSuite(progress)) say(ok, msg);
 
+// --- "Your games": Chess.com games against our lines (lib/game-insights.ts), and the holes they
+// add as trouble spots (progress.ts). Also run against the mutants below.
+type Insights = typeof insights;
+
+function gamesSuite(p: Progress, g: Insights): Result[] {
+    const out: Result[] = [];
+    const check = (ok: boolean, msg: string) => void out.push([ok, `games: ${msg}`]);
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    const iso = (ms: number) => at(ms).toISOString();
+    const empty: ProgressState = { version: 1, lines: {} };
+
+    // Movetext: SAN only.
+    check(
+        same(
+            g.movetext(SAMPLE_PGNS[0]!.pgn),
+            "e4 e5 Nf3 d6 Bc4 Bg4 O-O Nc6 Nc3 g6 Nxe5 Bxd1 Bxf7 Ke7 Nd5".split(" "),
+        ) &&
+            same(
+                g.movetext(SAMPLE_PGNS[1]!.pgn),
+                "e4 d5 exd5 c6 dxc6 e5 cxb7 Bc5 bxa8=Q Qh4 Qxb8 Qxf2".split(" "),
+            ),
+        "movetext reads a Chess.com PGN: clocks, NAGs, variations, + # and the result dropped",
+    );
+    check(
+        same(g.movetext("1.e4 e5 2.Nf3 2...Nc6 3. Bb5!? (3. Bc4 (3. d4)) a6?! 1/2-1/2"), [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+        ]) && g.movetext('[Event "x"]\n\n*').length === 0,
+        "movetext handles stuck move numbers, nested variations and an empty game",
+    );
+    check(
+        g.resultOf("win") === "win" &&
+            g.resultOf("repetition") === "draw" &&
+            g.resultOf("timevsinsufficient") === "draw" &&
+            g.resultOf("checkmated") === "loss" &&
+            g.resultOf("abandoned") === "loss",
+        "Chess.com result codes read as win, draw or loss",
+    );
+
+    // Verdicts against the sample book.
+    const book = SAMPLE_BOOK;
+    const v = (color: "white" | "black", moves: string) =>
+        g.verdict(sampleGame("x", iso(0), color, "loss", moves), book);
+    const where = (x: GameVerdict) =>
+        [x.slug, x.lineKey, x.leftPly, x.leftBy, x.played, x.expected].join();
+    check(
+        v("black", "e4 e5 Nf3 Nc6 Bc4").slug === undefined &&
+            v("white", "e4 e5 Nf3 Nc6 Nc3").slug === undefined &&
+            v("white", "").slug === undefined,
+        "a game as the other colour, or short of the opening, is not ours",
+    );
+    check(
+        where(v("white", "e4 e5 Nf3 Nc6 Bc4 Be7")) ===
+            "italian-game,italian-game/main,5,opponent,Be7,Bc5",
+        "a game that reaches exactly familyPly belongs; the first tied line is kept",
+    );
+    check(
+        where(v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4")) ===
+            "italian-game,italian-game/main,8,you,d4,d3" &&
+            where(v("black", "e4 c6 d4 d5 e5 c5")) ===
+                "caro-kann-defense,caro-kann-defense/advance,5,you,c5,Bf5",
+        "the learner's own exit is found, as White and as Black",
+    );
+    check(
+        where(v("white", "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7")) ===
+            "italian-game,italian-game/two-knights,,,," &&
+            where(v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3")) === "italian-game,italian-game/main,,,,",
+        "an opponent move a sideline covers stays in book; a game ending in the line has no exit",
+    );
+    check(
+        where(v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+ Nc3")) ===
+            "italian-game,italian-game/pianissimo,12,you,Nc3,Bd2",
+        "a check sign doesn't break the match",
+    );
+
+    // Summary and new spots from the sample games.
+    const verdicts = sampleGames().map((x) => g.verdict(x, book));
+    const sum = g.summarise(verdicts, book);
+    const italian = sum.openings[0];
+    check(
+        sum.total === 19 &&
+            sum.outside === 2 &&
+            sum.openings.map((o) => o.slug).join() ===
+                "italian-game,caro-kann-defense,scotch-game" &&
+            italian?.games === 12 &&
+            italian.losses === 5 &&
+            same(italian.recent, { games: 10, losses: 3 }),
+        "summarise counts per opening, most losses first, the last ten games apart",
+    );
+    check(
+        same(
+            italian?.holes.map((h) => [h.lineKey, h.ply, h.playedSan, h.count, h.losses]),
+            [
+                ["italian-game/main", 8, "Ng5", 4, 3],
+                ["italian-game/philidor", 4, "Bc4", 2, 1],
+                ["italian-game/main", 6, "O-O", 1, 0],
+            ],
+        ) &&
+            same(
+                italian?.opponentExits.map((e) => [e.ply, e.playedSan, e.count]),
+                [
+                    [5, "Be7", 2],
+                    [5, "h6", 1],
+                ],
+            ),
+        "holes are the learner's own exits; opponent exits are listed apart",
+    );
+    const all = g.newHoleSpots(verdicts, book, null);
+    const late = g.newHoleSpots(verdicts, book, "2026-11-10T12:00:00.000Z");
+    check(
+        all.length === 8 &&
+            all.every((s) => s.ply !== 5 || s.key.startsWith("caro")) &&
+            all.every((s) => s.ply !== 6) &&
+            same(all[0], { key: "italian-game/main", ply: 8, uci: "d2d3", san: "d3" }),
+        "new spots: repeated holes only, oldest game first, our move as the mark",
+    );
+    check(
+        late.length === 3 &&
+            g.newHoleSpots(verdicts, book, "2026-12-01T00:00:00.000Z").length === 0,
+        "new spots: only games after `through`",
+    );
+
+    // Progress: the link and its holes.
+    const linked = p.withChessCom(p.withLearned(empty, "a/x", at(0)), "  Learner ", at(0));
+    check(
+        same(linked.chesscom, {
+            username: "Learner",
+            at: iso(0),
+            through: null,
+            last: "Learner",
+        }) &&
+            p.learnerChanged(empty, linked) &&
+            p.withChessCom(linked, " ", at(1)).chesscom?.username === null,
+        "linking trims the username; a blank one unlinks; the learner row syncs",
+    );
+    const spot = { key: "a/x", ply: 2, uci: "g1f3", san: "Nf3" };
+    const holed = p.withGameHoles(linked, [spot, spot], iso(day), at(day));
+    check(
+        holed.lines["a/x"]?.trouble?.spots[2]?.misses === 2 &&
+            holed.lines["a/x"]?.card === null &&
+            same(holed.chesscom, {
+                username: "Learner",
+                at: iso(0),
+                through: iso(day),
+                last: "Learner",
+            }) &&
+            p.withGameHoles(empty, [spot], iso(day), at(day)) === empty,
+        "each hole is one miss, `through` moves on, and nothing happens unlinked",
+    );
+    const carded = p.withDrill(empty, "c/w", { mistakes: 0, revealed: 0 }, at(0)).lines["c/w"]!;
+    const fresh = p.withChessCom(
+        {
+            ...p.withRepertoire(empty, "s", true, at(0)),
+            lines: { "c/w": { ...carded, learnedAt: null } },
+        },
+        "x",
+        at(0),
+    );
+    const picky = p.withGameHoles(
+        fresh,
+        [
+            { ...spot, key: "s/y" },
+            { ...spot, key: "b/z" },
+            { ...spot, key: "c/w" },
+        ],
+        iso(day),
+        at(day),
+    );
+    check(
+        picky.lines["s/y"]?.trouble?.spots[2]?.misses === 1 &&
+            picky.lines["b/z"] === undefined &&
+            picky.lines["c/w"]?.trouble?.spots[2]?.misses === 1 &&
+            picky.chesscom?.through === iso(day),
+        "only studied lines or starred openings get spots; `through` still moves on",
+    );
+    const again = p.withGameHoles(holed, [], iso(0), at(2 * day));
+    check(
+        again === holed &&
+            p.withChessCom(holed, "LEARNER", at(2 * day)).chesscom?.through === iso(day) &&
+            p.withChessCom(holed, "someone", at(2 * day)).chesscom?.through === null,
+        "`through` never goes back; it survives relinking the same name, not another",
+    );
+    const unlinked = p.withChessCom(holed, null, at(2 * day));
+    check(
+        unlinked.chesscom?.username === null &&
+            unlinked.chesscom.through === iso(day) &&
+            unlinked.chesscom.last === "Learner" &&
+            p.withChessCom(unlinked, " learner", at(3 * day)).chesscom?.through === iso(day) &&
+            p.withChessCom(unlinked, "someone", at(3 * day)).chesscom?.through === null,
+        "an unlink keeps `through`; relinking the same name after it keeps it, another resets",
+    );
+    const other = p.withGameHoles(p.withChessCom(empty, "Other", at(day)), [], iso(0), at(day));
+    const mine = p.withGameHoles(p.withChessCom(empty, "LEARNER", at(day)), [], iso(0), at(day));
+    const m1 = p.mergeProgress(holed, mine);
+    const m2 = p.mergeProgress(mine, holed);
+    check(
+        m1.chesscom?.username === "LEARNER" &&
+            same(m1.chesscom, m2.chesscom) &&
+            m1.chesscom?.through === iso(day),
+        "merge keeps the later link with the later `through`, either way round",
+    );
+    const m3 = p.mergeProgress(holed, other);
+    const m4 = p.mergeProgress(other, holed);
+    check(
+        m3.chesscom?.username === "Other" &&
+            same(m3.chesscom, m4.chesscom) &&
+            m3.chesscom?.through === iso(0),
+        "merge of two accounts keeps the later link's own `through`",
+    );
+    const stored = p.parse(JSON.stringify({ ...holed, chesscom: { ...holed.chesscom } }));
+    const junk = p.parse(JSON.stringify({ ...holed, chesscom: { username: 7, at: iso(0) } }));
+    const rowsBack = p.fromRows([], null, null, holed.chesscom);
+    check(
+        same(stored.chesscom, holed.chesscom) &&
+            junk.chesscom === undefined &&
+            same(rowsBack.chesscom, holed.chesscom) &&
+            p.fromRows([], null, null, { at: "x", username: null }).chesscom === undefined &&
+            p.parse(JSON.stringify({ ...holed, chesscom: { ...holed.chesscom, last: 3 } }))
+                .chesscom === undefined &&
+            p.fromRows([], null, null, { username: "x", at: iso(0) }).chesscom?.last === "x",
+        "the link round-trips through storage and the learner row; junk is dropped",
+    );
+    return out;
+}
+
+for (const [ok, msg] of gamesSuite(progress, insights)) say(ok, msg);
+
+// Every line of every real opening, played as a game, follows our book to its end; changing its
+// last move (the learner's) is found as the learner's exit at that ply.
+{
+    const { openings } = buildAll();
+    const book: BookLine[] = openings.flatMap((o) =>
+        o.lines.map((line) => ({
+            key: `${o.slug}/${line.id}`,
+            slug: o.slug,
+            opening: o.name,
+            side: o.side,
+            kind: line.kind,
+            familyPly: line.familyPly,
+            sans: line.steps.map((s) => s.san.replace(/[+#]/g, "")),
+            ucis: line.steps.map((s) => s.uci),
+        })),
+    );
+    const wrong: string[] = [];
+    for (const l of book) {
+        const game = (sans: string[]) =>
+            insights.verdict({ id: l.key, endTime: "", color: l.side, result: "loss", sans }, book);
+        const full = game(l.sans);
+        const ownBook = full.lineKey
+            ? book
+                  .find((x) => x.key === full.lineKey)!
+                  .sans.slice(0, l.sans.length)
+                  .join()
+            : "";
+        const last = game([...l.sans.slice(0, -1), "Zz9"]);
+        if (
+            full.leftPly !== undefined ||
+            ownBook !== l.sans.join() ||
+            last.leftPly !== l.sans.length - 1 ||
+            last.leftBy !== "you"
+        )
+            wrong.push(l.key);
+    }
+    say(
+        wrong.length === 0,
+        `every real line read as a game stays in book; its last move changed is the learner's exit${
+            wrong.length ? ` (${wrong.join(", ")})` : ""
+        }`,
+    );
+}
+
 // Parity vectors: the iOS app replays fixtures/progress-vectors.json against its Swift twin of
 // these rules (apps/ios/CONTRACT.md), so the committed file must be what progress.ts does now.
 const vectors = renderVectors(buildVectors(progress));
@@ -584,84 +872,174 @@ const vectors = renderVectors(buildVectors(progress));
     );
 }
 
-// Mutants: break one trouble rule in a copy of progress.ts; the named test must then fail.
-// The copy sits in apps/web/node_modules so it resolves the same packages (and no build or
+// Mutants: break one rule in a copy of progress.ts or game-insights.ts; the named test must then
+// fail. The copy sits in apps/web/node_modules so it resolves the same packages (and no build or
 // typecheck sees it), and it is deleted afterwards.
 {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-    const source = readFileSync(join(root, "apps/web/lib/progress.ts"), "utf8").replace(
-        'from "./progress-sync"',
-        'from "../../lib/progress-sync"',
-    );
+    const sources = {
+        progress: readFileSync(join(root, "apps/web/lib/progress.ts"), "utf8")
+            .replace('from "./progress-sync"', 'from "../../lib/progress-sync"')
+            .replace('from "./game-insights"', 'from "../../lib/game-insights"'),
+        insights: readFileSync(join(root, "apps/web/lib/game-insights.ts"), "utf8"),
+    };
     const dir = join(root, `apps/web/node_modules/.check-progress-${process.pid}`);
-    const mutants: { rule: string; find: string; replace: string; test: string }[] = [
+    type Mutant = {
+        file?: keyof typeof sources; // progress unless said
+        rule: string;
+        find: string;
+        replace: string;
+        test: string; // the suite's message, "trouble: …" or "games: …"
+    };
+    const mutants: Mutant[] = [
         {
             rule: "spots resolve after two clean passes",
             find: "clean >= RESOLVE_AFTER) delete",
             replace: "clean > RESOLVE_AFTER) delete",
-            test: "two clean passes in a row resolve a spot",
+            test: "trouble: two clean passes in a row resolve a spot",
         },
         {
             rule: "a miss restarts the clean streak",
             find: "misses, clean: 0, at };",
             replace: "misses, clean: old?.clean ?? 0, at };",
-            test: "a miss between clean passes restarts the streak",
+            test: "trouble: a miss between clean passes restarts the streak",
         },
         {
             rule: "a repeat miss counts",
             find: "const misses = (old?.uci === m.uci ? old.misses : 0) + 1;",
             replace: "const misses = 1;",
-            test: "missing it again counts one more miss",
+            test: "trouble: missing it again counts one more miss",
         },
         {
             rule: "practice never reschedules",
             find: "[key]: { ...(prev ?? BLANK_LINE), trouble } }",
             replace:
                 "[key]: { ...withDrill(state, key, { mistakes: 0, revealed: 0 }, now).lines[key]!, trouble } }",
-            test: "practice leaves the card, last drill and learned date untouched",
+            test: "trouble: practice leaves the card, last drill and learned date untouched",
         },
         {
             rule: "merge keeps the later trouble.at",
             find: '(mine.trouble?.at ?? "") >= (theirs.trouble?.at ?? "")',
             replace: '(mine.trouble?.at ?? "") <= (theirs.trouble?.at ?? "")',
-            test: "merge keeps the side with the later trouble.at, either way round",
+            test: "trouble: merge keeps the side with the later trouble.at, either way round",
         },
         {
             rule: "resolving the last spot leaves a tombstone",
             find: "return changed ? { at, spots } : prev;",
             replace:
                 "return changed ? (Object.keys(spots).length ? { at, spots } : undefined) : prev;",
-            test: "merge keeps a resolved spot resolved against an older device",
+            test: "trouble: merge keeps a resolved spot resolved against an older device",
         },
         {
             rule: "a stale spot is dropped on a clean pass",
             find: "old.uci !== p.uci || clean >= RESOLVE_AFTER",
             replace: "clean >= RESOLVE_AFTER",
-            test: "a stale spot (its move changed in the lesson) is dropped",
+            test: "trouble: a stale spot (its move changed in the lesson) is dropped",
         },
         {
             rule: "malformed marks are dropped",
             find: "isCount(mark.misses, 1) &&",
             replace: "",
-            test: "malformed trouble data from storage is dropped, the rest kept",
+            test: "trouble: malformed trouble data from storage is dropped, the rest kept",
+        },
+        {
+            file: "insights",
+            rule: "a game belongs once it reaches familyPly",
+            find: "matched[i]! >= Math.max(1, l.familyPly)",
+            replace: "matched[i]! > Math.max(1, l.familyPly)",
+            test: "games: a game that reaches exactly familyPly belongs; the first tied line is kept",
+        },
+        {
+            rule: "only studied lines get spots",
+            find: "if (!studied(spot.key)) continue;",
+            replace: "",
+            test: "games: only studied lines or starred openings get spots; `through` still moves on",
+        },
+        {
+            rule: "a card alone makes a line studied",
+            find: "Boolean(line?.learnedAt || line?.card)",
+            replace: "Boolean(line?.learnedAt)",
+            test: "games: only studied lines or starred openings get spots; `through` still moves on",
+        },
+        {
+            file: "insights",
+            rule: "movetext leaves no check sign in",
+            find: 'const san = bare(token.replace(/^\\d*\\.+/, ""));',
+            replace: 'const san = token.replace(/^\\d*\\.+/, "");',
+            test: "games: movetext reads a Chess.com PGN: clocks, NAGs, variations, + # and the result dropped",
+        },
+        {
+            file: "insights",
+            rule: "check signs are dropped",
+            find: 'san.replace(/[+#!?]/g, "")',
+            replace: 'san.replace(/[#!?]/g, "")',
+            test: "games: a check sign doesn't break the match",
+        },
+        {
+            file: "insights",
+            rule: "an opponent exit is not a hole",
+            find: 'v.leftBy === "you" && v.lineKey',
+            replace: "v.leftBy !== undefined && v.lineKey",
+            test: "games: holes are the learner's own exits; opponent exits are listed apart",
+        },
+        {
+            file: "insights",
+            rule: "only games after through add spots",
+            find: "(since !== null && !(v.endTime > since))",
+            replace: "(since !== null && false)",
+            test: "games: new spots: only games after `through`",
+        },
+        {
+            file: "insights",
+            rule: "a hole needs HOLE_MIN_GAMES games",
+            find: "(seen.get(key) ?? 0) < HOLE_MIN_GAMES",
+            replace: "(seen.get(key) ?? 0) < 1",
+            test: "games: new spots: repeated holes only, oldest game first, our move as the mark",
+        },
+        {
+            rule: "adding holes moves through on",
+            find: "const newest = later(link.through, through) ?? null;",
+            replace: "const newest = link.through;",
+            test: "games: each hole is one miss, `through` moves on, and nothing happens unlinked",
+        },
+        {
+            rule: "an unlink keeps through",
+            find: "const keep = name === null || old?.last",
+            replace: "const keep = name !== null && old?.last",
+            test: "games: an unlink keeps `through`; relinking the same name after it keeps it, another resets",
+        },
+        {
+            rule: "merge mixes through only within one account",
+            find: "through: same ? (later(c.through, d.through) ?? null) : won.through",
+            replace: "through: later(c.through, d.through) ?? null",
+            test: "games: merge of two accounts keeps the later link's own `through`",
+        },
+        {
+            rule: "merge keeps the later through",
+            find: "same ? (later(c.through, d.through) ?? null) : won.through",
+            replace: "won.through",
+            test: "games: merge keeps the later link with the later `through`, either way round",
         },
     ];
     mkdirSync(dir, { recursive: true });
     try {
         for (const [i, m] of mutants.entries()) {
+            const kind = m.file ?? "progress";
+            const source = sources[kind];
             const broken = source.replace(m.find, m.replace);
             if (broken === source) {
                 say(false, `mutation "${m.rule}" did not apply`);
                 continue;
             }
-            const file = join(dir, `progress-${i}.ts`);
+            const file = join(dir, `${kind}-${i}.ts`);
             writeFileSync(file, broken);
-            const mod = (await import(file)) as Progress;
-            const hit = troubleSuite(mod).find(([, msg]) => msg === `trouble: ${m.test}`);
+            const mod = (await import(file)) as Progress & Insights;
+            const [p, g] = kind === "progress" ? [mod, insights] : [progress, mod];
+            const hit = [...troubleSuite(p), ...gamesSuite(p, g)].find(([, msg]) => msg === m.test);
             say(hit !== undefined && !hit[0], `breaking "${m.rule}" is caught`);
             // The vectors must pin the rule too, or the Swift twin could break it unnoticed.
             say(
-                renderVectors(buildVectors(mod)) !== vectors,
+                renderVectors(buildVectors(p, g)) !== vectors,
                 `breaking "${m.rule}" changes the parity vectors`,
             );
         }

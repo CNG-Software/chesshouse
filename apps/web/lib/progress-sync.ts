@@ -11,7 +11,12 @@ type Hooks = {
     read: () => ProgressState;
     replace: (next: ProgressState) => void; // save locally + notify, without pushing
     merge: (local: ProgressState, remote: ProgressState) => ProgressState;
-    fromRows: (rows: unknown[], lastOpened: unknown, repertoire: unknown) => ProgressState;
+    fromRows: (
+        rows: unknown[],
+        lastOpened: unknown,
+        repertoire: unknown,
+        chesscom: unknown,
+    ) => ProgressState;
     toRow: (key: string, p: ProgressState["lines"][string]) => LineRow;
 };
 
@@ -55,7 +60,7 @@ async function pullAndMerge(id: string): Promise<void> {
     if (!client || !hooks || user !== id) return;
     const [lines, learner] = await Promise.all([
         client.from("line_progress").select("line_key, learned_at, card, last_drill, trouble"),
-        client.from("learner").select("last_opened, repertoire").maybeSingle(),
+        client.from("learner").select("last_opened, repertoire, chesscom").maybeSingle(),
     ]);
     if (lines.error || learner.error || user !== id) {
         setTimeout(() => user === id && void pullAndMerge(id), RETRY_MS);
@@ -65,6 +70,7 @@ async function pullAndMerge(id: string): Promise<void> {
         lines.data ?? [],
         learner.data?.last_opened ?? null,
         learner.data?.repertoire ?? null,
+        learner.data?.chesscom ?? null,
     );
     const merged = hooks.merge(hooks.read(), remote);
     hooks.replace(merged);
@@ -73,7 +79,8 @@ async function pullAndMerge(id: string): Promise<void> {
         if (JSON.stringify(p) !== JSON.stringify(remote.lines[k])) pendingKeys.add(k);
     if (
         (merged.lastOpened && merged.lastOpened.at !== remote.lastOpened?.at) ||
-        JSON.stringify(merged.repertoire ?? {}) !== JSON.stringify(remote.repertoire ?? {})
+        JSON.stringify(merged.repertoire ?? {}) !== JSON.stringify(remote.repertoire ?? {}) ||
+        JSON.stringify(merged.chesscom ?? null) !== JSON.stringify(remote.chesscom ?? null)
     )
         pendingLearner = true;
     schedule(0);
@@ -101,6 +108,9 @@ async function push(): Promise<void> {
                   user_id: id,
                   last_opened: state.lastOpened ?? null,
                   repertoire: state.repertoire ?? {},
+                  // No key without a link, so neither the insert nor the update writes null
+                  // (the server's trigger also never lets null replace a link).
+                  ...(state.chesscom ? { chesscom: state.chesscom } : {}),
                   updated_at: now,
               })
             : null,

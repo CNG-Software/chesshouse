@@ -9,6 +9,11 @@ struct ProgressState: Codable, Equatable, Sendable {
     var lines: [String: LineProgress] = [:]
     var lastOpened: LastOpened?
     var repertoire: [String: RepertoireMark]?
+    // The linked Chess.com account ("Your games"). A merge keeps the later `at`; an unlink is
+    // `username: nil` (a tombstone). `through`: the newest game whose holes were already added
+    // (a merge keeps the later). `last`: the most recently linked username, kept through an
+    // unlink, so relinking it keeps `through` (no double count).
+    var chesscom: ChessComLink?
 
     static let empty = ProgressState()
 }
@@ -21,6 +26,45 @@ struct LastOpened: Codable, Equatable, Sendable {
 struct RepertoireMark: Codable, Equatable, Sendable {
     var on: Bool
     var at: String
+}
+
+// The web's ChessComLink: all four keys always written, null when empty.
+struct ChessComLink: Codable, Equatable, Sendable {
+    var username: String?
+    var at: String
+    var through: String?
+    var last: String?
+
+    init(username: String?, at: String, through: String?, last: String?) {
+        self.username = username
+        self.at = at
+        self.through = through
+        self.last = last
+    }
+    enum CodingKeys: String, CodingKey { case username, at, through, last }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(username, forKey: .username)
+        try c.encode(at, forKey: .at)
+        try c.encode(through, forKey: .through)
+        try c.encode(last, forKey: .last)
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        username = try c.decodeIfPresent(String.self, forKey: .username)
+        at = try c.decode(String.self, forKey: .at)
+        through = try c.decodeIfPresent(String.self, forKey: .through)
+        last = try c.decodeIfPresent(String.self, forKey: .last)
+    }
+}
+
+// A learner move a Chess.com game left our line at, to add as one trouble-spot miss (the web's
+// HoleSpot in lib/game-insights.ts): the line, the ply, and the line's own move there.
+struct HoleSpot: Codable, Equatable, Hashable, Sendable {
+    var key: String
+    var ply: Int
+    var uci: String
+    var san: String
 }
 
 struct LineProgress: Codable, Equatable, Sendable {

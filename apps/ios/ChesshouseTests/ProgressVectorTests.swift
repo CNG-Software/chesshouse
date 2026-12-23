@@ -60,6 +60,11 @@ final class ProgressVectorTests: XCTestCase {
                 "repertoire \(String(describing: got.repertoire)) != \(String(describing: want.repertoire))"
             )
         }
+        if got.chesscom != want.chesscom {
+            out.append(
+                "chesscom \(String(describing: got.chesscom)) != \(String(describing: want.chesscom))"
+            )
+        }
         let keys = Set(got.lines.keys).union(want.lines.keys).sorted()
         for k in keys {
             guard let g = got.lines[k], let w = want.lines[k] else {
@@ -251,14 +256,16 @@ final class ProgressVectorTests: XCTestCase {
             XCTAssertEqual(toRows, rows, "\(name): toRow")
             let lastOpened = try decode(LastOpened?.self, c["lastOpened"])
             let repertoire = try decode([String: RepertoireMark]?.self, c["repertoire"])
+            let chesscom = try decode(ChessComLink?.self, c["chesscom"])
             _ = expectState(
-                ProgressRules.fromRows(rows, lastOpened: lastOpened, repertoire: repertoire),
+                ProgressRules.fromRows(
+                    rows, lastOpened: lastOpened, repertoire: repertoire, chesscom: chesscom),
                 state, "\(name): fromRows")
             // The raw-JSON entry point ProgressSync uses agrees.
             _ = expectState(
                 ProgressRules.fromRows(
                     rows, rawLastOpened: try json(c["lastOpened"]),
-                    rawRepertoire: try json(c["repertoire"])),
+                    rawRepertoire: try json(c["repertoire"]), rawChessCom: try json(c["chesscom"])),
                 state, "\(name): fromRows (raw)")
         }
     }
@@ -269,7 +276,7 @@ final class ProgressVectorTests: XCTestCase {
             let rows = try decode([LineRow].self, c["rows"])
             let got = ProgressRules.fromRows(
                 rows, rawLastOpened: try json(c["lastOpened"]),
-                rawRepertoire: try json(c["repertoire"]))
+                rawRepertoire: try json(c["repertoire"]), rawChessCom: try json(c["chesscom"]))
             _ = expectState(got, try decode(ProgressState.self, c["expect"]), name)
         }
     }
@@ -308,6 +315,12 @@ final class ProgressVectorTests: XCTestCase {
                 case "dropTrouble":
                     s = ProgressRules.withoutTrouble(
                         s, op["key"] as! String, ply: op["ply"] as! Int, now: at)
+                case "chesscom":
+                    s = ProgressRules.withChessCom(s, op["username"] as? String, now: at)
+                case "gameHoles":
+                    s = ProgressRules.withGameHoles(
+                        s, try decode([HoleSpot].self, op["spots"]),
+                        through: op["through"] as! String, now: at)
                 case let other:
                     XCTFail("\(name): unknown op \(other)")
                 }
@@ -395,10 +408,12 @@ final class ProgressVectorTests: XCTestCase {
         XCTAssertEqual(seen, ["lineWeight", "pickLine", "continuation"])
     }
 
-    // Every case in the file is of a kind replayed above.
+    // Every case in the file is of a kind replayed above, or (the "Your games" analysis) in
+    // GameInsightsVectorTests.
     func testEveryVectorKindIsReplayed() throws {
         let known: Set = [
             "grade", "parse", "merge", "rows", "fromRows", "sequence", "repertoire",
+            "movetext", "resultOf", "verdict", "summarise", "newHoleSpots",
         ]
         let all = try Self.loadVectors().cases
         XCTAssertGreaterThan(all.count, 0)

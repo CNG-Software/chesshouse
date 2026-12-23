@@ -8,15 +8,33 @@
 // equals `state`), fromRows (malformed rows, one way only: fromRows(rows) equals `expect`), and
 // repertoire (apps/web/lib/repertoire-drill.ts: `fn` is lineWeight, pickLine or continuation).
 // progress.ts has no upcomingDue, so checks never carry it.
+//
+// "Your games" (apps/web/lib/game-insights.ts, also the reference): movetext ({pgn, expect}),
+// resultOf ({code, expect}), verdict ({book, game, expect}), summarise ({book, verdicts,
+// expect}) and newHoleSpots ({book, verdicts, since, expect}); optional fields are left out when
+// absent. Sequences also have the ops chesscom ({username, at}: withChessCom) and gameHoles
+// ({spots, through, at}: withGameHoles); every rows and fromRows case carries `chesscom` (the
+// learner row's column, null when absent: fromRows' 4th argument).
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Line } from "../packages/openings/src/types";
 import * as progress from "../apps/web/lib/progress";
+import * as insights from "../apps/web/lib/game-insights";
 import { continuation, lineWeight, pickLine } from "../apps/web/lib/repertoire-drill";
+import { newGame, trySan } from "../packages/shared/src/chess";
 import type { DrillResult, MoveRef, PracticeResult, ProgressState } from "../apps/web/lib/progress";
+import type {
+    BookLine,
+    Color,
+    GameInput,
+    GameResult,
+    GameVerdict,
+    HoleSpot,
+} from "../apps/web/lib/game-insights";
 
 type Progress = typeof progress;
+type Insights = typeof insights;
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Case = { [k: string]: Json };
 
@@ -55,11 +73,141 @@ function canon(v: unknown): Json {
     return out;
 }
 
+// --- "Your games" samples (also used by check-progress) ---------------------------------------
+
+// A book line from SAN moves, checked and turned into UCI through chess.ts. `keepChecks` leaves
+// + and # in the SANs (the contract strips them; one line keeps them to prove both sides are
+// compared bare).
+function bookLine(
+    key: string,
+    opening: string,
+    side: Color,
+    kind: BookLine["kind"],
+    familyPly: number,
+    moves: string,
+    keepChecks = false,
+): BookLine {
+    const game = newGame();
+    const sans: string[] = [];
+    const ucis: string[] = [];
+    for (const m of moves.split(" ")) {
+        const move = trySan(game, m);
+        if (!move) throw new Error(`sample book ${key}: ${m} is illegal`);
+        sans.push(keepChecks ? move.san : move.san.replace(/[+#]/g, ""));
+        ucis.push(move.uci);
+    }
+    return { key, slug: key.split("/")[0]!, opening, side, kind, familyPly, sans, ucis };
+}
+
+const IT = "Italian Game";
+const CK = "Caro-Kann Defense";
+// Two white openings that share their first four plies, with two main lines and two sidelines
+// (one with its own family, reached at ply 4), and a black opening with two main lines.
+export const SAMPLE_BOOK: BookLine[] = [
+    bookLine("italian-game/main", IT, "white", "main", 5, "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O"),
+    bookLine(
+        "italian-game/pianissimo",
+        IT,
+        "white",
+        "main",
+        5,
+        "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4 Bd2",
+    ),
+    bookLine("italian-game/two-knights", IT, "white", "sideline", 5, "e4 e5 Nf3 Nc6 Bc4 Nf6 d3"),
+    bookLine("italian-game/philidor", IT, "white", "sideline", 4, "e4 e5 Nf3 d6 d4"),
+    bookLine("scotch-game/main", "Scotch Game", "white", "main", 5, "e4 e5 Nf3 Nc6 d4 exd4 Nxd4"),
+    bookLine("caro-kann-defense/advance", CK, "black", "main", 2, "e4 c6 d4 d5 e5 Bf5 Nf3 e6"),
+    bookLine("caro-kann-defense/exchange", CK, "black", "main", 2, "e4 c6 d4 d5 exd5 cxd5"),
+];
+
+// Chess.com-style PGNs: headers, clock comments, "1..." numbering, NAGs, a variation, checks,
+// mates, castling and a promotion. Both games are legal (Legal's mate; a promotion, then mate).
+export const SAMPLE_PGNS: { name: string; pgn: string }[] = [
+    {
+        name: "a Chess.com game: headers, clocks, castling, a NAG, a variation, check and mate",
+        pgn: [
+            '[Event "Live Chess"]',
+            '[Site "Chess.com"]',
+            '[Date "2026.11.02"]',
+            '[Round "-"]',
+            '[White "learner"]',
+            '[Black "opponent"]',
+            '[Result "1-0"]',
+            '[TimeControl "180"]',
+            '[Termination "learner won by checkmate"]',
+            '[Link "https://www.chess.com/game/live/100000000001"]',
+            "",
+            "1. e4 {[%clk 0:02:59.9]} 1... e5 {[%clk 0:02:59.1]} 2. Nf3 {[%clk 0:02:58.7]} 2... d6",
+            "{[%clk 0:02:57.5]} 3. Bc4 {[%clk 0:02:57.2]} 3... Bg4 {[%clk 0:02:55]} 4. O-O {[%clk",
+            "0:02:55.8]} 4... Nc6 {[%clk 0:02:52.3]} 5. Nc3 {[%clk 0:02:53.1]} 5... g6 {[%clk",
+            "0:02:49.9]} 6. Nxe5 $1 {[%clk 0:02:50]} (6. h3 Bxf3 7. Qxf3) 6... Bxd1 $4 {[%clk",
+            "0:02:47.4]} 7. Bxf7+ {[%clk 0:02:48.6]} 7... Ke7 {[%clk 0:02:46]} 8. Nd5# {[%clk",
+            "0:02:47.9]} 1-0",
+            "",
+        ].join("\n"),
+    },
+    {
+        name: "a Chess.com game: a promotion, a nested variation, annotations and mate",
+        pgn: [
+            '[Event "Live Chess"]',
+            '[Site "Chess.com"]',
+            '[White "opponent"]',
+            '[Black "learner"]',
+            '[Result "0-1"]',
+            "",
+            "1. e4 {[%clk 0:09:58.4]} 1... d5 {[%clk 0:09:57.0]} 2. exd5 {[%clk 0:09:55.1]} 2... c6",
+            "{[%clk 0:09:52.9]} 3. dxc6 {[%clk 0:09:50.0]} 3... e5!? {[%clk 0:09:45.5]} 4. cxb7",
+            "{[%clk 0:09:47.2]} 4... Bc5 {[%clk 0:09:40.1]} 5. bxa8=Q?? {[%clk 0:09:30.0]} (5.",
+            "bxc8=Q Qxc8 (5... Qh4 6. Qe2)) 5... Qh4! {[%clk 0:09:31.7]} 6. Qxb8 {[%clk 0:09:20.4]}",
+            "6... Qxf2# {[%clk 0:09:29.9]} 0-1",
+        ].join("\n"),
+    },
+];
+
+// A game from the learner's side, from SAN moves as the analysis gets them (movetext output).
+export const sampleGame = (
+    id: string,
+    endTime: string,
+    color: Color,
+    result: GameResult,
+    moves: string,
+): GameInput => ({ id, endTime, color, result, sans: moves ? moves.split(" ") : [] });
+
+// The games behind the summarise and newHoleSpots vectors, in no particular order: twelve
+// Italian games (more than RECENT), Caro-Kann, Scotch and games outside the book.
+export function sampleGames(): GameInput[] {
+    const day = (n: number) => new Date(Date.parse("2026-11-01T12:00:00.000Z") + n * DAY);
+    const g = (n: number, color: Color, result: GameResult, moves: string) =>
+        sampleGame(`https://example.test/game/${n}`, day(n).toISOString(), color, result, moves);
+    const IT8 = "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6";
+    return [
+        g(9, "white", "loss", `${IT8} d4 exd4`), // left at ply 8 with d4
+        g(2, "white", "loss", `${IT8} d4`),
+        g(14, "white", "win", `${IT8} Ng5 O-O`), // left at ply 8 with Ng5
+        g(5, "white", "loss", `${IT8} Ng5`),
+        g(11, "white", "draw", "e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6"), // left at ply 6, once
+        g(3, "white", "loss", "e4 e5 Nf3 d6 Bc4 Be7"), // the Philidor sideline, left at ply 4
+        g(12, "white", "win", "e4 e5 Nf3 d6 Bc4"),
+        g(7, "white", "win", "e4 e5 Nf3 Nc6 Bc4 Be7 d3"), // opponents leave at ply 5
+        g(1, "white", "loss", "e4 e5 Nf3 Nc6 Bc4 Be7"),
+        g(13, "white", "win", "e4 e5 Nf3 Nc6 Bc4 h6 c3"),
+        g(6, "white", "win", "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7"), // the Two Knights to its end
+        g(4, "white", "draw", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3"), // ends inside the line
+        g(8, "black", "loss", "e4 c6 d4 d5 e5 c5 c3"), // left at ply 5 with c5
+        g(15, "black", "draw", "e4 c6 d4 d5 e5 c5"),
+        g(10, "black", "win", "e4 c6 Nc3 d5"), // the opponent leaves at ply 2
+        g(16, "black", "loss", "e4 c6 d4 d5 exd5 cxd5 c4"), // the Exchange to its end
+        g(17, "white", "win", "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5"), // Scotch, to its end
+        g(18, "black", "loss", "e4 e5 Nf3 Nc6 Bc4"), // as Black: not ours
+        g(19, "white", "draw", "d4 d5 c4"), // not ours
+    ];
+}
+
 export function renderVectors(doc: Json): string {
     return JSON.stringify(doc, null, 2) + "\n";
 }
 
-export function buildVectors(p: Progress = progress): Json {
+export function buildVectors(p: Progress = progress, g: Insights = insights): Json {
     const cases: Case[] = [];
 
     // --- Sequences --------------------------------------------------------------------------
@@ -87,6 +235,8 @@ export function buildVectors(p: Progress = progress): Json {
         opened(slug: string, now: Date): void;
         repertoire(slug: string, on: boolean, now: Date): void;
         dropTrouble(key: string, ply: number, now: Date): void;
+        chesscom(username: string | null, now: Date): void;
+        gameHoles(spots: HoleSpot[], through: string, now: Date): void;
         due(key: string): Date; // the line's current due date
     };
     // `run` applies the ops and returns the times to check the end state at.
@@ -130,6 +280,14 @@ export function buildVectors(p: Progress = progress): Json {
             dropTrouble(key, ply, now) {
                 s = p.withoutTrouble(s, key, ply, now);
                 ops.push({ op: "dropTrouble", key, ply, at: now.toISOString() });
+            },
+            chesscom(username, now) {
+                s = p.withChessCom(s, username, now);
+                ops.push({ op: "chesscom", username, at: now.toISOString() });
+            },
+            gameHoles(spots, through, now) {
+                s = p.withGameHoles(s, spots, through, now);
+                ops.push({ op: "gameHoles", spots: canon(spots), through, at: now.toISOString() });
             },
             due(key) {
                 const card = s.lines[key]?.card;
@@ -383,6 +541,153 @@ export function buildVectors(p: Progress = progress): Json {
         return [at(DAY)];
     });
 
+    // "Your games": the linked account, and holes from games added as trouble spots.
+    {
+        const spot = (key: string, m: MoveRef): HoleSpot => ({ key, ...m });
+        sequence(
+            "chesscom: link (trimmed), the same name in another case keeps through, another resets",
+            EMPTY,
+            (b) => {
+                b.learned(K, at());
+                b.chesscom("  Learner ", at());
+                b.gameHoles([spot(K, NF3)], iso(DAY), at(HOUR));
+                b.chesscom("LEARNER", at(2 * HOUR));
+                b.gameHoles([], iso(-DAY), at(3 * HOUR)); // an older through is ignored
+                b.chesscom("someone-else", at(4 * HOUR));
+                b.gameHoles([], iso(2 * DAY), at(5 * HOUR));
+                b.chesscom(null, at(6 * HOUR)); // unlink: through and the spots stay
+                b.chesscom("someone-else", at(7 * HOUR));
+                b.chesscom("   ", at(8 * HOUR)); // blank unlinks
+                return [at(8 * HOUR)];
+            },
+        );
+        sequence(
+            "chesscom: an unlink keeps through; relinking the same name (any case) keeps it",
+            EMPTY,
+            (b) => {
+                b.learned(K, at());
+                b.chesscom("Learner", at());
+                b.gameHoles([spot(K, NF3)], iso(DAY), at(HOUR));
+                b.chesscom(null, at(2 * HOUR));
+                b.chesscom(" learner", at(3 * HOUR));
+                return [at(3 * HOUR)];
+            },
+        );
+        sequence("chesscom: unlinked, it remembers the last name and keeps through", EMPTY, (b) => {
+            b.chesscom("Learner", at());
+            b.gameHoles([], iso(DAY), at(HOUR));
+            b.chesscom(null, at(2 * HOUR));
+            b.chesscom(null, at(3 * HOUR));
+            return [at(3 * HOUR)];
+        });
+        sequence("chesscom: relinking another name after an unlink resets through", EMPTY, (b) => {
+            b.chesscom("Learner", at());
+            b.gameHoles([], iso(DAY), at(HOUR));
+            b.chesscom(null, at(2 * HOUR));
+            b.chesscom("someone-else", at(3 * HOUR));
+            return [at(3 * HOUR)];
+        });
+        sequence(
+            "gameHoles: an older through never moves it back, with or without spots",
+            EMPTY,
+            (b) => {
+                b.learned(K, at());
+                b.chesscom("learner", at());
+                b.gameHoles([], iso(2 * DAY), at(MIN));
+                b.gameHoles([], iso(DAY), at(2 * MIN)); // changes nothing
+                b.gameHoles([spot(K, NF3)], iso(DAY), at(3 * MIN)); // the spot still counts
+                return [at(3 * MIN)];
+            },
+        );
+        sequence(
+            "gameHoles: only lines learned or drilled, or in a starred opening, get spots",
+            EMPTY,
+            (b) => {
+                b.chesscom("learner", at());
+                b.repertoire("vienna-game", true, at());
+                b.repertoire("ruy-lopez", true, at());
+                b.repertoire("ruy-lopez", false, at(MIN)); // unstarred: a tombstone
+                b.practice("scotch-game/main", at(MIN), { missed: [E4], played: [E4] });
+                b.learned(K, at(MIN));
+                b.drill(K3, at(MIN), CLEAN);
+                b.gameHoles(
+                    [
+                        spot(K, NF3),
+                        spot(K3, BC4),
+                        spot("vienna-game/main", E4),
+                        spot("ruy-lopez/main", NF3),
+                        spot("scotch-game/main", NF3),
+                        spot("london-system/main", E4),
+                        spot("italian-game", E4),
+                    ],
+                    iso(DAY),
+                    at(2 * MIN),
+                );
+                b.gameHoles([spot("london-system/main", E4)], iso(2 * DAY), at(3 * MIN));
+                return [at(3 * MIN)];
+            },
+        );
+        {
+            // A drilled line whose learnedAt is null (storage and rows allow it): the card alone
+            // makes it studied.
+            const drilled = p.withDrill(EMPTY, K3, CLEAN, at(-DAY)).lines[K3]!;
+            const start: ProgressState = {
+                version: 1,
+                lines: { [K3]: { ...drilled, learnedAt: null } },
+            };
+            sequence("gameHoles: a line with a card but no learnedAt is studied", start, (b) => {
+                b.chesscom("learner", at());
+                b.gameHoles([spot(K3, BC4), spot(K, NF3)], iso(DAY), at(MIN));
+                return [at(MIN)];
+            });
+        }
+        sequence(
+            "gameHoles: an empty learnedAt (storage keeps it as stored) is not studied",
+            { version: 1, lines: { [K]: { learnedAt: "", card: null, lastDrill: null } } },
+            (b) => {
+                b.chesscom("learner", at());
+                b.gameHoles([spot(K, NF3)], iso(DAY), at(MIN));
+                return [at(MIN)];
+            },
+        );
+        sequence(
+            "gameHoles: each spot is one miss, a repeated spot counts twice, nothing without a link",
+            EMPTY,
+            (b) => {
+                b.gameHoles([spot(K, NF3)], iso(DAY), at()); // not linked: ignored
+                b.drill(K, at(MIN), { mistakes: 1, revealed: 0, missed: [BC4], played: [BC4] });
+                b.chesscom("learner", at(2 * MIN));
+                b.gameHoles(
+                    [spot(K, NF3), spot(K, NF3), spot(K, BC4), spot(K2, E4)],
+                    iso(DAY),
+                    at(3 * MIN),
+                );
+                b.drill(K, at(DAY), { ...CLEAN, played: [E4, NF3, BC4] }); // a clean pass counts
+                b.gameHoles([spot(K, OO)], iso(2 * DAY), at(2 * DAY));
+                return [at(2 * DAY), b.due(K)];
+            },
+        );
+        sequence(
+            "gameHoles: a spot whose move changed starts over; bad spots are ignored",
+            EMPTY,
+            (b) => {
+                b.learned(K, at());
+                b.chesscom("learner", at());
+                b.gameHoles([spot(K, NF3), spot(K, NF3)], iso(DAY), at(MIN));
+                b.gameHoles(
+                    [
+                        spot(K, { ply: 2, uci: "b1c3", san: "Nc3" }),
+                        spot(K, { ply: -1, uci: "a2a3", san: "a3" }),
+                        spot(K, { ply: 4, uci: "", san: "" }),
+                    ],
+                    iso(DAY),
+                    at(2 * MIN),
+                );
+                return [at(2 * MIN)];
+            },
+        );
+    }
+
     // Several lines due at once: most overdue first.
     sequence(
         "several lines: due queue most overdue first, statuses",
@@ -520,6 +825,57 @@ export function buildVectors(p: Progress = progress): Json {
         merge("merge: the later lastOpened wins (local)", o("vienna", DAY), o("italian-game", 0));
         merge("merge: equal lastOpened keeps local", o("vienna", DAY), o("italian-game", DAY));
         merge("merge: lastOpened on one side only", EMPTY, o("italian-game", 0));
+    }
+
+    {
+        const link = (s: ProgressState, name: string | null, ms: number, through: number | null) =>
+            p.withGameHoles(
+                p.withChessCom(s, name, at(ms)),
+                [],
+                through === null ? "" : iso(through),
+                at(ms),
+            );
+        merge(
+            "merge: chesscom, the same account: the later at wins, with the later through (remote)",
+            link(EMPTY, "learner", 0, 5 * DAY),
+            link(EMPTY, "Learner", DAY, 2 * DAY),
+        );
+        merge(
+            "merge: chesscom, the same account: the later at wins, with the later through (local)",
+            link(EMPTY, "Learner", DAY, 2 * DAY),
+            link(EMPTY, "learner", 0, 5 * DAY),
+        );
+        merge(
+            "merge: chesscom, two accounts: the later at wins with its own through (remote)",
+            link(EMPTY, "learner", 0, 5 * DAY),
+            link(EMPTY, "learner-2", DAY, 2 * DAY),
+        );
+        merge(
+            "merge: chesscom, two accounts: the later at wins with its own through (local)",
+            link(EMPTY, "learner-2", DAY, null),
+            link(EMPTY, "learner", 0, 5 * DAY),
+        );
+        merge(
+            "merge: chesscom, a later unlink of the same account keeps the later through",
+            link(EMPTY, "learner", 0, 5 * DAY),
+            p.withChessCom(link(EMPTY, "learner", 0, DAY), null, at(DAY)),
+        );
+        merge(
+            "merge: chesscom, a later unlink of another account keeps its own through",
+            link(EMPTY, "learner", 0, 5 * DAY),
+            p.withChessCom(link(EMPTY, "learner-2", 0, DAY), null, at(DAY)),
+        );
+        merge(
+            "merge: chesscom, a later unlink beats an older link",
+            link(EMPTY, "learner", 0, DAY),
+            link(EMPTY, null, DAY, null),
+        );
+        merge(
+            "merge: chesscom, equal at keeps local; no through on either side",
+            link(EMPTY, "learner", DAY, null),
+            link(EMPTY, "other", DAY, null),
+        );
+        merge("merge: chesscom on one side only", link(EMPTY, "learner", 0, DAY), early);
     }
 
     // --- Parse ------------------------------------------------------------------------------
@@ -662,10 +1018,51 @@ export function buildVectors(p: Progress = progress): Json {
             );
     }
 
+    {
+        const link = { username: "learner", at: iso(), through: iso(DAY) };
+        parse(
+            "parse: a chesscom link round-trips; the username is trimmed",
+            J({ ...EMPTY, chesscom: { ...link, username: "  learner  ", extra: 1 } }),
+        );
+        parse(
+            "parse: a chesscom link with a blank username reads as unlinked; through may be absent",
+            J({ ...EMPTY, chesscom: { username: "   ", at: iso() } }),
+        );
+        parse(
+            "parse: an unlinked chesscom keeps its trimmed last name; a linked one's last is its name",
+            J({
+                ...EMPTY,
+                chesscom: { username: null, at: iso(), through: iso(DAY), last: " Learner " },
+            }),
+        );
+        parse(
+            "parse: a linked chesscom's last is its username, whatever is stored",
+            J({ ...EMPTY, chesscom: { ...link, last: "someone-else" } }),
+        );
+        for (const [label, chesscom] of [
+            ["null", null],
+            ["a string", "learner"],
+            ["an array", [link]],
+            ["a number username", { ...link, username: 7 }],
+            ["no username", { at: iso(), through: null }],
+            ["no at", { username: "learner", through: null }],
+            ["a non-date at", { ...link, at: "today" }],
+            ["a non-date through", { ...link, through: "never" }],
+            ["a number last", { ...link, last: 3 }],
+        ] as const)
+            parse(`parse: a malformed chesscom (${label}) is dropped`, J({ ...EMPTY, chesscom }));
+    }
+
     // --- Rows -------------------------------------------------------------------------------
     const byKey = (a: { line_key: string }, b: { line_key: string }) =>
         a.line_key < b.line_key ? -1 : a.line_key > b.line_key ? 1 : 0;
-    function rows(name: string, state: ProgressState, lastOpened: unknown, repertoire: unknown) {
+    function rows(
+        name: string,
+        state: ProgressState,
+        lastOpened: unknown,
+        repertoire: unknown,
+        chesscom: unknown = null,
+    ) {
         const rs = Object.entries(state.lines)
             .map(([k, l]) => p.toRow(k, l))
             .sort(byKey);
@@ -676,6 +1073,7 @@ export function buildVectors(p: Progress = progress): Json {
             rows: canon(rs),
             lastOpened: canon(lastOpened ?? null),
             repertoire: canon(repertoire ?? null),
+            chesscom: canon(chesscom ?? null),
         });
     }
     {
@@ -711,6 +1109,13 @@ export function buildVectors(p: Progress = progress): Json {
             s.repertoire,
         );
         rows("rows: no lines, no lastOpened, no repertoire", EMPTY, null, null);
+        const linked = p.withGameHoles(
+            p.withChessCom(p.withLearned(EMPTY, K, at()), "learner", at()),
+            [{ key: K, ...NF3 }],
+            iso(DAY),
+            at(HOUR),
+        );
+        rows("rows: a chesscom link and a hole from a game", linked, null, null, linked.chesscom);
         rows(
             "rows: trouble only (practised, never drilled)",
             p.withPractice(EMPTY, K, { missed: [OO], played: [OO] }, at()),
@@ -720,14 +1125,21 @@ export function buildVectors(p: Progress = progress): Json {
     }
 
     // --- fromRows: malformed rows, one way ---------------------------------------------------
-    const fromRows = (name: string, rs: unknown[], lastOpened: unknown, repertoire: unknown) =>
+    const fromRows = (
+        name: string,
+        rs: unknown[],
+        lastOpened: unknown,
+        repertoire: unknown,
+        chesscom: unknown = null,
+    ) =>
         cases.push({
             name,
             kind: "fromRows",
             rows: canon(rs),
             lastOpened: canon(lastOpened ?? null),
             repertoire: canon(repertoire ?? null),
-            expect: canon(p.fromRows(rs, lastOpened, repertoire)),
+            chesscom: canon(chesscom ?? null),
+            expect: canon(p.fromRows(rs, lastOpened, repertoire, chesscom)),
         });
     {
         const row = p.toRow(K, good);
@@ -798,6 +1210,16 @@ export function buildVectors(p: Progress = progress): Json {
         );
         fromRows("fromRows: an all-off repertoire stays (tombstones)", [], null, {
             vienna: { on: false, at: iso() },
+        });
+        fromRows("fromRows: a chesscom link is kept, the username trimmed", [], null, null, {
+            username: " learner ",
+            at: iso(),
+            through: null,
+        });
+        fromRows("fromRows: a malformed chesscom link is dropped", [], null, null, {
+            username: "learner",
+            at: iso(),
+            through: "never",
         });
     }
 
@@ -953,6 +1375,160 @@ export function buildVectors(p: Progress = progress): Json {
         cont("continuation: no lines", [], [], "e2e4");
     }
 
+    // --- Your games (lib/game-insights.ts) ----------------------------------------------------
+    for (const { name, pgn } of [
+        ...SAMPLE_PGNS,
+        { name: "compact numbering and an unfinished result", pgn: "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 *" },
+        {
+            name: "nested variations and a draw",
+            pgn: "1. d4 (1. e4 e5 (1... c5 2. Nf3) 2. Nf3) 1... Nf6 2. c4 1/2-1/2",
+        },
+        {
+            name: "an escape line, a tag with an escaped quote, ; comments and annotations",
+            pgn: '%evaluated\n[Event "a \\"]\\" b"]\n\n1. e4 ; best by test\ne5 2. Nf3!! Nc6?? 3. Bc4!? Nf6?! 4. O-O-O+ *',
+        },
+        {
+            name: "a bare ellipsis and move numbers stuck to moves",
+            pgn: "1. e4 ... e5 2.Nf3 2...Nc6 0-1",
+        },
+        { name: "headers only", pgn: '[Event "Live Chess"]\n[Result "*"]\n\n*' },
+        { name: "empty", pgn: "" },
+    ])
+        cases.push({ name: `movetext: ${name}`, kind: "movetext", pgn, expect: g.movetext(pgn) });
+
+    for (const code of [
+        "win",
+        "agreed",
+        "repetition",
+        "stalemate",
+        "insufficient",
+        "50move",
+        "timevsinsufficient",
+        "checkmated",
+        "resigned",
+        "timeout",
+        "abandoned",
+        "lose",
+        "",
+    ])
+        cases.push({
+            name: `resultOf: ${code || "(empty)"}`,
+            kind: "resultOf",
+            code,
+            expect: g.resultOf(code),
+        });
+
+    const book = SAMPLE_BOOK;
+    const verdict = (name: string, game: GameInput, b: BookLine[] = book) =>
+        cases.push({
+            name: `verdict: ${name}`,
+            kind: "verdict",
+            book: canon(b),
+            game: canon(game),
+            expect: canon(g.verdict(game, b)),
+        });
+    {
+        const v = (color: Color, moves: string, result: GameResult = "loss") =>
+            sampleGame("https://example.test/game/v", iso(), color, result, moves);
+        verdict("as the other colour: not ours", v("black", "e4 e5 Nf3 Nc6 Bc4 Bc5"));
+        verdict("short of every familyPly: not ours", v("white", "e4 e5 Nf3 Nc6 Nc3 Nf6"));
+        verdict("no moves: not ours", v("white", ""));
+        verdict(
+            "exactly familyPly, then the opponent leaves; a three-way tie takes the first line",
+            v("white", "e4 e5 Nf3 Nc6 Bc4 Be7 d3"),
+        );
+        verdict(
+            "an opponent move covered by a sideline stays in book to the sideline's end",
+            v("white", "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O"),
+        );
+        verdict("the learner leaves the line", v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4"));
+        verdict(
+            "the game ends inside the line (a tie)",
+            v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3", "win"),
+        );
+        verdict(
+            "the line ends first",
+            v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O Bg4 h3", "draw"),
+        );
+        verdict(
+            "a check sign in the game is ignored",
+            v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4+ Nc3"),
+        );
+        verdict(
+            "a check sign in the book is ignored",
+            v("white", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d4 exd4 cxd4 Bb4 Nc3"),
+            book.map((l) =>
+                l.key === "italian-game/pianissimo"
+                    ? { ...l, sans: l.sans.map((san) => (san === "Bb4" ? "Bb4+" : san)) }
+                    : l,
+            ),
+        );
+        verdict("annotations are ignored", v("white", "e4 e5 Nf3! Nc6 Bc4!? Bc5 c3 d6?! d4 exd4"));
+        verdict("a sideline with its own family, reached and left", v("white", "e4 e5 Nf3 d6 Bc4"));
+        verdict("the other white opening", v("white", "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5"));
+        verdict("as Black, the learner leaves", v("black", "e4 c6 d4 d5 e5 c5"));
+        verdict("as Black, the opponent leaves on move 2", v("black", "e4 c6 Nc3 d5"));
+        verdict("as Black, a second main line to its end", v("black", "e4 c6 d4 d5 exd5 cxd5 c4"));
+        verdict("an empty book", v("white", "e4 e5"), []);
+    }
+
+    const verdicts = sampleGames().map((x) => g.verdict(x, book));
+    const summarise = (name: string, vs: GameVerdict[], b: BookLine[] = book) =>
+        cases.push({
+            name: `summarise: ${name}`,
+            kind: "summarise",
+            book: canon(b),
+            verdicts: canon(vs),
+            expect: canon(g.summarise(vs, b)),
+        });
+    const gone: GameVerdict = {
+        id: "https://example.test/game/gone",
+        endTime: iso(),
+        color: "white",
+        result: "loss",
+        slug: "gone-opening",
+        lineKey: "gone-opening/main",
+        leftPly: 4,
+        leftBy: "you",
+        played: "d4",
+        expected: "Bc4",
+    };
+    summarise("the sample games, a repeated game and an opening the book lost", [
+        ...verdicts,
+        verdicts[0]!,
+        gone,
+    ]);
+    summarise("no games", []);
+    summarise(
+        "only games outside the book",
+        verdicts.filter((v) => v.slug === undefined),
+    );
+    summarise(
+        "equal losses and games keep book order",
+        verdicts.filter((v) =>
+            ["https://example.test/game/17", "https://example.test/game/12"].includes(v.id),
+        ),
+    );
+
+    const spots = (name: string, vs: GameVerdict[], since: string | null) =>
+        cases.push({
+            name: `newHoleSpots: ${name}`,
+            kind: "newHoleSpots",
+            book: canon(book),
+            verdicts: canon(vs),
+            since,
+            expect: canon(g.newHoleSpots(vs, book, since)),
+        });
+    {
+        const times = verdicts.map((v) => v.endTime).sort();
+        spots("every game (since null)", verdicts, null);
+        spots("only games after since", verdicts, times[8]!);
+        spots("nothing after the newest game", verdicts, times[times.length - 1]!);
+        const one = verdicts.find((v) => v.id === "https://example.test/game/9")!;
+        spots("a repeated game counts once", [one, one, { ...one }], null);
+        spots("a line the book lost is skipped", [gone, { ...gone, id: `${gone.id}/2` }], null);
+    }
+
     return { version: 1, generatedBy: "scripts/gen-progress-vectors.ts", cases };
 }
 
@@ -965,7 +1541,7 @@ export function rowsProblems(doc: Json, p: Progress = progress): string[] {
         .filter(
             (c) =>
                 JSON.stringify(
-                    canon(p.fromRows(c.rows as unknown[], c.lastOpened, c.repertoire)),
+                    canon(p.fromRows(c.rows as unknown[], c.lastOpened, c.repertoire, c.chesscom)),
                 ) !== JSON.stringify(c.state),
         )
         .map((c) => c.name);
