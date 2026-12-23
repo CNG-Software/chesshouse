@@ -113,7 +113,7 @@ enum AccountStatus: Equatable {
         guard let client else { return Self.disabledMessage }
         let email = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let code = code.filter(\.isNumber)
-        guard (6...8).contains(code.count) else { return "Enter the code from the email." }
+        guard code.count == 6 else { return "Enter the 6-digit code from the email." }
         do {
             let response = try await client.auth.verifyOTP(email: email, token: code, type: .email)
             // The stream reports the new session too; apply it now so the UI doesn't flicker.

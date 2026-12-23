@@ -49,8 +49,9 @@ phone, and in your account if you're signed in.
 ## Signing in
 
 Settings, then Account: enter your email, then the code from the email. For the code to appear,
-the Supabase "Magic Link" and "Confirm signup" email templates must include `{{ .Token }}` (keep
-the link for the website). Your progress merges with the website's, line by line.
+the Supabase "Magic Link" and "Confirm signup" email templates must include `{{ .Token }}`, and
+the project's Email OTP Length must be 6 (the website uses the same code). Your progress merges
+with the website's, line by line.
 
 ## Tests
 

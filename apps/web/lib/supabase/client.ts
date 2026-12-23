@@ -15,8 +15,8 @@ export function getSupabase(): Promise<SupabaseClient> | null {
     client ??= import("@supabase/supabase-js").then(({ createClient }) =>
         createClient(URL!, KEY!, {
             auth: {
-                flowType: "pkce", // the magic link returns a code; /auth/callback exchanges it
-                detectSessionInUrl: false, // only /auth/callback reads the code
+                // Sign-in is an emailed code; nothing comes back through a URL.
+                detectSessionInUrl: false,
                 persistSession: true,
                 autoRefreshToken: true,
             },

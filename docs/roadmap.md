@@ -33,7 +33,7 @@ Review every explanation (start with the lines flagged in the pivot summary), ad
 
 ## Phase C: Accounts
 
-- [x] Optional email-link sign-in (Supabase Auth, PKCE, client-side; pages stay static)
+- [x] Optional sign-in with an emailed 6-digit code, the same on the web and the iPhone (Supabase Auth, client-side; pages stay static)
 - [x] `line_progress` + `learner` tables with RLS; `check-rls` proves own-rows-only on PGlite
 - [x] Local-first sync with a per-line merge on sign-in
 - [ ] Hosted project created, migration pushed, two-device test passed

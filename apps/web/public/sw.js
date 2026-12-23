@@ -9,7 +9,8 @@
 // - /manifest.webmanifest, /icons/*, /pieces/*, /data/openings/*: stale-while-revalidate.
 // - RSC requests (client-side navigation payloads): network only. Offline they fail with a
 //   network error, Next falls back to a full navigation, and that is served from the cache.
-// - Never touched: other methods, other origins (Supabase), /auth/* and /sign-in.
+// - Never touched: other methods, other origins (Supabase), /auth/* (the old sign-in callback)
+//   and /sign-in.
 //
 // Saving a page saves the assets its HTML references and, recursively, the chunks those
 // chunks load lazily (the board, the explore catalog). Install saves the core pages. The

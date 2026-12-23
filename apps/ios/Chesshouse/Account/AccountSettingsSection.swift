@@ -71,7 +71,7 @@ struct AccountSettingsSection: View {
             .disabled(busy || email.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityIdentifier("account-send-code")
         case .code:
-            Text("We sent a code to \(email). Enter it here.")
+            Text("We sent a 6-digit code to \(email). Enter it here.")
                 .foregroundStyle(Color.ch(.foreground))
             TextField("Code", text: $code)
                 .textContentType(.oneTimeCode)
@@ -79,7 +79,7 @@ struct AccountSettingsSection: View {
                 .font(.body.monospacedDigit())
                 .focused($focused)
                 .onChange(of: code) { _, next in
-                    let digits = String(next.filter(\.isNumber).prefix(8))
+                    let digits = String(next.filter(\.isNumber).prefix(6))
                     if digits != next { code = digits }
                 }
                 .frame(minHeight: 44)
@@ -90,7 +90,7 @@ struct AccountSettingsSection: View {
             } label: {
                 buttonLabel("Sign in")
             }
-            .disabled(busy || !(6...8).contains(code.count))
+            .disabled(busy || code.count != 6)
             .accessibilityIdentifier("account-verify")
             Button {
                 Task { await sendCode(again: true) }

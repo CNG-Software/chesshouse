@@ -1,10 +1,10 @@
 # Auth & accounts
 
-Scope: `apps/web/lib/{account,progress-sync}.ts`, `apps/web/lib/supabase/**`, `apps/web/app/{sign-in,auth}/**`, `supabase/**`, `scripts/check-rls.ts`.
+Scope: `apps/web/lib/{account,progress-sync}.ts`, `apps/web/lib/supabase/**`, `apps/web/app/sign-in/**`, `supabase/**`, `scripts/check-rls.ts`.
 
 - **Sign-in is optional (owner's choice).** Guests use the whole site; signing in only adds "your progress on every device". Without the `NEXT_PUBLIC_SUPABASE_*` env vars the site is guest-only and behaves exactly as before accounts. (accounts commit)
-- **Email magic link only, for now.** No passwords to store or reset. Google sign-in is an open question: it needs a Google Cloud OAuth client. (accounts commit)
-- **Auth runs in the browser (PKCE), with no server sessions or middleware,** so every page stays statically generated. `/auth/callback` exchanges the code once (React's dev double-effect shares one attempt). The link must be opened in the browser that asked for it, because the PKCE verifier lives there. (accounts commit)
+- **Email code only: 6 digits, the same on the web and the iPhone (owner's choice).** No passwords to store or reset. It replaced the web's magic link, which only worked in the browser that asked for it (the PKCE verifier lived there) and needed an `/auth/callback` route; a code works anywhere. The Supabase templates carry `{{ .Token }}` only, and the project's Email OTP Length is 6 (`CODE_LENGTH` in `account.ts`, `== 6` in `Account.swift`). Google sign-in is an open question: it needs a Google Cloud OAuth client. (6-digit code commit)
+- **Auth runs in the browser, with no server sessions or middleware,** so every page stays statically generated: `signInWithOtp` sends the code, `verifyOtp` returns the session. (accounts commit; 6-digit code commit)
 - **The Supabase client is imported lazily** (`getSupabase()`), so guests never download it. (accounts commit)
 - **Local-first sync.** localStorage stays what the UI reads. While signed in, each change is pushed (batched after 800ms, retried every 10s and when the browser comes back online). On sign-in, account and browser progress merge per line: the review schedule comes from whichever side drilled the line last, a line learned on either side stays learned, and lines on only one side are kept. Sign-out keeps the browser's copy. (accounts commit)
 - **Gotcha: a shared browser.** If two people sign in one after the other on the same browser, the second account receives the first person's browser progress in the merge. Acceptable for now; revisit if it's reported. (accounts commit)

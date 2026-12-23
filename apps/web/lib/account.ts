@@ -1,7 +1,7 @@
 "use client";
 
-// THE auth module: who is signed in, sign in by email link, sign out. Pages are static, so
-// everything here runs in the browser. Progress sync listens through onUserChange.
+// THE auth module: who is signed in, sign in with an emailed 6-digit code, sign out. Pages are
+// static, so everything here runs in the browser. Progress sync listens through onUserChange.
 import { useSyncExternalStore } from "react";
 import { accountsEnabled, getSupabase } from "./supabase/client";
 
@@ -62,24 +62,58 @@ export function useAccount(): Account {
     );
 }
 
-export async function sendSignInLink(email: string, next: string): Promise<string | null> {
+// The emailed code's length, the same on the iPhone. The Supabase project's Email OTP Length
+// must match.
+export const CODE_LENGTH = 6;
+
+// Emails a one-time code. The first sign-in creates the account. Returns an error message, or
+// null when sent.
+export async function sendSignInCode(email: string): Promise<string | null> {
     const client = await getSupabase();
     if (!client) return "Accounts are not set up on this site.";
-    const redirect = new URL("/auth/callback", window.location.origin);
-    redirect.searchParams.set("next", next);
     const { error } = await client.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: redirect.toString() },
+        email: email.trim(),
+        options: { shouldCreateUser: true },
     });
-    return error ? error.message : null;
+    return error ? messageFor(error) : null;
 }
 
-// Finishes a magic-link sign-in. Returns an error message, or null when signed in.
-export async function completeSignIn(code: string): Promise<string | null> {
+// Checks the code from the email. Returns an error message, or null when signed in (the auth
+// listener above then updates useAccount and starts sync).
+export async function verifySignInCode(email: string, code: string): Promise<string | null> {
     const client = await getSupabase();
     if (!client) return "Accounts are not set up on this site.";
-    const { error } = await client.auth.exchangeCodeForSession(code);
-    return error ? error.message : null;
+    const token = code.replace(/\D/g, "");
+    if (token.length !== CODE_LENGTH) return "Enter the 6-digit code from the email.";
+    const { error } = await client.auth.verifyOtp({ email: email.trim(), token, type: "email" });
+    return error ? messageFor(error) : null;
+}
+
+// Plain sentences instead of SDK errors, in the same words as the iPhone app (Account.swift).
+function messageFor(error: { message: string; code?: string; status?: number }): string {
+    switch (error.code) {
+        case "otp_expired":
+        case "invalid_credentials":
+            return "That code is wrong or has expired. Check the email or send a new code.";
+        case "over_email_send_rate_limit":
+        case "over_request_rate_limit":
+            return "Too many tries. Wait a minute, then try again.";
+        case "validation_failed":
+        case "email_address_invalid":
+            return "Enter a valid email address.";
+        case "signup_disabled":
+        case "otp_disabled":
+        case "email_provider_disabled":
+            return "Sign-in by email isn't available right now.";
+    }
+    if (error.status === 429) return "Too many tries. Wait a minute, then try again.";
+    // supabase-js reports a failed fetch (offline, DNS, CORS) as status 0.
+    if (!error.status) {
+        return typeof navigator !== "undefined" && !navigator.onLine
+            ? "You're offline. Check your connection and try again."
+            : "Couldn't reach the server. Try again in a moment.";
+    }
+    return error.message.trim() || "Something went wrong. Try again.";
 }
 
 export async function signOut(): Promise<void> {
