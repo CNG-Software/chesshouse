@@ -16,7 +16,8 @@
         "prepare": "husky",
         "content": "pnpm --filter @chesshouse/openings build",
         "audit:theory": "tsx scripts/audit-theory.ts",
-        "vectors": "tsx scripts/gen-progress-vectors.ts"
+        "vectors": "tsx scripts/gen-progress-vectors.ts",
+        "clean:cache": "rm -rf .turbo/cache"
     },
     "devDependencies": {
         "@electric-sql/pglite": "^0.6.3",

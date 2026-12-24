@@ -132,7 +132,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
     - `apps/ios/`: `Chesshouse/` (`App/`, `Content/`, `Progress/`, `Board/`, `Screens/`, `Account/`, `Notify/`, `Games/`, `Design/`, `Resources/`), `ChesshouseTests/` (unit tests, run through `Package.swift`; the portable files it compiles are listed there), `ChesshouseUITests/`, `CONTRACT.md`.
     - `scripts/check-*`: the gates (see Checks); `scripts/lib/theme-css.ts` (the CSS parser and colour maths, shared with `export-ios.ts`); `scripts/gen-progress-vectors.ts` (`pnpm vectors` rewrites `fixtures/progress-vectors.json`). `docs/decisions/`: the decision log. `docs/roadmap.md`: the phases.
 - **Env vars**: `.env.example` is the authoritative list (tracked through a `!.env.example` exception to the `.env*` ignore). None need setting by hand; `VERCEL_PROJECT_PRODUCTION_URL` comes from Vercel (and is listed in `turbo.json`'s build `env`, or strict env mode hides it). Add a key there in the same commit that reads it.
-- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. `pnpm check` runs six checks:
+- **Checks** (CI and Husky `pre-push`): `pnpm format:check`, then `pnpm typecheck`, then `pnpm check`, then `pnpm build`. Turbo never prunes its local cache (`.turbo/cache`, one `.next` tarball per build); `pnpm clean:cache` clears it. `pnpm check` runs six checks:
     - **`check-claude-md-size`**
     - **`check-openings`**:
         - all content builds cleanly
