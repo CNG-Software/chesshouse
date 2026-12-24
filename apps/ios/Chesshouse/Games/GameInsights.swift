@@ -20,6 +20,7 @@ struct BookLine: Codable, Equatable, Sendable {
     let familyPly: Int  // 1-based (Line.familyPly): plies from the start that reach the opening
     let sans: [String]  // the line's moves, SAN with + and # stripped
     let ucis: [String]  // the same moves as UCI (for trouble marks)
+    var name: String? = nil  // the line's name, for display only (left out of the JSON when nil)
 }
 
 // One finished game, from the learner's side.
@@ -369,7 +370,8 @@ enum GameInsights {
                 BookLine(
                     key: lineKey(o.slug, l.id), slug: o.slug, opening: o.name, side: o.side,
                     kind: l.kind, familyPly: l.familyPly,
-                    sans: l.steps.map { bareChecks($0.san) }, ucis: l.steps.map(\.uci))
+                    sans: l.steps.map { bareChecks($0.san) }, ucis: l.steps.map(\.uci),
+                    name: l.name)
             }
         }
     }

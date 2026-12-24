@@ -15,6 +15,12 @@
 // absent. Sequences also have the ops chesscom ({username, at}: withChessCom) and gameHoles
 // ({spots, through, at}: withGameHoles); every rows and fromRows case carries `chesscom` (the
 // learner row's column, null when absent: fromRows' 4th argument).
+//
+// Replay (apps/web/lib/game-replay.ts, chess.js through chess.ts): {sans, expect}, where expect is
+// [{uci, placement}] per move (placement: the FEN's first field) or null when a SAN can't be
+// played. replay reads SAN strictly (canonical SAN only, with or without + and #). SANs are
+// written as movetext returns them (no + or #); the null cases include the loose forms strict
+// reading rejects.
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -22,7 +28,8 @@ import type { Line } from "../packages/openings/src/types";
 import * as progress from "../apps/web/lib/progress";
 import * as insights from "../apps/web/lib/game-insights";
 import { continuation, lineWeight, pickLine } from "../apps/web/lib/repertoire-drill";
-import { newGame, trySan } from "../packages/shared/src/chess";
+import { endState, legalUcis, newGame, trySan, tryMove } from "../packages/shared/src/chess";
+import { placement, replay } from "../apps/web/lib/game-replay";
 import type { DrillResult, MoveRef, PracticeResult, ProgressState } from "../apps/web/lib/progress";
 import type {
     BookLine,
@@ -201,6 +208,158 @@ export function sampleGames(): GameInput[] {
         g(18, "black", "loss", "e4 e5 Nf3 Nc6 Bc4"), // as Black: not ours
         g(19, "white", "draw", "d4 d5 c4"), // not ours
     ];
+}
+
+// --- Replay samples (also used by check-progress) --------------------------------------------
+
+// Hand-made games for the replay vectors, by feature. `fails` marks a game that must not replay:
+// its first unplayable SAN is its last one, or the one at index `badAt`.
+export const REPLAY_GAMES: {
+    name: string;
+    group: string;
+    moves: string;
+    fails?: true;
+    badAt?: number;
+}[] = [
+    {
+        group: "castling",
+        name: "O-O for both sides",
+        moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 O-O",
+    },
+    {
+        group: "castling",
+        name: "O-O-O for both sides",
+        moves: "d4 d5 Nc3 Nc6 Bf4 Bf5 Qd2 Qd7 O-O-O O-O-O",
+    },
+    { group: "en passant", name: "en passant by White", moves: "e4 a6 e5 d5 exd6" },
+    { group: "en passant", name: "en passant by Black", moves: "a3 e5 a4 e4 d4 exd3" },
+    ...(["Q", "R", "B", "N"] as const).map((piece) => ({
+        group: "promotion",
+        name: `a capture-promotion to ${piece} by White`,
+        moves: `a4 b5 axb5 a6 bxa6 Bb7 axb7 Nc6 bxa8=${piece}`,
+    })),
+    ...(["Q", "N"] as const).map((piece) => ({
+        group: "promotion",
+        name: `a promotion to ${piece} by White`,
+        moves: `h4 g5 hxg5 h6 gxh6 Nf6 h7 Rg8 h8=${piece}`,
+    })),
+    ...(["R", "B"] as const).map((piece) => ({
+        group: "promotion",
+        name: `a promotion to ${piece} by Black`,
+        moves: `a3 h5 g4 hxg4 h3 gxh3 Nf3 h2 Rg1 h1=${piece}`,
+    })),
+    ...(["Q", "N"] as const).map((piece) => ({
+        group: "promotion",
+        name: `a capture-promotion to ${piece} by Black`,
+        moves: `a3 h5 g4 hxg4 h3 gxh3 Nf3 h2 Rg1 hxg1=${piece}`,
+    })),
+    { group: "disambiguation", name: "by file (Nbd2)", moves: "Nf3 d5 d3 e5 Nbd2" },
+    {
+        group: "disambiguation",
+        name: "by rank (N5e4)",
+        moves: "Nc3 a6 Nf3 a5 Nd4 a4 Nb3 h6 Nc5 h5 N5e4",
+    },
+    {
+        group: "disambiguation",
+        name: "by square (Nb1d2, a third knight from a promotion)",
+        moves:
+            "a4 b5 axb5 a6 bxa6 Bb7 axb7 Nc6 bxa8=N h6 Nb6 h5 Nc4 g6 Na5 g5 Nb3 e6 e3 d6 d4 Nf6 " +
+            "Bd3 Ng8 Ne2 Nf6 Ng3 Ng8 Nf1 Nf6 Nb1d2",
+    },
+    {
+        group: "pin",
+        name: "a pinned knight makes Ne2 need no file (it's the g1 knight)",
+        moves: "e4 e5 Nc3 Bb4 d3 d6 Ne2",
+    },
+    {
+        group: "pin",
+        name: "the pinned knight can't move (Nce2)",
+        moves: "e4 e5 Nc3 Bb4 d3 d6 Nce2",
+        fails: true,
+    },
+    {
+        group: "suffixes",
+        name: "checks and mate written without + and #",
+        moves: "e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7",
+    },
+    {
+        group: "suffixes",
+        name: "a check by a pawn and by a bishop, then the king steps out",
+        moves: "e4 d5 exd5 Qxd5 Nc3 Qe5 Be2 Qxe2 Ngxe2 e6 d4 Bb4 Bd2 Bxc3 Bxc3 Nf6 d5 exd5 Bxf6 gxf6",
+    },
+    {
+        group: "unreadable",
+        name: "an unreadable SAN mid-game, then a good one",
+        moves: "e4 e5 Zz9 Nc6",
+        fails: true,
+        badAt: 2,
+    },
+    ...(
+        [
+            ["a king move too far", "e4 e5 Ke3"],
+            ["no knight reaches f6", "Nf6"],
+            ["an ambiguous SAN (two knights reach d2)", "Nf3 d5 d3 e5 Nd2"],
+            ["a promotion without its piece", "h4 g5 hxg5 h6 gxh6 Nf6 h7 Rg8 h8"],
+            ["castling through check (f1 is attacked)", "g3 b6 Bg2 Ba6 Nf3 e6 e4 Nc6 O-O"],
+            ["castling into check (g1 is attacked)", "e4 e5 f4 Bc5 Nf3 d6 Be2 Nc6 O-O"],
+            ["an over-disambiguated SAN (Nbd2, only one knight reaches d2)", "d4 d5 Nbd2"],
+            ["the null move", "e4 --"],
+            ["castling written with zeros", "e4 e5 Nf3 Nc6 Bc4 Bc5 0-0"],
+            ["a move in UCI", "e2e4"],
+            ["a capture without its x", "e4 e5 Bc4 Nc6 Qh5 Nf6 Qf7"],
+            ["a lowercase piece", "e4 e5 nf3"],
+        ] as const
+    ).map(([name, moves]) => ({ group: "unreadable", name, moves, fails: true as const })),
+];
+
+// Seeded random legal games through chess.ts (mulberry32): uniform, except that a castling,
+// en passant or promotion move, when there is one, is picked more often. Stops at the end of the game or at
+// `plies`. SANs are returned bare (no + or #), as movetext gives them. Memoised: check-progress
+// builds the vectors once per mutant.
+const randomGames = new Map<string, string[]>();
+export function randomGame(seed: number, plies: number): string[] {
+    const key = `${seed}/${plies}`;
+    const known = randomGames.get(key);
+    if (known) return known;
+    let a = seed >>> 0;
+    const rand = () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const game = newGame();
+    const sans: string[] = [];
+    while (sans.length < plies && !endState(game).over) {
+        const fen = game.fen();
+        const moves = legalUcis(fen).map((uci) => {
+            const san = tryMove(newGame(fen), {
+                from: uci.slice(0, 2),
+                to: uci.slice(2, 4),
+                promotion: (uci[4] as "q" | "r" | "b" | "n" | undefined) ?? undefined,
+            })!.san;
+            return { uci, san };
+        });
+        // En passant: a pawn capture (exd6) onto a square that is empty before the move.
+        const ranks = fen
+            .split(" ")[0]!
+            .split("/")
+            .map((r) => r.replace(/\d/g, (n) => ".".repeat(+n)));
+        const empty = (sq: string) => ranks[8 - Number(sq[1])]![sq.charCodeAt(0) - 97] === ".";
+        const special = moves.filter(
+            (m) =>
+                m.san.includes("=") ||
+                m.san.startsWith("O-O") ||
+                (/^[a-h]x/.test(m.san) && empty(m.uci.slice(2, 4))),
+        );
+        const pool = special.length && rand() < 0.6 ? special : moves;
+        const pick = pool[Math.floor(rand() * pool.length)]!;
+        trySan(game, pick.san);
+        sans.push(pick.san.replace(/[+#]/g, ""));
+    }
+    randomGames.set(key, sans);
+    return sans;
 }
 
 export function renderVectors(doc: Json): string {
@@ -1527,6 +1686,38 @@ export function buildVectors(p: Progress = progress, g: Insights = insights): Js
         const one = verdicts.find((v) => v.id === "https://example.test/game/9")!;
         spots("a repeated game counts once", [one, one, { ...one }], null);
         spots("a line the book lost is skipped", [gone, { ...gone, id: `${gone.id}/2` }], null);
+    }
+
+    // --- Replay (lib/game-replay.ts) ----------------------------------------------------------
+    const replayCase = (name: string, sans: string[]) => {
+        const plies = replay(sans);
+        cases.push({
+            name: `replay: ${name}`,
+            kind: "replay",
+            sans,
+            expect: plies && plies.map((x) => ({ uci: x.uci, placement: placement(x.fen) })),
+        });
+    };
+    for (const r of REPLAY_GAMES) {
+        const sans = r.moves.split(" ");
+        const plies = replay(sans);
+        // Guard the samples: a game meant to replay must, in the SANs chess.js itself writes.
+        if (!r.fails && plies?.length !== sans.length)
+            throw new Error(`replay sample "${r.name}" doesn't replay`);
+        if (r.fails && plies) throw new Error(`replay sample "${r.name}" replays`);
+        const bad = r.badAt ?? sans.length - 1;
+        if (r.fails && !replay(sans.slice(0, bad)))
+            throw new Error(`replay sample "${r.name}" fails before its bad move`);
+        const game = newGame();
+        const canonical = sans.map((san) => trySan(game, san)?.san.replace(/[+#]/g, ""));
+        if (!r.fails && canonical.join(" ") !== sans.join(" "))
+            throw new Error(`replay sample "${r.name}" isn't written as chess.js writes it`);
+        replayCase(`${r.group}, ${r.name}`, sans);
+    }
+    for (let i = 0; i < 40; i++) {
+        const seed = 1000 + i;
+        const plies = i < 4 ? 160 : 16 + ((i * 37) % 64);
+        replayCase(`random game ${seed} (${plies} plies at most)`, randomGame(seed, plies));
     }
 
     return { version: 1, generatedBy: "scripts/gen-progress-vectors.ts", cases };

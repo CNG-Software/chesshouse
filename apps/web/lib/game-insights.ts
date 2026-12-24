@@ -22,6 +22,7 @@ export type BookLine = {
     familyPly: number; // 1-based (Line.familyPly): plies from the start that reach the opening
     sans: string[]; // the line's moves, SAN with + and # stripped
     ucis: string[]; // the same moves as UCI (for trouble marks)
+    name?: string; // the line's name, for display; not used by the analysis or the vectors
 };
 
 // One finished game, from the learner's side.

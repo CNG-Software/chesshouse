@@ -20,7 +20,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
 3. **The content is ours or public domain.** Opening names come from `lichess-org/chess-openings` (CC0). Explanations are our own writing. Never paste annotations from books, courses or other sites.
 4. **No GPL code in the shipped app.** That rules out `chessground` and Stockfish/WASM in the client. Check the licence before adding any dependency (`pnpm licenses list`).
 5. **Learner state (progress and the starred repertoire) goes through `apps/web/lib/progress.ts` only.** No other file touches localStorage or FSRS cards. Its account sync lives in `lib/progress-sync.ts`, which only `progress.ts` imports. In the iPhone app the twin is `Progress/ProgressStore.swift` (+ `ProgressRules` and `RepertoireDrill`, sync in `ProgressSync.swift`; `ProgressStats` only reads); `progress.ts`, `lib/repertoire-drill.ts` and `lib/game-insights.ts` stay the reference (Swift twin `Games/GameInsights.swift`), and the Swift tests must reproduce `fixtures/progress-vectors.json` exactly.
-6. **Chess rules are called only from `packages/shared/src/chess.ts`.** Never import chess.js anywhere else. The iPhone app runs no chess rules: the content build precomputes every legal learner move (`legal`) through `chess.ts`.
+6. **Chess rules are called only from `packages/shared/src/chess.ts`.** Never import chess.js anywhere else. The iPhone app never judges a move: the content build precomputes every legal learner move (`legal`) through `chess.ts`. Its one exception is `Games/GameReplay.swift`, which only replays recorded games for the viewer and must match chess.js on the `replay` vectors.
 7. **Every table has row-level security, and the app never uses the service-role key.** A user reads and writes only their own rows; `check-rls` proves it on every `pnpm check`.
 
 ## Stack (authoritative — update here when it changes)
@@ -94,7 +94,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `openings/[slug]/` (overview + lines)
         - `openings/[slug]/[line]/learn/`
         - `openings/[slug]/[line]/drill/`
-        - `review/` (due queue), `review/repertoire/` (repertoire drill: the opponent picks a starred line) and `review/games/` (Your games)
+        - `review/` (due queue), `review/repertoire/` (repertoire drill: the opponent picks a starred line) and `review/games/` (Your games; `review/games/game?id=` replays one on the board)
         - `explore/`
         - `offline/` (what the service worker shows for a page that isn't saved)
         - `sign-in/` (emailed-code sign-in, client-side)
@@ -104,12 +104,12 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - `landing/`: `teaching-board.tsx` (the self-playing hero lesson) and `welcome-back.tsx` (due count and "Continue" for returning visitors).
         - `lesson/`: `learn-view.tsx` (with narration), `drill-view.tsx` (full drills and trouble-spot practice), `drill-page.tsx` (reads `?from=` after mount), `move-list.tsx`, `ply-ticks.tsx`.
         - `openings/`: `repertoire.tsx` (three shelves, filters and "Show more"), `repertoire-panel.tsx` (the learner's starred openings in three slots), `star-button.tsx`, `opening-row.tsx`, `line-list.tsx`.
-        - `review/` (`review-view.tsx`, `repertoire-drill.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `bottom-nav.tsx` (the phone tab bar), `pwa-register.tsx` (registers the worker, saves starred openings offline), `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
+        - `review/` (`review-view.tsx`, `repertoire-drill.tsx`; Your games: `your-games.tsx`, `game-viewer.tsx`, `game-text.tsx`), `explore/` (the catalog loads after first paint), `figurine.tsx`, `site-header.tsx`, `bottom-nav.tsx` (the phone tab bar), `pwa-register.tsx` (registers the worker, saves starred openings offline), `sound-toggle.tsx`, `theme-picker.tsx`, `wordmark.tsx`, and `ui/` (shadcn).
     - `apps/web/lib/`:
         - `progress.ts`: THE progress module. FSRS, storage, `useProgress`, merge rules. `progress-sync.ts`: its private Supabase mirror.
         - `account.ts`: THE auth module (`useAccount`, sign-in code, sign-out). `supabase/client.ts`: the lazy browser client (null when unconfigured).
         - `repertoire-drill.ts`: pure line picking and branch matching for the repertoire drill.
-        - `game-insights.ts`: pure analysis of a learner's games against our lines; `chesscom.ts`: THE only module that calls Chess.com.
+        - `game-insights.ts`: pure analysis of a learner's games against our lines; `game-replay.ts`: a game's SAN into positions (Swift twin `Games/GameReplay.swift`); `chesscom.ts`: THE only module that calls Chess.com.
         - `status.ts`: status wording, per-opening progress.
         - `summaries.ts`: server only, light lesson summaries.
         - `sound.ts`: THE sound module.
@@ -148,7 +148,7 @@ This file is the **single source of truth** for what Chesshouse is, its stack, a
         - the storage round trip
         - junk or unknown-version storage starts fresh
         - repertoire stars and their merge; the repertoire drill's line picking and branch matching
-        - Your games: movetext parsing, verdicts, summaries, holes becoming trouble spots once (`through`), the Chess.com link's merge; mutated copies must fail
+        - Your games: game replay (castling, en passant, promotion, pins), movetext parsing, verdicts, summaries, holes becoming trouble spots once (`through`), the Chess.com link's merge; mutated copies must fail
         - trouble spots: misses add, two clean passes resolve, practice never reschedules, the later `trouble.at` wins a merge (an empty `spots` is a tombstone); 8 mutated copies of the rules must each fail
         - `fixtures/progress-vectors.json` matches what `progress.ts` produces now (stale → run `pnpm vectors`)
     - **`check-themes`**:

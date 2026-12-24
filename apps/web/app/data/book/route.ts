@@ -20,6 +20,7 @@ export function GET() {
             familyPly: l.familyPly,
             sans: l.steps.map((s) => bare(s.san)),
             ucis: l.steps.map((s) => s.uci),
+            name: l.name,
         })),
     );
     return Response.json(book);

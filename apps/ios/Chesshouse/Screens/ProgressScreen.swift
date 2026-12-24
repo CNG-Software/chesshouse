@@ -191,8 +191,8 @@ struct ProgressScreen: View {
 // MARK: - Your games
 
 // "Your games" (Screens/YourGamesView.swift): an invitation to link Chess.com, or the top line of
-// the latest analysis. It never reads Chess.com itself; the games are read when the learner
-// opens "Your games" or refreshes there.
+// the analysis of the cached games. It never reads Chess.com itself; the games are read when the
+// learner opens "Your games" or refreshes there.
 private struct YourGamesSection: View {
     private let store = ProgressStore.shared
     private let model = YourGamesModel.shared
@@ -227,6 +227,8 @@ private struct YourGamesSection: View {
         } header: {
             SectionHeading(title: "Your games")
         }
+        // The cached games, analysed, for the top sentence: no request to Chess.com.
+        .task(id: username) { if let username { model.showCached(username) } }
     }
 
     private func link(_ title: String) -> some View {

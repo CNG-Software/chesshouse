@@ -237,6 +237,8 @@ struct RouteView: View {
             RepertoireDrillView()
         case .yourGames:
             YourGamesView()
+        case .chessComGame(let id):
+            GameReplayView(id: id)
         }
     }
 }

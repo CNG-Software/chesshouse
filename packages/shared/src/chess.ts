@@ -74,9 +74,17 @@ export function endState(game: Chess): GameEnd {
 }
 
 // Plays a move written in SAN ("Nf3", "O-O", "exd5"). Null if illegal in this position.
-export function trySan(game: Chess, san: string): AppliedMove | null {
+// `strict` accepts only canonical SAN (no "0-0", long algebraic, missing "x" or extra
+// disambiguation) and never the null move "--": the game replay uses it, so its Swift twin
+// (Games/GameReplay.swift) only has to match canonical SAN.
+export function trySan(
+    game: Chess,
+    san: string,
+    { strict = false }: { strict?: boolean } = {},
+): AppliedMove | null {
+    if (strict && san.trim() === "--") return null;
     try {
-        const move = game.move(san);
+        const move = game.move(san, { strict });
         return {
             san: move.san,
             uci: `${move.from}${move.to}${move.promotion ?? ""}`,

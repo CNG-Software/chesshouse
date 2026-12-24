@@ -28,6 +28,7 @@ let package = Package(
                 "Content/OpeningSearch.swift",
                 "Content/StarterRepertoire.swift",
                 "Games/GameInsights.swift",
+                "Games/GameReplay.swift",
                 "Notify/Reminders.swift",
                 "Progress/JSONValue.swift",
                 "Progress/ProgressRules.swift",

@@ -84,6 +84,7 @@ export function Board({
     const game = useMemo(() => newGame(fen), [fen]);
     // Arrows are SVG attributes, where var() doesn't resolve, so the highlight is read from CSS.
     const highlight = useThemeColor("--board-highlight") ?? "oklch(0.78 0.11 80)";
+    const reducedMotion = useReducedMotion();
     const arrowColor = (c: ArrowColor) => (c === "Y" ? highlight : FIXED_ARROWS[c]);
     const myLetter = anySide ? game.turn() : orientation === "white" ? "w" : "b";
     const [selected, setSelected] = useState<string | null>(null);
@@ -187,7 +188,7 @@ export function Board({
                     darkSquareNotationStyle: { color: "var(--square-light)" },
                     dropSquareStyle: { boxShadow: `inset 0 0 0 4px ${accent(80)}` },
                     boardStyle: { borderRadius: "4px", overflow: "hidden" },
-                    animationDurationInMs: 180,
+                    animationDurationInMs: reducedMotion ? 0 : 180,
                     allowDrawingArrows: true,
                     arrows: arrows.map((a) => ({
                         startSquare: a.from,
@@ -231,4 +232,17 @@ export function Board({
 
 function pieceCount(fen: string): number {
     return (fen.split(" ")[0]?.match(/[a-zA-Z]/g) ?? []).length;
+}
+
+// Pieces slide 180ms between positions, or jump with prefers-reduced-motion (followed live).
+function useReducedMotion(): boolean {
+    const [reduced, setReduced] = useState(false);
+    useEffect(() => {
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        setReduced(mq.matches);
+        const on = () => setReduced(mq.matches);
+        mq.addEventListener("change", on);
+        return () => mq.removeEventListener("change", on);
+    }, []);
+    return reduced;
 }

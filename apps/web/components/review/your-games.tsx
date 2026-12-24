@@ -2,24 +2,45 @@
 
 // "Your games": the learner links a Chess.com username, and the page reads their recent public
 // games (lib/chesscom.ts), compares them with our lines as SAN text (lib/game-insights.ts) and
-// says, opening by opening, where they leave the line. Holes seen in at least two games become
-// trouble spots (progress.ts addGameHoles), once each: `through` remembers the newest game
-// already counted. The lines come from the static /data/book route, so no lesson data ships in
-// this bundle. Progress is empty on the server and the first render, so everything that depends
-// on the link renders after mount.
+// shows two things: what to work on, opening by opening, and the recent games themselves, each
+// opening in the game viewer (game-viewer.tsx). Holes seen in at least two games become trouble
+// spots (progress.ts addGameHoles), once each: `through` remembers the newest game already
+// counted.
+//
+// Cached first: the games of the last load paint at once, then a quiet refresh runs. The lines
+// come from the static /data/book route, so no lesson data ships in this bundle. Progress is
+// empty on the server and the first render, so everything that depends on the link renders
+// after mount.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Move } from "@/components/figurine";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { checkUser, isChessComError, loadGames } from "@/lib/chesscom";
+import {
+    count,
+    gameHref,
+    loadBook,
+    moveNo,
+    Numbered,
+    resultWords,
+    timeClassWord,
+    whenPlayed,
+    withRating,
+} from "@/components/review/game-text";
+import {
+    cachedGames,
+    checkUser,
+    isChessComError,
+    loadGames,
+    toInput,
+    type GameRecord,
+} from "@/lib/chesscom";
 import {
     newHoleSpots,
     RECENT,
     summarise,
     verdict,
     type BookLine,
-    type GameInput,
     type GameVerdict,
     type Hole,
     type OpeningInsight,
@@ -35,30 +56,35 @@ import {
     type ProgressState,
 } from "@/lib/progress";
 import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/utils";
 
-let bookLoad: Promise<BookLine[]> | null = null;
+// What the page shows for a set of games.
+type Data = {
+    games: GameRecord[]; // newest first
+    verdicts: Map<string, GameVerdict>; // by game id
+    summary: Summary;
+    openings: Map<string, string>; // slug -> the opening's name
+};
 
-function loadBook(): Promise<BookLine[]> {
-    if (!bookLoad) {
-        bookLoad = fetch("/data/book").then((r) => {
-            if (!r.ok) throw new Error(`book: ${r.status}`);
-            return r.json() as Promise<BookLine[]>;
-        });
-        bookLoad.catch(() => (bookLoad = null)); // a failed load can be retried
-    }
-    return bookLoad;
-}
-
-type Analysis =
-    | { status: "loading" }
-    | { status: "error"; message: string }
-    | { status: "empty" }
-    | { status: "done"; summary: Summary; marked: Marked };
+// The refresh's state, shown in one quiet status line above whatever is on the page.
+type Status =
+    | { kind: "loading" }
+    | { kind: "updated"; at: number; marked: Marked }
+    | { kind: "error"; message: string }
+    | { kind: "empty" };
 
 // What adding the holes changed in Review: spots that are new, and spots already there that got
 // another miss. Counted from the trouble spots themselves, since progress.ts decides which holes
 // land (only on lines the learner has studied).
 type Marked = { added: number; again: number };
+
+type Filter = "all" | "losses" | "left";
+const FILTERS: { id: Filter; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "losses", label: "Losses" },
+    { id: "left", label: "Left the line" },
+];
+const PAGE = 20;
 
 export function YourGames() {
     const progress = useProgress();
@@ -137,49 +163,70 @@ function LinkForm() {
     );
 }
 
+function analyseGames(games: GameRecord[], book: BookLine[]): Data {
+    const list = games.map((g) => verdict(toInput(g), book));
+    return {
+        games,
+        verdicts: new Map(list.map((v) => [v.id, v])),
+        summary: summarise(list, book),
+        openings: new Map(book.map((l) => [l.slug, l.opening])),
+    };
+}
+
 function Linked({ username }: { username: string }) {
-    const [analysis, setAnalysis] = useState<Analysis>({ status: "loading" });
+    const [data, setData] = useState<Data | null>(null);
+    const [status, setStatus] = useState<Status>({ kind: "loading" });
     const [confirming, setConfirming] = useState(false);
+    const [filter, setFilter] = useState<Filter>("all");
+    const [opening, setOpening] = useState<string | null>(null);
+    const [shown, setShown] = useState(PAGE);
+    const listHeading = useRef<HTMLHeadingElement>(null);
     // The run in flight. A new run (Refresh) aborts it, and so does unmounting: navigating away,
     // unlinking, or StrictMode's second mount.
     const run = useRef<AbortController | null>(null);
 
-    const analyse = useCallback(async () => {
+    const refresh = useCallback(async () => {
         run.current?.abort();
         const ctrl = (run.current = new AbortController());
         const { signal } = ctrl;
-        setAnalysis({ status: "loading" });
+        setStatus({ kind: "loading" });
         try {
             let book: BookLine[];
             try {
                 book = await loadBook();
             } catch {
                 if (!signal.aborted) {
-                    setAnalysis({
-                        status: "error",
+                    setStatus({
+                        kind: "error",
                         message: "Couldn't load the lessons. Check your connection and try again.",
                     });
                 }
                 return;
             }
+            if (signal.aborted) return;
+            // Paint the last load's games straight away, while Chess.com is asked for new ones.
+            const cached = cachedGames(username);
+            if (cached.length > 0) setData((d) => d ?? analyseGames(cached, book));
+
             const games = await loadGames(username, { signal });
             if (signal.aborted) return;
             if (isChessComError(games)) {
-                setAnalysis({ status: "error", message: games.message });
+                setStatus({ kind: "error", message: games.message });
                 return;
             }
             if (games.length === 0) {
-                setAnalysis({ status: "empty" });
+                setData(null);
+                setStatus({ kind: "empty" });
                 return;
             }
-            const verdicts = games.map((g) => verdict(g, book));
-            const summary = summarise(verdicts, book);
-            const marked = addHoles(username, games, verdicts, book);
-            setAnalysis({ status: "done", summary, marked });
+            const next = analyseGames(games, book);
+            setData(next);
+            const marked = addHoles(username, games, [...next.verdicts.values()], book);
+            setStatus({ kind: "updated", at: Date.now(), marked });
         } catch {
             if (!signal.aborted) {
-                setAnalysis({
-                    status: "error",
+                setStatus({
+                    kind: "error",
                     message: "Something went wrong reading your games. Try again.",
                 });
             }
@@ -187,9 +234,23 @@ function Linked({ username }: { username: string }) {
     }, [username]);
 
     useEffect(() => {
-        void analyse();
+        void refresh();
         return () => run.current?.abort();
-    }, [analyse]);
+    }, [refresh]);
+
+    // "See these 4 games": the list below, filtered to one opening, scrolled into view.
+    function seeOpening(slug: string) {
+        setOpening(slug);
+        setFilter("all");
+        setShown(PAGE);
+        requestAnimationFrame(() => {
+            const h = listHeading.current;
+            if (!h) return;
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            h.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+            h.focus({ preventScroll: true });
+        });
+    }
 
     return (
         <section className="animate-fade-in">
@@ -200,8 +261,8 @@ function Linked({ username }: { username: string }) {
                 <div className="flex gap-2">
                     <Button
                         variant="secondary"
-                        onClick={() => void analyse()}
-                        disabled={analysis.status === "loading"}
+                        onClick={() => void refresh()}
+                        disabled={status.kind === "loading"}
                         className="max-sm:h-11"
                     >
                         Refresh
@@ -244,7 +305,28 @@ function Linked({ username }: { username: string }) {
                     </div>
                 </div>
             )}
-            <AnalysisView analysis={analysis} />
+            <StatusLine status={status} hasData={data !== null} />
+            {data && (
+                <>
+                    <WorkOn data={data} onSee={seeOpening} />
+                    <RecentGames
+                        data={data}
+                        filter={filter}
+                        opening={opening}
+                        shown={shown}
+                        headingRef={listHeading}
+                        onFilter={(f) => {
+                            setFilter(f);
+                            setShown(PAGE);
+                        }}
+                        onClearOpening={() => {
+                            setOpening(null);
+                            setShown(PAGE);
+                        }}
+                        onMore={() => setShown((n) => n + PAGE)}
+                    />
+                </>
+            )}
         </section>
     );
 }
@@ -254,7 +336,7 @@ function Linked({ username }: { username: string }) {
 // those games aren't counted again.
 function addHoles(
     username: string,
-    games: GameInput[],
+    games: GameRecord[],
     verdicts: GameVerdict[],
     book: BookLine[],
 ): Marked {
@@ -280,52 +362,53 @@ function changes(before: ProgressState, after: ProgressState): Marked {
     return { added, again };
 }
 
-// The status line is the live region (it stays mounted, so screen readers hear each change);
-// the openings below it aren't read out all at once.
-function AnalysisView({ analysis }: { analysis: Analysis }) {
-    return (
-        <>
-            <p
-                aria-live="polite"
-                className={
-                    analysis.status === "error"
-                        ? "mt-8 text-destructive"
-                        : "mt-8 text-muted-foreground"
-                }
-            >
-                <Status analysis={analysis} />
-            </p>
-            {analysis.status === "done" && <Insights {...analysis} />}
-        </>
-    );
-}
-
-function Status({ analysis }: { analysis: Analysis }) {
-    switch (analysis.status) {
+// One quiet line for the refresh: it stays mounted as the live region, so screen readers hear
+// each change, and the lists below aren't read out all at once.
+function StatusLine({ status, hasData }: { status: Status; hasData: boolean }) {
+    const now = useNow();
+    let text: React.ReactNode;
+    switch (status.kind) {
         case "loading":
-            return "Reading your games…";
+            text = hasData ? "Checking for new games…" : "Reading your games…";
+            break;
         case "error":
-            return analysis.message;
+            text = hasData ? `Couldn't check for new games. ${status.message}` : status.message;
+            break;
         case "empty":
-            return "No standard games found in your recent months.";
-        case "done":
-            return (
+            text = "No standard games found in your recent months.";
+            break;
+        case "updated": {
+            const minutes = now ? Math.floor((now.getTime() - status.at) / 60_000) : 0;
+            const marked = markedText(status.marked);
+            text = (
                 <>
-                    From your last {count(analysis.summary.total, "standard game")}.
-                    {markedText(analysis.marked) && (
+                    {minutes < 1 ? "Updated just now." : `Updated ${count(minutes, "minute")} ago.`}
+                    {marked && (
                         <>
                             {" "}
                             <Link
                                 href="/review"
                                 className="inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline sm:min-h-0"
                             >
-                                {markedText(analysis.marked)}
+                                {marked}
                             </Link>
                         </>
                     )}
                 </>
             );
+        }
     }
+    return (
+        <p
+            aria-live="polite"
+            className={cn(
+                "mt-6 text-sm",
+                status.kind === "error" && !hasData ? "text-destructive" : "text-muted-foreground",
+            )}
+        >
+            {text}
+        </p>
+    );
 }
 
 // "Added 2 trouble spots to Review." / "Marked 1 trouble spot in Review again."
@@ -338,33 +421,37 @@ function markedText({ added, again }: Marked): string | null {
     return null;
 }
 
-function Insights({ summary }: { summary: Summary }) {
+// --- What to work on ---
+
+function WorkOn({ data, onSee }: { data: Data; onSee: (slug: string) => void }) {
+    const { summary } = data;
     return (
-        <>
+        <section className="mt-8">
+            <h2 className="font-display text-3xl">What to work on</h2>
             {summary.openings.length > 0 ? (
-                <ul className="card-group mt-6 max-w-2xl divide-y divide-border border-y border-border">
+                <ul className="card-group mt-4 max-w-2xl divide-y divide-border border-y border-border">
                     {summary.openings.map((o) => (
-                        <OpeningRow key={o.slug} insight={o} />
+                        <OpeningRow key={o.slug} insight={o} onSee={() => onSee(o.slug)} />
                     ))}
                 </ul>
             ) : (
-                <p className="mt-6 max-w-xl leading-relaxed text-muted-foreground">
+                <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">
                     None of these games reached an opening you can learn here, on the side you
                     played.
                 </p>
             )}
             {summary.outside > 0 && summary.openings.length > 0 && (
-                <p className="mt-6 max-w-xl text-sm text-muted-foreground">
+                <p className="mt-4 max-w-xl text-sm text-muted-foreground">
                     {summary.outside === 1
                         ? "1 game was in an opening Chesshouse doesn't teach yet."
                         : `${summary.outside} games were in openings Chesshouse doesn't teach yet.`}
                 </p>
             )}
-        </>
+        </section>
     );
 }
 
-function OpeningRow({ insight: o }: { insight: OpeningInsight }) {
+function OpeningRow({ insight: o, onSee }: { insight: OpeningInsight; onSee: () => void }) {
     // Does the results sentence cover every game in this opening? Then "of them" in the hole
     // sentence means the same games.
     const all = o.games <= RECENT;
@@ -372,14 +459,14 @@ function OpeningRow({ insight: o }: { insight: OpeningInsight }) {
     const exits = o.opponentExits.slice(0, 2);
     return (
         <li className="py-5 max-sm:px-4">
-            <h2 className="font-display text-2xl leading-tight">
+            <h3 className="font-display text-2xl leading-tight">
                 <Link
                     href={`/openings/${o.slug}`}
                     className="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:underline sm:min-h-0"
                 >
                     {o.opening}
                 </Link>
-            </h2>
+            </h3>
             <p className="mt-2 max-w-[60ch] font-serif text-xl leading-[1.6]">
                 {results(o)}
                 {hole && (
@@ -389,19 +476,24 @@ function OpeningRow({ insight: o }: { insight: OpeningInsight }) {
                     </>
                 )}
             </p>
-            {hole && (
-                <Button asChild size="sm" variant="secondary" className="mt-3 max-sm:h-11">
-                    <Link
-                        href={`/openings/${hole.lineKey}/drill?from=${hole.ply}`}
-                        aria-label={`Practise move ${moveNo(hole.ply)} of the ${o.opening}`}
-                    >
-                        Practise move {moveNo(hole.ply)}
-                    </Link>
-                </Button>
-            )}
             {exits.map((x) => (
                 <ExitLine key={`${x.lineKey}:${x.ply}:${x.playedSan}`} exit={x} />
             ))}
+            <div className="mt-3 flex flex-wrap gap-2">
+                {hole && (
+                    <Button asChild size="sm" variant="secondary" className="max-sm:h-11">
+                        <Link
+                            href={`/openings/${hole.lineKey}/drill?from=${hole.ply}`}
+                            aria-label={`Practise move ${moveNo(hole.ply)} of the ${o.opening}`}
+                        >
+                            Practise move {moveNo(hole.ply)}
+                        </Link>
+                    </Button>
+                )}
+                <Button size="sm" variant="ghost" onClick={onSee} className="max-sm:h-11">
+                    {o.games === 1 ? "See this game" : `See these ${o.games} games`}
+                </Button>
+            </div>
         </li>
     );
 }
@@ -455,18 +547,185 @@ function ExitLine({ exit }: { exit: OpponentExit }) {
     );
 }
 
-// A 0-based ply's move number: ply 0 is White's first move.
-const moveNo = (ply: number) => Math.floor(ply / 2) + 1;
+// --- Recent games ---
 
-// "9.♘f3" or "9...h6", in figurines like every other move on the site.
-function Numbered({ ply, san, className }: { ply: number; san: string; className?: string }) {
+function RecentGames({
+    data,
+    filter,
+    opening,
+    shown,
+    headingRef,
+    onFilter,
+    onClearOpening,
+    onMore,
+}: {
+    data: Data;
+    filter: Filter;
+    opening: string | null;
+    shown: number;
+    headingRef: React.RefObject<HTMLHeadingElement | null>;
+    onFilter: (f: Filter) => void;
+    onClearOpening: () => void;
+    onMore: () => void;
+}) {
+    const now = useNow();
+    const openingName = opening ? (data.openings.get(opening) ?? null) : null;
+    const games = data.games.filter((g) => {
+        const v = data.verdicts.get(g.id);
+        if (opening && v?.slug !== opening) return false;
+        if (filter === "losses") return g.result === "loss";
+        if (filter === "left") return v?.leftBy === "you";
+        return true;
+    });
+
     return (
-        <span className={className ? `whitespace-nowrap ${className}` : "whitespace-nowrap"}>
-            {moveNo(ply)}
-            {ply % 2 === 0 ? "." : "..."}
-            <Move san={san} />
-        </span>
+        <section className="mt-12">
+            <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="scroll-mt-24 font-display text-3xl outline-none"
+            >
+                Recent games
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+                Your last {count(data.games.length, "standard game")}, newest first.
+            </p>
+            <div
+                role="group"
+                aria-label="Filter the games"
+                className="mt-4 flex flex-wrap items-center gap-2"
+            >
+                <div className="inline-flex rounded-lg bg-muted p-1">
+                    {FILTERS.map((f) => (
+                        <button
+                            key={f.id}
+                            type="button"
+                            aria-pressed={filter === f.id}
+                            onClick={() => onFilter(f.id)}
+                            className={cn(
+                                "press min-h-11 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8",
+                                filter === f.id
+                                    ? "bg-secondary text-foreground"
+                                    : "text-muted-foreground hover:text-foreground",
+                            )}
+                        >
+                            {f.label}
+                        </button>
+                    ))}
+                </div>
+                {openingName && (
+                    <button
+                        type="button"
+                        onClick={onClearOpening}
+                        aria-label={`Show every opening, not only the ${openingName}`}
+                        className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
+                    >
+                        {openingName}
+                        <X className="size-3.5 text-muted-foreground" aria-hidden />
+                    </button>
+                )}
+            </div>
+            {games.length === 0 ? (
+                <p className="mt-6 max-w-xl leading-relaxed text-muted-foreground">
+                    {emptyText(filter, openingName)}
+                </p>
+            ) : (
+                <>
+                    <ul className="card-group mt-4 max-w-2xl divide-y divide-border border-y border-border">
+                        {games.slice(0, shown).map((g) => (
+                            <GameRow
+                                key={g.id}
+                                game={g}
+                                v={data.verdicts.get(g.id)}
+                                opening={openingOf(data, g.id)}
+                                now={now}
+                            />
+                        ))}
+                    </ul>
+                    {games.length > shown && (
+                        <Button variant="ghost" onClick={onMore} className="mt-3 max-sm:h-11">
+                            Show more
+                        </Button>
+                    )}
+                </>
+            )}
+        </section>
     );
 }
 
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+function openingOf(data: Data, id: string): string | null {
+    const slug = data.verdicts.get(id)?.slug;
+    return slug ? (data.openings.get(slug) ?? null) : null;
+}
+
+function emptyText(filter: Filter, opening: string | null): string {
+    if (filter === "losses") {
+        return opening
+            ? `No losses in the ${opening} in your recent games.`
+            : "No losses in your recent games.";
+    }
+    if (filter === "left") {
+        return opening
+            ? `You didn't leave the line in the ${opening} in your recent games.`
+            : "You didn't leave the line in your recent games.";
+    }
+    return opening ? `No games in the ${opening} yet.` : "No games yet.";
+}
+
+function GameRow({
+    game: g,
+    v,
+    opening,
+    now,
+}: {
+    game: GameRecord;
+    v: GameVerdict | undefined;
+    opening: string | null;
+    now: Date | null;
+}) {
+    const leftPly = v?.leftPly;
+    return (
+        <li>
+            <Link
+                href={gameHref(g.id)}
+                className="flex min-h-11 items-start gap-4 py-3 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none max-sm:px-4 sm:-mx-3 sm:rounded-md sm:px-3"
+            >
+                <div className="min-w-0 flex-1">
+                    <p>
+                        <span
+                            className={cn(
+                                "font-medium",
+                                g.result === "win" && "text-success",
+                                g.result === "loss" && "text-destructive",
+                            )}
+                        >
+                            {resultWords(g)}
+                        </span>{" "}
+                        <span className="text-muted-foreground">
+                            against {withRating(g.opponent.name, g.opponent.rating)}
+                        </span>
+                    </p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                        {opening ?? "Opening Chesshouse doesn't teach"}
+                    </p>
+                    {leftPly !== undefined && (
+                        <p
+                            className={cn(
+                                "mt-0.5 text-sm",
+                                v?.leftBy === "you" ? "text-foreground" : "text-faint-foreground",
+                            )}
+                        >
+                            {v?.leftBy === "you"
+                                ? `Left the line at move ${moveNo(leftPly)}`
+                                : `Your opponent left the book at move ${moveNo(leftPly)}`}
+                        </p>
+                    )}
+                </div>
+                <div className="shrink-0 text-right text-sm text-muted-foreground tabular-nums">
+                    <p>{timeClassWord(g.timeClass)}</p>
+                    {now && <p className="mt-0.5">{whenPlayed(g.endTime, now)}</p>}
+                </div>
+            </Link>
+        </li>
+    );
+}

@@ -32,11 +32,13 @@ import {
     type ProgressState,
 } from "../apps/web/lib/progress";
 import { continuation, pickLine } from "../apps/web/lib/repertoire-drill";
+import { placement, replay } from "../apps/web/lib/game-replay";
 import { buildAll } from "../packages/openings/src/build";
 import {
     buildVectors,
     renderVectors,
     rowsProblems,
+    REPLAY_GAMES,
     SAMPLE_BOOK,
     SAMPLE_PGNS,
     sampleGame,
@@ -1045,6 +1047,265 @@ const vectors = renderVectors(buildVectors(progress));
         }
     } finally {
         rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+// --- Replay (lib/game-replay.ts): recorded SAN games into positions. ---------------------------
+// game-replay.ts is chess.js itself, so breaking it proves nothing about the vectors. What must
+// be proven is that the "replay" vectors catch a WRONG READER, like a Swift twin that forgets the
+// castling rook. So this file carries its own small SAN reader, written without chess.js: it must
+// reproduce every replay vector, and each deliberately broken copy of it must fail the named
+// test for its feature and no longer reproduce the vectors.
+type Bug = "castling rook" | "en passant pawn" | "promotion piece" | "pins" | "strict SAN";
+type ReplayOut = { uci: string; placement: string }[] | null;
+
+function readGame(sans: string[], bug?: Bug): ReplayOut {
+    const board: (string | null)[] = Array<string | null>(64).fill(null); // a1 = 0, h8 = 63
+    for (let f = 0; f < 8; f++) {
+        board[f] = "RNBQKBNR"[f]!;
+        board[8 + f] = "P";
+        board[48 + f] = "p";
+        board[56 + f] = "rnbqkbnr"[f]!;
+    }
+    const rights = new Set(["K", "Q", "k", "q"]);
+    let white = true;
+    let ep = -1;
+    const name = (i: number) => "abcdefgh"[i % 8]! + String(Math.floor(i / 8) + 1);
+    const at = (b: (string | null)[], f: number, r: number) =>
+        f >= 0 && f < 8 && r >= 0 && r < 8 ? b[r * 8 + f] : undefined;
+    const mine = (p: string | null | undefined, w: boolean) =>
+        typeof p === "string" && (p === p.toUpperCase()) === w;
+    const KNIGHT = [
+        [1, 2],
+        [2, 1],
+        [2, -1],
+        [1, -2],
+        [-1, -2],
+        [-2, -1],
+        [-2, 1],
+        [-1, 2],
+    ];
+    const KING = [
+        [1, 0],
+        [1, 1],
+        [0, 1],
+        [-1, 1],
+        [-1, 0],
+        [-1, -1],
+        [0, -1],
+        [1, -1],
+    ];
+    const ROOK = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+    ];
+    const BISHOP = [
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+    ];
+    // Whether side `w` attacks square t.
+    const attacked = (b: (string | null)[], t: number, w: boolean) => {
+        const tf = t % 8;
+        const tr = Math.floor(t / 8);
+        const is = (p: string | null | undefined, type: string) =>
+            mine(p, w) && p!.toUpperCase() === type;
+        for (const df of [-1, 1]) if (is(at(b, tf + df, tr + (w ? -1 : 1)), "P")) return true;
+        for (const [df, dr] of KNIGHT) if (is(at(b, tf + df!, tr + dr!), "N")) return true;
+        for (const [df, dr] of KING) if (is(at(b, tf + df!, tr + dr!), "K")) return true;
+        for (const [df, dr] of [...ROOK, ...BISHOP]) {
+            for (let f = tf + df!, r = tr + dr!; at(b, f, r) !== undefined; f += df!, r += dr!) {
+                const p = at(b, f, r);
+                if (!p) continue;
+                const type = p.toUpperCase();
+                const straight = df === 0 || dr === 0;
+                if (mine(p, w) && (type === "Q" || type === (straight ? "R" : "B"))) return true;
+                break;
+            }
+        }
+        return false;
+    };
+    const inCheck = (b: (string | null)[], w: boolean) => attacked(b, b.indexOf(w ? "K" : "k"), !w);
+    // Whether a knight, bishop, rook, queen or king on `from` moves like itself to `to`.
+    const reaches = (b: (string | null)[], type: string, from: number, to: number) => {
+        const df = (to % 8) - (from % 8);
+        const dr = Math.floor(to / 8) - Math.floor(from / 8);
+        if (type === "N") return KNIGHT.some(([x, y]) => x === df && y === dr);
+        if (type === "K") return Math.max(Math.abs(df), Math.abs(dr)) === 1;
+        const straight = df === 0 || dr === 0;
+        const diagonal = Math.abs(df) === Math.abs(dr);
+        if (!(type === "Q" ? straight || diagonal : type === "R" ? straight : diagonal))
+            return false;
+        if (df === 0 && dr === 0) return false;
+        const sf = Math.sign(df);
+        const sr = Math.sign(dr);
+        for (let i = from + sr * 8 + sf; i !== to; i += sr * 8 + sf) if (b[i]) return false;
+        return true;
+    };
+    const out: { uci: string; placement: string }[] = [];
+    for (const raw of sans) {
+        const san = raw.replace(/[+#!?]/g, "");
+        const home = white ? 0 : 56;
+        let uci: string;
+        if (san === "O-O" || san === "O-O-O") {
+            const long = san === "O-O-O";
+            const right = long ? (white ? "Q" : "q") : white ? "K" : "k";
+            const [rook, kingTo, rookTo] = long ? [0, 2, 3] : [7, 6, 5];
+            const between = long ? [1, 2, 3] : [5, 6];
+            if (!rights.has(right) || between.some((f) => board[home + f])) return null;
+            if ([4, kingTo, rookTo].some((f) => attacked(board, home + f, !white))) return null;
+            board[home + kingTo] = board[home + 4]!;
+            board[home + 4] = null;
+            if (bug !== "castling rook") {
+                board[home + rookTo] = board[home + rook]!;
+                board[home + rook] = null;
+            }
+            uci = name(home + 4) + name(home + kingTo);
+            ep = -1;
+        } else {
+            const m = /^([NBRQK])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=([NBRQ]))?$/.exec(san);
+            if (!m) return null;
+            const type = m[1] ?? "P";
+            const to = m[5]!.charCodeAt(0) - 97 + (Number(m[5]![1]) - 1) * 8;
+            const capture = m[4] === "x";
+            const dir = white ? 8 : -8;
+            const target = board[to];
+            if (mine(target, white)) return null;
+            // Every piece of this type that can make the move, then the one the SAN names. SAN
+            // is read strictly: its disambiguation must be exactly the one needed.
+            const legal: number[] = [];
+            for (let from = 0; from < 64; from++) {
+                const p = board[from];
+                if (!mine(p, white) || p!.toUpperCase() !== type) continue;
+                let ok: boolean;
+                if (type === "P") {
+                    const fileStep = Math.abs((to % 8) - (from % 8));
+                    if (capture)
+                        ok =
+                            fileStep === 1 &&
+                            to - from - dir === (to % 8) - (from % 8) &&
+                            (target != null || to === ep);
+                    else {
+                        const twoFrom = white ? 8 : 48;
+                        ok =
+                            fileStep === 0 &&
+                            !target &&
+                            (to - from === dir ||
+                                (to - from === 2 * dir &&
+                                    Math.floor(from / 8) === twoFrom / 8 &&
+                                    !board[from + dir]));
+                    }
+                } else ok = capture === (target != null) && reaches(board, type, from, to);
+                if (!ok) continue;
+                if (bug !== "pins" || type === "K") {
+                    const next = [...board];
+                    next[to] = next[from]!;
+                    next[from] = null;
+                    if (type === "P" && to === ep) next[to - dir] = null;
+                    if (inCheck(next, white)) continue;
+                }
+                legal.push(from);
+            }
+            const found = legal.filter(
+                (f) => (!m[2] || name(f)[0] === m[2]) && (!m[3] || name(f)[1] === m[3]),
+            );
+            if (found.length !== 1) return null;
+            const from = found[0]!;
+            if (bug === "strict SAN") {
+                // a loose reader: any disambiguation that names the piece is accepted
+            } else if (type === "P") {
+                if (m[3] || (capture ? !m[2] : m[2])) return null;
+            } else {
+                const others = legal.filter((f) => f !== from);
+                const sameFile = others.some((f) => f % 8 === from % 8);
+                const sameRank = others.some((f) => Math.floor(f / 8) === Math.floor(from / 8));
+                const needFile = others.length > 0 && (!sameFile || sameRank);
+                const needRank = others.length > 0 && sameFile;
+                if (Boolean(m[2]) !== needFile || Boolean(m[3]) !== needRank) return null;
+            }
+            const last = Math.floor(to / 8) === (white ? 7 : 0);
+            if ((type === "P" && last) !== (m[6] !== undefined)) return null;
+            let piece = board[from]!;
+            if (m[6]) {
+                const promo = bug === "promotion piece" ? "Q" : m[6];
+                piece = white ? promo : promo.toLowerCase();
+            }
+            if (type === "P" && to === ep && bug !== "en passant pawn") board[to - dir] = null;
+            board[to] = piece;
+            board[from] = null;
+            ep = type === "P" && Math.abs(to - from) === 16 ? from + dir : -1;
+            if (type === "K") for (const r of white ? ["K", "Q"] : ["k", "q"]) rights.delete(r);
+            uci = name(from) + name(to) + (m[6]?.toLowerCase() ?? "");
+        }
+        for (const [corner, right] of [
+            [0, "Q"],
+            [7, "K"],
+            [56, "q"],
+            [63, "k"],
+        ] as const)
+            if (!mine(board[corner], corner < 8) || board[corner]!.toUpperCase() !== "R")
+                rights.delete(right);
+        white = !white;
+        const ranks: string[] = [];
+        for (let r = 7; r >= 0; r--) {
+            let row = "";
+            for (let f = 0; f < 8; f++) row += board[r * 8 + f] ?? "1";
+            ranks.push(row.replace(/1+/g, (ones) => String(ones.length)));
+        }
+        out.push({ uci, placement: ranks.join("/") });
+    }
+    return out;
+}
+
+{
+    // game-replay.ts itself.
+    const plies = replay(["e4", "e5", "Nf3"]);
+    say(
+        plies?.map((x) => x.uci).join() === "e2e4,e7e5,g1f3" &&
+            plies[2]?.san === "Nf3" &&
+            placement(plies[2]!.fen) === "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R" &&
+            replay(["e4", "e5", "Zz9", "Nc6"]) === null &&
+            replay([])?.length === 0,
+        "replay: game-replay.ts plays SANs into positions and gives null on a bad one",
+    );
+    type ReplayCase = { name: string; kind: string; sans: string[]; expect: ReplayOut };
+    const cases = (JSON.parse(vectors) as { cases: ReplayCase[] }).cases.filter(
+        (c) => c.kind === "replay",
+    );
+    const groups = [...new Set(REPLAY_GAMES.map((r) => r.group)), "random game"];
+    const suite = (bug?: Bug): Result[] =>
+        groups.map((group) => {
+            const mine = cases.filter((c) => c.name.startsWith(`replay: ${group}`));
+            const ok =
+                mine.length > 0 &&
+                mine.every(
+                    (c) => JSON.stringify(readGame(c.sans, bug)) === JSON.stringify(c.expect),
+                );
+            return [ok, `replay: an independent reader reproduces the ${group} vectors`];
+        });
+    for (const [ok, msg] of suite()) say(ok, msg);
+    say(
+        cases.length === REPLAY_GAMES.length + 40 && cases.some((c) => c.expect === null),
+        `replay: ${cases.length} vectors, unreadable games included`,
+    );
+    const bugs: { bug: Bug; group: string }[] = [
+        { bug: "castling rook", group: "castling" },
+        { bug: "en passant pawn", group: "en passant" },
+        { bug: "promotion piece", group: "promotion" },
+        { bug: "pins", group: "pin" },
+        { bug: "strict SAN", group: "unreadable" },
+    ];
+    for (const { bug, group } of bugs) {
+        const results = suite(bug);
+        const hit = results.find(([, msg]) => msg.endsWith(`the ${group} vectors`));
+        say(hit !== undefined && !hit[0], `breaking the reader's ${bug} is caught (${group})`);
+        say(
+            cases.some((c) => JSON.stringify(readGame(c.sans, bug)) !== JSON.stringify(c.expect)),
+            `breaking the reader's ${bug} no longer matches the parity vectors`,
+        );
     }
 }
 

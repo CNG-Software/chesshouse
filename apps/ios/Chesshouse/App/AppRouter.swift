@@ -15,6 +15,7 @@ enum Route: Hashable {
     case reviewSession([String])  // the due queue, frozen when the review starts
     case repertoireDrill  // rounds over the starred openings' lines
     case yourGames  // "Your games": the learner's Chess.com games against our lines
+    case chessComGame(String)  // one of those games on the board, by its id (the game URL)
 }
 
 @MainActor @Observable final class Navigator {

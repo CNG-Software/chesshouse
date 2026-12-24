@@ -1,7 +1,8 @@
 // The lessons, decoded from Resources/Generated/openings.json: the content build's app JSON
 // (packages/openings/src/build.ts), the same shapes as packages/openings/src/types.ts plus
-// `legal` on every learner step. The app runs no chess rules: every legal move the learner can
-// try at a lesson position was computed by the build with chess.js (non-negotiable 6).
+// `legal` on every learner step. The app never judges a move: every legal move the learner can
+// try at a lesson position was computed by the build with chess.js (non-negotiable 6). Its one
+// piece of chess-rule code, Games/GameReplay.swift, only replays games already played.
 import Foundation
 
 enum Side: String, Codable, Sendable { case white, black }

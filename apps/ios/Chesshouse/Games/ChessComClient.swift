@@ -5,9 +5,13 @@
 // - Requests are strictly serial (parallel ones can get 429s), across every caller.
 // - A User-Agent names the app and, when one is configured, a contact address, so Chess.com can
 //   reach us before blocking.
-// - Monthly archives are cached with their ETag, so a refresh sends If-None-Match and a 304
-//   reuses the games already read. The cache holds only each month's ETag and the parsed games
-//   (GameInput), never a raw PGN.
+// - Refreshes stay cheap: a finished month is never fetched again while the cache holds what the
+//   window needs from it, and the current month is revalidated with its ETag (a 304 reuses it).
+//
+// The cache (Caches, one file per player) keeps exactly the last loaded window: at most `max`
+// game records, newest first, grouped by month with each month's ETag and whether all its games
+// are kept. Records hold the moves as SAN (for the game viewer and the analysis), never a raw
+// PGN. Nothing here is learner state; the system may clear it and we just read again.
 // The feature is off unless GamesConfig.enabled (docs/decisions/infra-tooling.md).
 import Foundation
 
@@ -28,13 +32,67 @@ enum ChessComError: Error, Equatable, LocalizedError {
     }
 }
 
+// How a game ended, from the losing (or drawing) side's Chess.com result code.
+enum GameEnd: String, Codable, Sendable {
+    case checkmate, resignation, time, abandonment, agreement, repetition, stalemate
+    case insufficient  // insufficient material (also time out against it)
+    case fiftyMove = "fifty-moves"
+    case other
+
+    init(code: String) {
+        switch code {
+        case "checkmated": self = .checkmate
+        case "resigned": self = .resignation
+        case "timeout": self = .time
+        case "abandoned": self = .abandonment
+        case "agreed": self = .agreement
+        case "repetition": self = .repetition
+        case "stalemate": self = .stalemate
+        case "insufficient", "timevsinsufficient": self = .insufficient
+        case "50move": self = .fiftyMove
+        default: self = .other
+        }
+    }
+}
+
+// Chess.com's time classes; anything else (or none) is "other".
+enum TimeClass: String, Codable, Sendable {
+    case bullet, blitz, rapid, daily, other
+}
+
+struct GamePlayer: Codable, Equatable, Sendable {
+    let name: String
+    let rating: Int?
+}
+
+// One finished standard game, from the learner's side (the web's GameRecord).
+struct GameRecord: Codable, Equatable, Sendable, Identifiable {
+    let id: String  // the game's URL, which is also its id
+    let url: String
+    let endTime: String  // ISO-8601, as ISODate writes it
+    let color: Side  // the learner's colour
+    let result: GameResult
+    let how: GameEnd
+    let me: GamePlayer
+    let opponent: GamePlayer
+    let timeClass: TimeClass
+    let sans: [String]  // every move, movetext(pgn)
+
+    // The analysis's input (Games/GameInsights.swift).
+    var input: GameInput {
+        GameInput(id: id, endTime: endTime, color: color, result: result, sans: sans)
+    }
+}
+
 enum ChessComClient {
     static let base = "https://api.chess.com/pub/player"
     // About this many standard games are enough to see the patterns.
     static let defaultMax = 100
-    // Our longest line is under 30 plies and the analysis never looks further, so a game keeps
-    // only its opening (the web's KEEP_PLIES).
-    static let keepPlies = 60
+    // A record keeps at most this many plies (the web's MAX_PLIES), so a freak game can't bloat
+    // the cache.
+    static let maxPlies = 1000
+    // A month counts as finished this many days into the next one: the API can lag 12-24 hours.
+    static let finalAfterDays = 2
 
     // Whether a player exists.
     static func checkUser(_ username: String) async throws -> Bool {
@@ -49,7 +107,7 @@ enum ChessComClient {
 
     // The player's newest standard games (rules "chess", no variants), newest first, at most
     // `max`.
-    static func loadGames(username: String, max: Int = defaultMax) async throws -> [GameInput] {
+    static func loadGames(username: String, max: Int = defaultMax) async throws -> [GameRecord] {
         guard let name = normalized(username) else { throw ChessComError.notFound }
         guard let list = try await get("\(base)/\(name)/games/archives", etag: nil).body,
             let decoded = try? JSONDecoder().decode(Archives.self, from: list)
@@ -58,32 +116,54 @@ enum ChessComClient {
 
         // A missing or unreadable cache file just means reading every month afresh.
         let cache = Cache.load(name)
-        var used = Cache()
-        var games: [GameInput] = []
+        var used: [WindowMonth] = []
+        var games: [GameRecord] = []
         // The list runs oldest first; read the newest months first, one request at a time, and
         // stop as soon as there are enough games.
         for url in archives.reversed() {
-            if games.count >= max { break }
+            let need = max - games.count
+            if need <= 0 { break }
             try Task.checkCancellation()  // the screen went away: stop asking
-            do {
-                let month = try await loadMonth(url, player: name, cached: cache.months[url])
-                used.months[url] = month
-                games += month.games
-            } catch let e as ChessComError {
-                // A missing month shouldn't sink the games already collected.
-                if !games.isEmpty && e != .busy { break }
-                throw e == .notFound ? ChessComError.failed : e
+            let cached = cache.months.first { $0.url == url }
+            let month: WindowMonth
+            if let cached, isFinal(url), cached.complete || cached.games.count >= need {
+                // A finished month doesn't change, and the cache has the games the window needs.
+                month = cached
+            } else {
+                do {
+                    month = try await fetchMonth(
+                        url, player: name, cached: cached?.complete == true ? cached : nil)
+                } catch let e as ChessComError {
+                    // A missing month shouldn't sink the games already collected.
+                    if !games.isEmpty && e != .busy { break }
+                    throw e == .notFound ? ChessComError.failed : e
+                }
             }
+            used.append(month)
+            games += month.games
         }
-        // Keep only the months this read used, so the file can't grow forever.
-        used.save(name)
-        return Array(games.sorted { $0.endTime > $1.endTime }.prefix(max))
+        let window = Cache.window(used, max: max)
+        window.save(name)
+        return window.records
+    }
+
+    // The games from the last load, newest first, for painting before a refresh.
+    static func cachedGames(username: String) -> [GameRecord] {
+        guard let name = normalized(username) else { return [] }
+        return Cache.load(name).records
+    }
+
+    // One game from the last load, by id (the game viewer).
+    static func findGame(username: String, id: String) -> GameRecord? {
+        cachedGames(username: username).first { $0.id == id }
     }
 
     // MARK: - Months
 
-    private static func loadMonth(_ url: String, player: String, cached: CachedMonth?)
-        async throws -> CachedMonth
+    // A month from the API: every standard game of the player's, newest first. With `cached`
+    // (a complete month), If-None-Match makes an unchanged month a 304.
+    private static func fetchMonth(_ url: String, player: String, cached: WindowMonth?)
+        async throws -> WindowMonth
     {
         let res = try await get(url, etag: cached?.etag)
         guard let body = res.body else {
@@ -93,26 +173,57 @@ enum ChessComClient {
         guard let month = try? JSONDecoder().decode(Month.self, from: body) else {
             throw ChessComError.failed
         }
-        return CachedMonth(
-            etag: res.etag, games: (month.games ?? []).compactMap { input($0, player: player) })
+        let games = (month.games ?? []).compactMap { record($0, player: player) }
+            .sorted { $0.endTime > $1.endTime }
+        return WindowMonth(url: url, etag: res.etag, complete: true, games: games)
     }
 
-    // One archive game as the analysis's input, from the learner's side; nil for variants or a
-    // game the player wasn't in.
-    static func input(_ g: Month.Game, player: String) -> GameInput? {
-        guard g.rules == "chess", let url = g.url, let pgn = g.pgn, let end = g.end_time else {
+    // An archive URL ends in /YYYY/MM. It is final once the next month is finalAfterDays old.
+    static func isFinal(_ url: String, now: Date = Date()) -> Bool {
+        let parts = url.split(separator: "/")
+        guard parts.count >= 2, let y = Int(parts[parts.count - 2]), let m = Int(parts.last!)
+        else { return false }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        guard
+            let next = utc.date(
+                from: DateComponents(year: m == 12 ? y + 1 : y, month: m == 12 ? 1 : m + 1, day: 1))
+        else { return false }
+        return now >= next.addingTimeInterval(TimeInterval(finalAfterDays * 86_400))
+    }
+
+    // One archive game as a record from the learner's side; nil for variants, a game the
+    // player wasn't in, or one missing a field.
+    static func record(_ g: Month.Game, player: String) -> GameRecord? {
+        guard g.rules == "chess", let url = g.url, let pgn = g.pgn, let end = g.end_time,
+            let white = g.white, let black = g.black
+        else { return nil }
+        let me = player.lowercased()
+        let (color, mine, theirs): (Side, Month.Player, Month.Player)
+        if white.username?.lowercased() == me {
+            (color, mine, theirs) = (.white, white, black)
+        } else if black.username?.lowercased() == me {
+            (color, mine, theirs) = (.black, black, white)
+        } else {
             return nil
         }
-        let me = player.lowercased()
-        let side: (Side, Month.Player?) =
-            g.white?.username?.lowercased() == me
-            ? (.white, g.white)
-            : g.black?.username?.lowercased() == me ? (.black, g.black) : (.white, nil)
-        guard let code = side.1?.result else { return nil }
-        return GameInput(
-            id: url, endTime: ISODate.string(Date(timeIntervalSince1970: end)), color: side.0,
-            result: GameInsights.resultOf(code),
-            sans: Array(GameInsights.movetext(pgn).prefix(keepPlies)))
+        guard let code = mine.result else { return nil }
+        let result = GameInsights.resultOf(code)
+        // The side that lost (or either side, in a draw) says how it ended.
+        let how = GameEnd(code: (result == .win ? theirs.result : code) ?? "")
+        return GameRecord(
+            id: url, url: url, endTime: ISODate.string(Date(timeIntervalSince1970: end)),
+            color: color, result: result, how: how,
+            me: GamePlayer(name: nonEmpty(mine.username) ?? player, rating: mine.rating),
+            opponent: GamePlayer(
+                name: nonEmpty(theirs.username) ?? "Opponent", rating: theirs.rating),
+            timeClass: g.time_class.flatMap(TimeClass.init(rawValue:)) ?? .other,
+            sans: Array(GameInsights.movetext(pgn).prefix(maxPlies)))
+    }
+
+    private static func nonEmpty(_ s: String?) -> String? {
+        guard let s, !s.isEmpty else { return nil }
+        return s
     }
 
     // MARK: - HTTP
@@ -208,35 +319,71 @@ enum ChessComClient {
             let url: String?
             let pgn: String?
             let rules: String?
+            let time_class: String?
             let end_time: Double?
             let white: Player?
             let black: Player?
         }
         struct Player: Decodable {
             let username: String?
+            let rating: Int?
             let result: String?
         }
     }
 
     // MARK: - Cache
 
-    struct CachedMonth: Codable {
+    // A month's part of the window: its games newest first, and whether they are all of them
+    // (only then is its ETag kept and a 304 trusted).
+    struct WindowMonth: Codable {
+        let url: String
         let etag: String?
-        let games: [GameInput]
+        let complete: Bool
+        let games: [GameRecord]
     }
 
-    // One file per player in Caches (the system may clear it; then we just read again).
     private struct Cache: Codable {
-        var months: [String: CachedMonth] = [:]
+        static let version = 3
+        var version = Cache.version
+        var months: [WindowMonth] = []  // newest first
+
+        var records: [GameRecord] {
+            months.flatMap(\.games).sorted { $0.endTime > $1.endTime }
+        }
+
+        // The months a load used, cut to the newest `max` games: the month that crosses the
+        // limit keeps only its newest games and becomes incomplete.
+        static func window(_ used: [WindowMonth], max: Int) -> Cache {
+            var kept: [WindowMonth] = []
+            var count = 0
+            for m in used {
+                let room = max - count
+                if room <= 0 { break }
+                if m.games.count <= room {
+                    kept.append(m)
+                } else {
+                    kept.append(
+                        WindowMonth(
+                            url: m.url, etag: nil, complete: false,
+                            games: Array(m.games.prefix(room))))
+                }
+                count += kept.last!.games.count
+            }
+            return Cache(months: kept)
+        }
 
         static func url(_ player: String) -> URL? {
             FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
                 .appendingPathComponent("chesscom-\(player).json")
         }
 
+        // Validated on read: an old or unreadable file, or one with a game that has no id or
+        // no moves list, counts as empty.
         static func load(_ player: String) -> Cache {
             guard let url = url(player), let data = try? Data(contentsOf: url),
-                let cache = try? JSONDecoder().decode(Cache.self, from: data)
+                let cache = try? JSONDecoder().decode(Cache.self, from: data),
+                cache.version == version,
+                cache.months.allSatisfy({ m in m.games.allSatisfy { !$0.id.isEmpty } })
             else { return Cache() }
             return cache
         }

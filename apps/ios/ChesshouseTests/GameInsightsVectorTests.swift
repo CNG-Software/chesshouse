@@ -88,6 +88,7 @@ final class GameInsightsVectorTests: XCTestCase {
         XCTAssertEqual(book.count, store.openings.reduce(0) { $0 + $1.lines.count })
         for l in book {
             XCTAssertEqual(l.sans.count, l.ucis.count, l.key)
+            XCTAssertFalse(l.name?.isEmpty ?? true, l.key)
             XCTAssertFalse(l.sans.contains { $0.contains("+") || $0.contains("#") }, l.key)
         }
     }
