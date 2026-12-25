@@ -1,17 +1,23 @@
 "use client";
 
-// "Your games": the learner links a Chess.com username, and the page reads their recent public
-// games (lib/chesscom.ts), compares them with our lines as SAN text (lib/game-insights.ts) and
-// shows two things: what to work on, opening by opening, and the recent games themselves, each
-// opening in the game viewer (game-viewer.tsx). Holes seen in at least two games become trouble
-// spots (progress.ts addGameHoles), once each: `through` remembers the newest game already
-// counted.
+// "Your games": the learner links a Chess.com username, and the page reads their whole public
+// history (lib/chesscom.ts), compares the games with our lines as SAN text
+// (lib/game-insights.ts) and shows two things: what to work on, opening by opening (the newest
+// RECENT_GAMES games), and every game, 20 to a page with filters, each opening in the game
+// viewer (game-viewer.tsx). Holes seen in at least two games become trouble spots (progress.ts
+// addGameHoles), once each: `through` remembers the newest game already counted.
 //
-// Cached first: the games of the last load paint at once, then a quiet refresh runs. The lines
-// come from the static /data/book route, so no lesson data ships in this bundle. Progress is
-// empty on the server and the first render, so everything that depends on the link renders
-// after mount.
-import { useCallback, useEffect, useRef, useState } from "react";
+// Cached first: the cached games paint at once, then the background load reads the months that
+// are new or unfinished, newest first, one request at a time; leaving the page stops it and the
+// next visit resumes from the cache. Each game also gets its Lichess opening name (the deepest
+// named catalog position in its first NAME_PLIES plies, lib/opening-names.ts), lazily: the page
+// on screen first, then the rest in idle time, memoised by game id. The page and the filters
+// live in the address (?page=3&result=losses&color=black&time=blitz&opening=…&lesson=…), read
+// after mount and written with history.replaceState, so Back from a game lands where it left.
+// The lines come from the static /data/book route and the names from /data/catalog, so no lesson
+// or catalog data ships in this bundle. Progress is empty on the server and the first render,
+// so everything that depends on the link renders after mount.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,9 +37,11 @@ import {
     cachedGames,
     checkUser,
     isChessComError,
-    loadGames,
+    loadAllGames,
+    RECENT_GAMES,
     toInput,
     type GameRecord,
+    type TimeClass,
 } from "@/lib/chesscom";
 import {
     newHoleSpots,
@@ -47,6 +55,8 @@ import {
     type OpponentExit,
     type Summary,
 } from "@/lib/game-insights";
+import { replay, type ReplayPly } from "@/lib/game-replay";
+import { familyOf, loadNames, openingOf, type NameMap } from "@/lib/opening-names";
 import {
     addGameHoles,
     linkChessCom,
@@ -58,19 +68,16 @@ import {
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
-// What the page shows for a set of games.
+// What "What to work on" shows: the newest RECENT_GAMES games, analysed.
 type Data = {
-    games: GameRecord[]; // newest first
-    verdicts: Map<string, GameVerdict>; // by game id
     summary: Summary;
-    openings: Map<string, string>; // slug -> the opening's name
 };
 
-// The refresh's state, shown in one quiet status line above whatever is on the page.
+// The load's state, shown in one quiet status line above whatever is on the page.
 type Status =
-    | { kind: "loading" }
-    | { kind: "updated"; at: number; marked: Marked }
-    | { kind: "error"; message: string }
+    | { kind: "loading"; games: number; oldest: string | null }
+    | { kind: "done"; games: number; marked: Marked }
+    | { kind: "error"; message: string; games: number; oldest: string | null }
     | { kind: "empty" };
 
 // What adding the holes changed in Review: spots that are new, and spots already there that got
@@ -78,13 +85,53 @@ type Status =
 // land (only on lines the learner has studied).
 type Marked = { added: number; again: number };
 
-type Filter = "all" | "losses" | "left";
-const FILTERS: { id: Filter; label: string }[] = [
+// The list's page and filters, mirrored in the address.
+type Result = "all" | "wins" | "losses" | "draws" | "left";
+type ColorFilter = "any" | "white" | "black";
+type TimeFilter = "any" | Exclude<TimeClass, "other">;
+type Query = {
+    page: number; // 1-based
+    result: Result;
+    color: ColorFilter;
+    time: TimeFilter;
+    opening: string | null; // a Lichess family ("Sicilian Defense")
+    lesson: string | null; // one of our openings, by slug ("See these 4 games")
+};
+
+const RESULTS: { id: Result; label: string }[] = [
     { id: "all", label: "All" },
+    { id: "wins", label: "Wins" },
     { id: "losses", label: "Losses" },
+    { id: "draws", label: "Draws" },
     { id: "left", label: "Left the line" },
 ];
+const COLORS: { id: ColorFilter; label: string }[] = [
+    { id: "any", label: "Any" },
+    { id: "white", label: "White" },
+    { id: "black", label: "Black" },
+];
+const TIMES: { id: TimeFilter; label: string }[] = [
+    { id: "any", label: "Any" },
+    { id: "bullet", label: "Bullet" },
+    { id: "blitz", label: "Blitz" },
+    { id: "rapid", label: "Rapid" },
+    { id: "daily", label: "Daily" },
+];
 const PAGE = 20;
+// A game's name is the deepest named position in its first NAME_PLIES plies.
+const NAME_PLIES = 36;
+const DEFAULT_QUERY: Query = {
+    page: 1,
+    result: "all",
+    color: "any",
+    time: "any",
+    opening: null,
+    lesson: null,
+};
+
+// The Lichess name of each game, by id (null: no named position). Kept for the session, so the
+// list is named at once when the learner comes back from a game.
+const gameNames = new Map<string, string | null>();
 
 export function YourGames() {
     const progress = useProgress();
@@ -163,24 +210,21 @@ function LinkForm() {
     );
 }
 
-function analyseGames(games: GameRecord[], book: BookLine[]): Data {
-    const list = games.map((g) => verdict(toInput(g), book));
-    return {
-        games,
-        verdicts: new Map(list.map((v) => [v.id, v])),
-        summary: summarise(list, book),
-        openings: new Map(book.map((l) => [l.slug, l.opening])),
-    };
-}
-
 function Linked({ username }: { username: string }) {
-    const [data, setData] = useState<Data | null>(null);
-    const [status, setStatus] = useState<Status>({ kind: "loading" });
+    const [book, setBook] = useState<BookLine[] | null>(null);
+    const [games, setGames] = useState<GameRecord[]>([]);
+    const [status, setStatus] = useState<Status>({ kind: "loading", games: 0, oldest: null });
     const [confirming, setConfirming] = useState(false);
-    const [filter, setFilter] = useState<Filter>("all");
-    const [opening, setOpening] = useState<string | null>(null);
-    const [shown, setShown] = useState(PAGE);
+    // Linked renders only in the browser, after mount (YourGames waits for useNow).
+    const [query, setQuery] = useState<Query>(readQuery);
+    // undefined while loading; null when the catalog couldn't be loaded.
+    const [names, setNames] = useState<NameMap | null | undefined>(undefined);
+    // Bumped whenever more games have been named, to draw them.
+    const [, setNamed] = useState(0);
     const listHeading = useRef<HTMLHeadingElement>(null);
+    // Each game's verdict against the book, by id: the book doesn't change, so a game is only
+    // analysed once however many times the list grows.
+    const verdictCache = useRef(new Map<string, GameVerdict>());
     // The run in flight. A new run (Refresh) aborts it, and so does unmounting: navigating away,
     // unlinking, or StrictMode's second mount.
     const run = useRef<AbortController | null>(null);
@@ -189,45 +233,85 @@ function Linked({ username }: { username: string }) {
         run.current?.abort();
         const ctrl = (run.current = new AbortController());
         const { signal } = ctrl;
-        setStatus({ kind: "loading" });
+        setStatus((s) => ({
+            kind: "loading",
+            games: s.kind === "empty" ? 0 : s.games,
+            oldest: s.kind === "loading" || s.kind === "error" ? s.oldest : null,
+        }));
         try {
-            let book: BookLine[];
+            let lines: BookLine[];
             try {
-                book = await loadBook();
+                lines = await loadBook();
             } catch {
                 if (!signal.aborted) {
                     setStatus({
                         kind: "error",
                         message: "Couldn't load the lessons. Check your connection and try again.",
+                        games: 0,
+                        oldest: null,
                     });
                 }
                 return;
             }
             if (signal.aborted) return;
-            // Paint the last load's games straight away, while Chess.com is asked for new ones.
-            const cached = cachedGames(username);
-            if (cached.length > 0) setData((d) => d ?? analyseGames(cached, book));
-
-            const games = await loadGames(username, { signal });
+            setBook(lines);
+            // Paint the cached games straight away, while Chess.com is asked for the rest.
+            const cached = await cachedGames(username);
             if (signal.aborted) return;
-            if (isChessComError(games)) {
-                setStatus({ kind: "error", message: games.message });
+            if (cached.length > 0) {
+                setGames(cached);
+                // Until the load reports, count what the cache already shows.
+                setStatus((s) =>
+                    s.kind === "loading" && s.games === 0
+                        ? {
+                              kind: "loading",
+                              games: cached.length,
+                              oldest: cached[cached.length - 1]!.endTime.slice(0, 7),
+                          }
+                        : s,
+                );
+            }
+
+            // The holes are added once per run, as soon as the newest RECENT_GAMES are final.
+            let marked: Marked = { added: 0, again: 0 };
+            let holesDone = false;
+            const res = await loadAllGames(username, {
+                signal,
+                onProgress: (p) => {
+                    if (signal.aborted) return;
+                    setGames(p.games);
+                    setStatus({ kind: "loading", games: p.games.length, oldest: p.oldest });
+                    if (!holesDone && p.games.length > 0 && (p.checked >= RECENT_GAMES || p.done)) {
+                        holesDone = true;
+                        const recent = p.games.slice(0, RECENT_GAMES);
+                        const verdicts = recent.map((g) =>
+                            verdictOf(verdictCache.current, g, lines),
+                        );
+                        marked = addHoles(username, recent, verdicts, lines);
+                    }
+                },
+            });
+            if (signal.aborted) return;
+            if (isChessComError(res)) {
+                setStatus((s) => ({
+                    kind: "error",
+                    message: res.message,
+                    games: s.kind === "empty" ? 0 : s.games,
+                    oldest: s.kind === "loading" || s.kind === "error" ? s.oldest : null,
+                }));
                 return;
             }
-            if (games.length === 0) {
-                setData(null);
-                setStatus({ kind: "empty" });
-                return;
-            }
-            const next = analyseGames(games, book);
-            setData(next);
-            const marked = addHoles(username, games, [...next.verdicts.values()], book);
-            setStatus({ kind: "updated", at: Date.now(), marked });
+            setGames(res);
+            setStatus(
+                res.length === 0 ? { kind: "empty" } : { kind: "done", games: res.length, marked },
+            );
         } catch {
             if (!signal.aborted) {
                 setStatus({
                     kind: "error",
                     message: "Something went wrong reading your games. Try again.",
+                    games: 0,
+                    oldest: null,
                 });
             }
         }
@@ -238,17 +322,107 @@ function Linked({ username }: { username: string }) {
         return () => run.current?.abort();
     }, [refresh]);
 
-    // "See these 4 games": the list below, filtered to one opening, scrolled into view.
-    function seeOpening(slug: string) {
-        setOpening(slug);
-        setFilter("all");
-        setShown(PAGE);
+    useEffect(() => {
+        let live = true;
+        loadNames()
+            .then((n) => live && setNames(n))
+            .catch(() => live && setNames(null));
+        return () => {
+            live = false;
+        };
+    }, []);
+
+    // The address follows the page and the filters.
+    useEffect(() => {
+        writeQuery(query);
+    }, [query]);
+
+    const verdicts = useMemo(() => {
+        const map = new Map<string, GameVerdict>();
+        if (book) for (const g of games) map.set(g.id, verdictOf(verdictCache.current, g, book));
+        return map;
+    }, [games, book]);
+
+    const data = useMemo<Data | null>(() => {
+        if (!book || games.length === 0) return null;
+        const recent = games.slice(0, RECENT_GAMES).map((g) => verdicts.get(g.id)!);
+        return { summary: summarise(recent, book) };
+    }, [games, book, verdicts]);
+
+    const openings = useMemo(() => new Map((book ?? []).map((l) => [l.slug, l.opening])), [book]);
+
+    // The games the filters let through, and the page of them on screen.
+    const filtered = games.filter((g) => matches(g, query, verdicts.get(g.id)));
+    const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+    const page = Math.min(Math.max(1, query.page), pages);
+    const onPage = filtered.slice((page - 1) * PAGE, page * PAGE);
+    const pageIds = onPage.map((g) => g.id).join("\n");
+    // Each game's link carries the list's address, for "Back to your games".
+    const listSearch = queryString({ ...query, page });
+
+    // Once everything is loaded, a page past the end is written back as the last page.
+    const done = status.kind === "done";
+    useEffect(() => {
+        if (done && query.page !== page) setQuery((q) => ({ ...q, page }));
+    }, [done, page, query.page]);
+
+    // Naming: the page on screen at once, then everything else in idle time.
+    useEffect(() => {
+        if (!names) return;
+        const visible = new Set(pageIds.split("\n"));
+        const todo = [
+            ...games.filter((g) => visible.has(g.id)),
+            ...games.filter((g) => !visible.has(g.id)),
+        ].filter((g) => !gameNames.has(g.id));
+        if (todo.length === 0) return;
+        let i = 0;
+        for (; i < todo.length && visible.has(todo[i]!.id); i++) {
+            gameNames.set(todo[i]!.id, nameGame(names, todo[i]!));
+        }
+        if (i > 0) setNamed((n) => n + 1);
+        let cancel = () => {};
+        const step = (deadline?: IdleDeadline) => {
+            const until = performance.now() + Math.max(8, deadline?.timeRemaining() ?? 12);
+            let done = 0;
+            while (i < todo.length && (done < 4 || performance.now() < until)) {
+                const g = todo[i++]!;
+                if (!gameNames.has(g.id)) gameNames.set(g.id, nameGame(names, g));
+                done++;
+            }
+            setNamed((n) => n + 1);
+            if (i < todo.length) cancel = idle(step);
+        };
+        if (i < todo.length) cancel = idle(step);
+        return () => cancel();
+    }, [names, games, pageIds]);
+
+    // The Opening filter's choices: the families named so far, most common first.
+    const families = new Map<string, number>();
+    for (const g of games) {
+        const n = gameNames.get(g.id);
+        if (n) families.set(familyOf(n), (families.get(familyOf(n)) ?? 0) + 1);
+    }
+    const familyList = [...families.entries()].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]));
+    const naming = names !== null && games.some((g) => !gameNames.has(g.id));
+
+    // A filter change starts again from the first page.
+    const filter = (change: Partial<Omit<Query, "page">>) =>
+        setQuery((q) => ({ ...q, ...change, page: 1 }));
+
+    function goPage(p: number) {
+        setQuery((q) => ({ ...q, page: Math.min(Math.max(1, p), pages) }));
         requestAnimationFrame(() => {
             const h = listHeading.current;
-            if (!h) return;
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            h.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-            h.focus({ preventScroll: true });
+            if (h && h.getBoundingClientRect().top < 0) scrollTo(h, false);
+        });
+    }
+
+    // "See these 4 games": every game in one of our openings, scrolled into view.
+    function seeOpening(slug: string) {
+        setQuery({ ...DEFAULT_QUERY, lesson: slug });
+        requestAnimationFrame(() => {
+            const h = listHeading.current;
+            if (h) scrollTo(h, true);
         });
     }
 
@@ -305,30 +479,132 @@ function Linked({ username }: { username: string }) {
                     </div>
                 </div>
             )}
-            <StatusLine status={status} hasData={data !== null} />
+            <StatusLine status={status} hasData={games.length > 0} />
             {data && (
                 <>
                     <WorkOn data={data} onSee={seeOpening} />
-                    <RecentGames
-                        data={data}
-                        filter={filter}
-                        opening={opening}
-                        shown={shown}
+                    <AllGames
+                        total={games.length}
+                        filtered={filtered.length}
+                        shown={onPage}
+                        listSearch={listSearch}
+                        page={page}
+                        pages={pages}
+                        query={query}
+                        lessonName={query.lesson ? (openings.get(query.lesson) ?? null) : null}
+                        families={familyList}
+                        naming={naming}
+                        verdicts={verdicts}
+                        openings={openings}
                         headingRef={listHeading}
-                        onFilter={(f) => {
-                            setFilter(f);
-                            setShown(PAGE);
-                        }}
-                        onClearOpening={() => {
-                            setOpening(null);
-                            setShown(PAGE);
-                        }}
-                        onMore={() => setShown((n) => n + PAGE)}
+                        onFilter={filter}
+                        onPage={goPage}
                     />
                 </>
             )}
         </section>
     );
+}
+
+function verdictOf(cache: Map<string, GameVerdict>, g: GameRecord, book: BookLine[]): GameVerdict {
+    let v = cache.get(g.id);
+    if (!v) {
+        v = verdict(toInput(g), book);
+        cache.set(g.id, v);
+    }
+    return v;
+}
+
+// The game's Lichess name: the deepest named position in its first NAME_PLIES plies.
+function nameGame(names: NameMap, g: GameRecord): string | null {
+    try {
+        const plies: ReplayPly[] | null = replay(g.sans.slice(0, NAME_PLIES));
+        return plies ? (openingOf(names, plies, NAME_PLIES)?.name ?? null) : null;
+    } catch {
+        return null;
+    }
+}
+
+function matches(g: GameRecord, q: Query, v: GameVerdict | undefined): boolean {
+    if (q.lesson && v?.slug !== q.lesson) return false;
+    if (q.color !== "any" && g.color !== q.color) return false;
+    if (q.time !== "any" && g.timeClass !== q.time) return false;
+    if (q.opening) {
+        const name = gameNames.get(g.id);
+        if (!name || familyOf(name) !== q.opening) return false;
+    }
+    switch (q.result) {
+        case "wins":
+            return g.result === "win";
+        case "losses":
+            return g.result === "loss";
+        case "draws":
+            return g.result === "draw";
+        case "left":
+            return v?.leftBy === "you";
+        default:
+            return true;
+    }
+}
+
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+// Runs `fn` when the browser is idle (or soon, where requestIdleCallback is missing); returns a
+// canceller.
+function idle(fn: (deadline?: IdleDeadline) => void): () => void {
+    if (typeof window.requestIdleCallback === "function") {
+        const h = window.requestIdleCallback(fn, { timeout: 1000 });
+        return () => window.cancelIdleCallback(h);
+    }
+    const h = window.setTimeout(() => fn(), 30);
+    return () => window.clearTimeout(h);
+}
+
+function scrollTo(el: HTMLElement, focus: boolean) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (focus) el.focus({ preventScroll: true });
+}
+
+// --- the address ---
+
+const pick = <T extends string>(list: { id: T }[], v: string | null, fallback: T): T =>
+    list.find((x) => x.id === v)?.id ?? fallback;
+
+function readQuery(): Query {
+    const p = new URLSearchParams(window.location.search);
+    const page = Number.parseInt(p.get("page") ?? "", 10);
+    const opening = p.get("opening")?.trim().slice(0, 120) || null;
+    const lesson = p.get("lesson");
+    return {
+        page: Number.isFinite(page) && page >= 1 ? page : 1,
+        result: pick(RESULTS, p.get("result"), "all"),
+        color: pick(COLORS, p.get("color"), "any"),
+        time: pick(TIMES, p.get("time"), "any"),
+        opening,
+        lesson: lesson && /^[a-z0-9-]{1,80}$/.test(lesson) ? lesson : null,
+    };
+}
+
+// The list's search string for `q` ("" for the defaults), as the address and the viewer's
+// "Back to your games" carry it.
+function queryString(q: Query): string {
+    const p = new URLSearchParams();
+    if (q.page > 1) p.set("page", String(q.page));
+    if (q.result !== "all") p.set("result", q.result);
+    if (q.color !== "any") p.set("color", q.color);
+    if (q.time !== "any") p.set("time", q.time);
+    if (q.opening) p.set("opening", q.opening);
+    if (q.lesson) p.set("lesson", q.lesson);
+    return p.toString();
+}
+
+function writeQuery(q: Query) {
+    const search = queryString(q);
+    const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
+    if (url !== `${window.location.pathname}${window.location.search}`) {
+        window.history.replaceState(null, "", url);
+    }
 }
 
 // Adds the holes newer than `through` as trouble spots, unless the learner unlinked (or switched)
@@ -362,27 +638,29 @@ function changes(before: ProgressState, after: ProgressState): Marked {
     return { added, again };
 }
 
-// One quiet line for the refresh: it stays mounted as the live region, so screen readers hear
-// each change, and the lists below aren't read out all at once.
+// One quiet line for the load: it stays mounted as the live region, so screen readers hear each
+// change, and the lists below aren't read out all at once.
 function StatusLine({ status, hasData }: { status: Status; hasData: boolean }) {
-    const now = useNow();
     let text: React.ReactNode;
     switch (status.kind) {
         case "loading":
-            text = hasData ? "Checking for new games…" : "Reading your games…";
+            text = loadedText(status.games, status.oldest) ?? "Reading your games…";
             break;
-        case "error":
-            text = hasData ? `Couldn't check for new games. ${status.message}` : status.message;
+        case "error": {
+            const loaded = hasData ? loadedText(status.games, status.oldest) : null;
+            text = loaded ? `${loaded}. ${status.message}` : status.message;
             break;
+        }
         case "empty":
-            text = "No standard games found in your recent months.";
+            text = "No standard games found on Chess.com for this account.";
             break;
-        case "updated": {
-            const minutes = now ? Math.floor((now.getTime() - status.at) / 60_000) : 0;
+        case "done": {
             const marked = markedText(status.marked);
             text = (
                 <>
-                    {minutes < 1 ? "Updated just now." : `Updated ${count(minutes, "minute")} ago.`}
+                    {status.games === 1
+                        ? "Your only game is loaded."
+                        : `All ${thousands(status.games)} games loaded.`}
                     {marked && (
                         <>
                             {" "}
@@ -402,13 +680,32 @@ function StatusLine({ status, hasData }: { status: Status; hasData: boolean }) {
         <p
             aria-live="polite"
             className={cn(
-                "mt-6 text-sm",
+                "mt-6 text-sm tabular-nums",
                 status.kind === "error" && !hasData ? "text-destructive" : "text-muted-foreground",
             )}
         >
             {text}
         </p>
     );
+}
+
+// "Loaded 1,240 games back to March 2022", or null before there are any.
+function loadedText(games: number, oldest: string | null): string | null {
+    if (games === 0 || !oldest) return null;
+    const what = games === 1 ? "1 game" : `${thousands(games)} games`;
+    return `Loaded ${what} back to ${monthName(oldest)}`;
+}
+
+const thousands = (n: number) => n.toLocaleString("en-GB");
+
+// "2022-03" -> "March 2022".
+function monthName(month: string): string {
+    const [y, m] = month.split("-").map(Number);
+    return new Date(Date.UTC(y ?? 2000, (m ?? 1) - 1, 1)).toLocaleDateString("en-GB", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+    });
 }
 
 // "Added 2 trouble spots to Review." / "Marked 1 trouble spot in Review again."
@@ -547,36 +844,47 @@ function ExitLine({ exit }: { exit: OpponentExit }) {
     );
 }
 
-// --- Recent games ---
+// --- All games ---
 
-function RecentGames({
-    data,
-    filter,
-    opening,
+function AllGames({
+    total,
+    filtered,
     shown,
+    page,
+    pages,
+    query,
+    lessonName,
+    families,
+    naming,
+    verdicts,
+    openings,
     headingRef,
+    listSearch,
     onFilter,
-    onClearOpening,
-    onMore,
+    onPage,
 }: {
-    data: Data;
-    filter: Filter;
-    opening: string | null;
-    shown: number;
+    total: number;
+    filtered: number;
+    shown: GameRecord[];
+    page: number;
+    pages: number;
+    query: Query;
+    lessonName: string | null;
+    families: [string, number][]; // most common first
+    naming: boolean; // some games aren't named yet
+    verdicts: Map<string, GameVerdict>;
+    openings: Map<string, string>;
     headingRef: React.RefObject<HTMLHeadingElement | null>;
-    onFilter: (f: Filter) => void;
-    onClearOpening: () => void;
-    onMore: () => void;
+    listSearch: string;
+    onFilter: (change: Partial<Omit<Query, "page">>) => void;
+    onPage: (page: number) => void;
 }) {
     const now = useNow();
-    const openingName = opening ? (data.openings.get(opening) ?? null) : null;
-    const games = data.games.filter((g) => {
-        const v = data.verdicts.get(g.id);
-        if (opening && v?.slug !== opening) return false;
-        if (filter === "losses") return g.result === "loss";
-        if (filter === "left") return v?.leftBy === "you";
-        return true;
-    });
+    // The chosen family stays a choice while the games that carry it are still being named.
+    const choices =
+        query.opening && !families.some(([f]) => f === query.opening)
+            ? [...families, [query.opening, null] as const]
+            : families;
 
     return (
         <section className="mt-12">
@@ -585,67 +893,111 @@ function RecentGames({
                 tabIndex={-1}
                 className="scroll-mt-24 font-display text-3xl outline-none"
             >
-                Recent games
+                All games
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-                Your last {count(data.games.length, "standard game")}, newest first.
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                {filtered === total
+                    ? `${total === 1 ? "1 standard game" : `${thousands(total)} standard games`}, newest first.`
+                    : `${thousands(filtered)} of ${thousands(total)} games, newest first.`}
             </p>
-            <div
-                role="group"
-                aria-label="Filter the games"
-                className="mt-4 flex flex-wrap items-center gap-2"
-            >
-                <div className="inline-flex rounded-lg bg-muted p-1">
-                    {FILTERS.map((f) => (
-                        <button
-                            key={f.id}
-                            type="button"
-                            aria-pressed={filter === f.id}
-                            onClick={() => onFilter(f.id)}
-                            className={cn(
-                                "press min-h-11 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8",
-                                filter === f.id
-                                    ? "bg-secondary text-foreground"
-                                    : "text-muted-foreground hover:text-foreground",
-                            )}
-                        >
-                            {f.label}
-                        </button>
-                    ))}
-                </div>
-                {openingName && (
-                    <button
-                        type="button"
-                        onClick={onClearOpening}
-                        aria-label={`Show every opening, not only the ${openingName}`}
-                        className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
+            <div role="group" aria-label="Filter the games" className="mt-4 grid gap-2">
+                <Segmented
+                    label="Result"
+                    options={RESULTS}
+                    value={query.result}
+                    onChange={(result) => onFilter({ result })}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                    <Segmented
+                        label="Colour"
+                        options={COLORS}
+                        value={query.color}
+                        onChange={(color) => onFilter({ color })}
+                    />
+                    <Segmented
+                        label="Time control"
+                        options={TIMES}
+                        value={query.time}
+                        onChange={(time) => onFilter({ time })}
+                    />
+                    <label htmlFor="opening-filter" className="sr-only">
+                        Opening
+                    </label>
+                    <select
+                        id="opening-filter"
+                        value={query.opening ?? ""}
+                        onChange={(e) => onFilter({ opening: e.target.value || null })}
+                        className="press min-h-11 max-w-full rounded-lg bg-muted px-3 text-sm text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10"
                     >
-                        {openingName}
-                        <X className="size-3.5 text-muted-foreground" aria-hidden />
-                    </button>
-                )}
+                        <option value="">Any opening</option>
+                        {choices.map(([family, n]) => (
+                            <option key={family} value={family}>
+                                {n === null ? family : `${family} (${thousands(n)})`}
+                            </option>
+                        ))}
+                    </select>
+                    {lessonName && (
+                        <button
+                            type="button"
+                            onClick={() => onFilter({ lesson: null })}
+                            aria-label={`Show every opening, not only the ${lessonName}`}
+                            className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
+                        >
+                            {lessonName}
+                            <X className="size-3.5 text-muted-foreground" aria-hidden />
+                        </button>
+                    )}
+                </div>
             </div>
-            {games.length === 0 ? (
+            {shown.length === 0 ? (
                 <p className="mt-6 max-w-xl leading-relaxed text-muted-foreground">
-                    {emptyText(filter, openingName)}
+                    {query.opening && naming
+                        ? `Looking for your games in the ${query.opening}…`
+                        : emptyText(query, lessonName)}
                 </p>
             ) : (
                 <>
                     <ul className="card-group mt-4 max-w-2xl divide-y divide-border border-y border-border">
-                        {games.slice(0, shown).map((g) => (
-                            <GameRow
-                                key={g.id}
-                                game={g}
-                                v={data.verdicts.get(g.id)}
-                                opening={openingOf(data, g.id)}
-                                now={now}
-                            />
-                        ))}
+                        {shown.map((g) => {
+                            const v = verdicts.get(g.id);
+                            const ours = v?.slug ? (openings.get(v.slug) ?? null) : null;
+                            return (
+                                <GameRow
+                                    key={g.id}
+                                    game={g}
+                                    v={v}
+                                    opening={gameNames.get(g.id) ?? ours}
+                                    listSearch={listSearch}
+                                    now={now}
+                                />
+                            );
+                        })}
                     </ul>
-                    {games.length > shown && (
-                        <Button variant="ghost" onClick={onMore} className="mt-3 max-sm:h-11">
-                            Show more
-                        </Button>
+                    {pages > 1 && (
+                        <nav
+                            aria-label="Pages"
+                            className="mt-3 flex max-w-2xl items-center justify-between gap-2"
+                        >
+                            <Button
+                                variant="ghost"
+                                onClick={() => onPage(page - 1)}
+                                disabled={page <= 1}
+                                className="max-sm:h-11"
+                            >
+                                Newer
+                            </Button>
+                            <p className="text-sm text-muted-foreground tabular-nums">
+                                Page {thousands(page)} of {thousands(pages)}
+                            </p>
+                            <Button
+                                variant="ghost"
+                                onClick={() => onPage(page + 1)}
+                                disabled={page >= pages}
+                                className="max-sm:h-11"
+                            >
+                                Older
+                            </Button>
+                        </nav>
                     )}
                 </>
             )}
@@ -653,41 +1005,88 @@ function RecentGames({
     );
 }
 
-function openingOf(data: Data, id: string): string | null {
-    const slug = data.verdicts.get(id)?.slug;
-    return slug ? (data.openings.get(slug) ?? null) : null;
+// A row of toggle buttons for one filter (aria-pressed), on the muted surface.
+function Segmented<T extends string>({
+    label,
+    options,
+    value,
+    onChange,
+}: {
+    label: string;
+    options: { id: T; label: string }[];
+    value: T;
+    onChange: (v: T) => void;
+}) {
+    return (
+        <div
+            role="group"
+            aria-label={label}
+            className="inline-flex flex-wrap rounded-lg bg-muted p-1"
+        >
+            {options.map((o) => (
+                <button
+                    key={o.id}
+                    type="button"
+                    aria-pressed={value === o.id}
+                    onClick={() => onChange(o.id)}
+                    className={cn(
+                        "press min-h-11 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8",
+                        value === o.id
+                            ? "bg-secondary text-foreground"
+                            : "text-muted-foreground hover:text-foreground",
+                    )}
+                >
+                    {o.label}
+                </button>
+            ))}
+        </div>
+    );
 }
 
-function emptyText(filter: Filter, opening: string | null): string {
-    if (filter === "losses") {
-        return opening
-            ? `No losses in the ${opening} in your recent games.`
-            : "No losses in your recent games.";
-    }
-    if (filter === "left") {
-        return opening
-            ? `You didn't leave the line in the ${opening} in your recent games.`
-            : "You didn't leave the line in your recent games.";
-    }
-    return opening ? `No games in the ${opening} yet.` : "No games yet.";
+const RESULT_WORDS: Record<Result, string> = {
+    all: "No games",
+    wins: "No wins",
+    losses: "No losses",
+    draws: "No draws",
+    left: "No games where you left the line",
+};
+const TIME_WORDS: Record<TimeFilter, string> = {
+    any: "",
+    bullet: "in bullet",
+    blitz: "in blitz",
+    rapid: "in rapid",
+    daily: "in daily chess",
+};
+
+// "No losses with Black in blitz yet."
+function emptyText(q: Query, lessonName: string | null): string {
+    const parts = [RESULT_WORDS[q.result]];
+    if (q.color !== "any") parts.push(`with ${q.color === "white" ? "White" : "Black"}`);
+    if (q.time !== "any") parts.push(TIME_WORDS[q.time]);
+    if (q.opening) parts.push(`in the ${q.opening}`);
+    if (lessonName && lessonName !== q.opening) parts.push(`in the ${lessonName}`);
+    return `${parts.join(" ")} yet.`;
 }
 
 function GameRow({
     game: g,
     v,
     opening,
+    listSearch,
     now,
 }: {
     game: GameRecord;
     v: GameVerdict | undefined;
-    opening: string | null;
+    opening: string | null; // the Lichess name, or else our opening's
+    listSearch: string;
     now: Date | null;
 }) {
     const leftPly = v?.leftPly;
+    const name = opening ?? "Opening Chesshouse doesn't teach";
     return (
         <li>
             <Link
-                href={gameHref(g.id)}
+                href={gameHref(g.id, listSearch)}
                 className="flex min-h-11 items-start gap-4 py-3 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none max-sm:px-4 sm:-mx-3 sm:rounded-md sm:px-3"
             >
                 <div className="min-w-0 flex-1">
@@ -705,8 +1104,8 @@ function GameRow({
                             against {withRating(g.opponent.name, g.opponent.rating)}
                         </span>
                     </p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                        {opening ?? "Opening Chesshouse doesn't teach"}
+                    <p className="mt-0.5 truncate text-sm text-muted-foreground" title={name}>
+                        {name}
                     </p>
                     {leftPly !== undefined && (
                         <p

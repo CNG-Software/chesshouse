@@ -35,7 +35,10 @@ import { continuation, pickLine } from "../apps/web/lib/repertoire-drill";
 import { placement, replay } from "../apps/web/lib/game-replay";
 import { buildAll } from "../packages/openings/src/build";
 import {
+    analysis,
     buildVectors,
+    fenAfter,
+    namesMap,
     renderVectors,
     rowsProblems,
     REPLAY_GAMES,
@@ -44,6 +47,7 @@ import {
     sampleGame,
     sampleGames,
     VECTORS_PATH,
+    type Analysis,
 } from "./gen-progress-vectors";
 
 let failed = false;
@@ -1056,8 +1060,17 @@ const vectors = renderVectors(buildVectors(progress));
 // castling rook. So this file carries its own small SAN reader, written without chess.js: it must
 // reproduce every replay vector, and each deliberately broken copy of it must fail the named
 // test for its feature and no longer reproduce the vectors.
-type Bug = "castling rook" | "en passant pawn" | "promotion piece" | "pins" | "strict SAN";
-type ReplayOut = { uci: string; placement: string }[] | null;
+// It also writes each position's `epd` the chess.js way: castling rights, and an en-passant square
+// only when a pawn can legally take there.
+type Bug =
+    | "castling rook"
+    | "en passant pawn"
+    | "en passant square always written"
+    | "castling rights kept after a rook is taken"
+    | "promotion piece"
+    | "pins"
+    | "strict SAN";
+type ReplayOut = { uci: string; placement: string; epd: string }[] | null;
 
 function readGame(sans: string[], bug?: Bug): ReplayOut {
     const board: (string | null)[] = Array<string | null>(64).fill(null); // a1 = 0, h8 = 63
@@ -1145,7 +1158,7 @@ function readGame(sans: string[], bug?: Bug): ReplayOut {
         for (let i = from + sr * 8 + sf; i !== to; i += sr * 8 + sf) if (b[i]) return false;
         return true;
     };
-    const out: { uci: string; placement: string }[] = [];
+    const out: { uci: string; placement: string; epd: string }[] = [];
     for (const raw of sans) {
         const san = raw.replace(/[+#!?]/g, "");
         const home = white ? 0 : 56;
@@ -1165,6 +1178,7 @@ function readGame(sans: string[], bug?: Bug): ReplayOut {
             }
             uci = name(home + 4) + name(home + kingTo);
             ep = -1;
+            for (const r of white ? ["K", "Q"] : ["k", "q"]) rights.delete(r);
         } else {
             const m = /^([NBRQK])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=([NBRQ]))?$/.exec(san);
             if (!m) return null;
@@ -1247,15 +1261,37 @@ function readGame(sans: string[], bug?: Bug): ReplayOut {
             [63, "k"],
         ] as const)
             if (!mine(board[corner], corner < 8) || board[corner]!.toUpperCase() !== "R")
-                rights.delete(right);
+                if (bug !== "castling rights kept after a rook is taken" || !board[corner])
+                    rights.delete(right);
         white = !white;
+        // The en-passant square, written only when a pawn of the side to move can take there
+        // without leaving its own king in check.
+        let epField = "-";
+        if (ep >= 0) {
+            const pushed = ep + (white ? -8 : 8);
+            const pawn = white ? "P" : "p";
+            const can = [-1, 1].some((df) => {
+                const f = (pushed % 8) + df;
+                if (f < 0 || f > 7) return false;
+                const from = pushed + df;
+                if (board[from] !== pawn) return false;
+                const next = [...board];
+                next[ep] = pawn;
+                next[from] = null;
+                next[pushed] = null;
+                return !inCheck(next, white);
+            });
+            if (can || bug === "en passant square always written") epField = name(ep);
+        }
+        const castle = ["K", "Q", "k", "q"].filter((r) => rights.has(r)).join("") || "-";
         const ranks: string[] = [];
         for (let r = 7; r >= 0; r--) {
             let row = "";
             for (let f = 0; f < 8; f++) row += board[r * 8 + f] ?? "1";
             ranks.push(row.replace(/1+/g, (ones) => String(ones.length)));
         }
-        out.push({ uci, placement: ranks.join("/") });
+        const placement = ranks.join("/");
+        out.push({ uci, placement, epd: `${placement} ${white ? "w" : "b"} ${castle} ${epField}` });
     }
     return out;
 }
@@ -1294,6 +1330,8 @@ function readGame(sans: string[], bug?: Bug): ReplayOut {
     const bugs: { bug: Bug; group: string }[] = [
         { bug: "castling rook", group: "castling" },
         { bug: "en passant pawn", group: "en passant" },
+        { bug: "en passant square always written", group: "en passant" },
+        { bug: "castling rights kept after a rook is taken", group: "random game" },
         { bug: "promotion piece", group: "promotion" },
         { bug: "pins", group: "pin" },
         { bug: "strict SAN", group: "unreadable" },
@@ -1306,6 +1344,296 @@ function readGame(sans: string[], bug?: Bug): ReplayOut {
             cases.some((c) => JSON.stringify(readGame(c.sans, bug)) !== JSON.stringify(c.expect)),
             `breaking the reader's ${bug} no longer matches the parity vectors`,
         );
+    }
+}
+
+// --- Cloud evaluations (lib/cloud-eval.ts, move-verdict.ts, opening-names.ts, and
+// game-replay.ts's `line`). The suite reads each vector's INPUT the way the Swift twin does and
+// runs the module on it, so it also runs against mutated copies of the modules below.
+type AnyCase = { name: string; kind: string; [k: string]: unknown };
+const vectorCases = (JSON.parse(vectors) as { cases: AnyCase[] }).cases;
+const ofKind = (kind: string) => vectorCases.filter((c) => c.kind === kind);
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const near = (a: unknown, b: unknown) =>
+    a === null || b === null ? a === b : Math.abs(Number(a) - Number(b)) < 1e-9;
+
+// A drop of EXACTLY `edge` in doubles (best line +b, played line +x, White to move), found by
+// walking x one ulp at a time. Too exact for a parity vector (another platform's exp may land one
+// ulp away), so it is checked here only.
+type VerdictInput = Parameters<Analysis["verdict"]>[0];
+function exactEdge(edge: number): VerdictInput {
+    const chance = (cp: number) => analysis.winChance({ ucis: [], cp }, "white");
+    const buf = new DataView(new ArrayBuffer(8));
+    const step = (x: number, dir: 1 | -1) => {
+        buf.setFloat64(0, x);
+        buf.setBigInt64(0, buf.getBigInt64(0) + BigInt(x >= 0 ? dir : -dir));
+        return buf.getFloat64(0);
+    };
+    for (let b = -800; b <= 800; b += 3) {
+        const best = chance(b);
+        // Bisection for the real x with chance(x) = best - edge, then a walk around it.
+        let lo = -9000;
+        let hi = b;
+        for (let i = 0; i < 200; i++) {
+            const mid = (lo + hi) / 2;
+            if (best - chance(mid) > edge) lo = mid;
+            else hi = mid;
+        }
+        for (const dir of [1, -1] as const) {
+            let x = hi;
+            for (let i = 0; i < 4000; i++, x = step(x, dir)) {
+                if (best - chance(x) === edge) {
+                    const ev = {
+                        depth: 30,
+                        lines: [
+                            { ucis: ["g1f3"], cp: b },
+                            { ucis: ["a2a3"], cp: x },
+                        ],
+                    };
+                    return {
+                        before: ev,
+                        after: null,
+                        playedUci: "a2a3",
+                        mover: "white",
+                        book: false,
+                    };
+                }
+            }
+        }
+    }
+    throw new Error(`no exact drop of ${edge} found`);
+}
+const EDGES = [
+    [0.05, "inaccuracy"],
+    [0.1, "mistake"],
+    [0.15, "blunder"],
+] as const;
+const edgeInputs = EDGES.map(([edge, word]) => [exactEdge(edge), word] as const);
+
+function analysisSuite(a: Analysis): Result[] {
+    const results: Result[] = [];
+    const check = (ok: boolean, msg: string) => results.push([ok, msg]);
+    const lines = ofKind("line");
+    check(
+        lines.length > 0 &&
+            lines.every((c) => {
+                const fen = fenAfter(c.sans as string[]);
+                const ucis = a.normaliseLine(fen, c.ucis as string[]);
+                const sans = ucis && a.line(fen, ucis);
+                return same(ucis && sans ? { ucis, sans } : null, c.expect);
+            }),
+        "line: normaliseLine then line reproduce every line vector",
+    );
+    const verdicts = ofKind("moveVerdict");
+    check(
+        verdicts.length > 0 &&
+            verdicts.every((c) => {
+                const input = c.input as VerdictInput;
+                const expect = c.expect as { verdict: unknown; lost: unknown; chance?: number };
+                const best = input.before?.lines[0];
+                return (
+                    a.verdict(input) === expect.verdict &&
+                    near(a.chanceLost(input), expect.lost) &&
+                    (best
+                        ? near(a.winChance(best, input.mover), expect.chance)
+                        : !("chance" in expect))
+                );
+            }),
+        "moveVerdict: verdict, chanceLost and winChance reproduce every moveVerdict vector",
+    );
+    check(
+        edgeInputs.every(([input, word]) => a.verdict(input) === word),
+        "moveVerdict: a drop of exactly 0.05, 0.10 or 0.15 falls in the worse band",
+    );
+    const texts = ofKind("evalText");
+    check(
+        texts.length > 0 && texts.every((c) => a.evalText(c.line as never) === c.expect),
+        "evalText: reproduces every evalText vector",
+    );
+    const names = namesMap();
+    const openings = ofKind("opening");
+    check(
+        openings.length > 0 &&
+            openings.every((c) => {
+                const plies = replay(c.sans as string[]);
+                return (
+                    plies !== null &&
+                    same(a.openingOf(names, plies, c.upTo as number | undefined), c.expect)
+                );
+            }),
+        "opening: openingOf over the replayed game reproduces every opening vector",
+    );
+    // nameKey is the chess.js EPD, the same key the replay vectors' `epd` carries.
+    const replays = ofKind("replay");
+    check(
+        replays.every((c) => {
+            const plies = replay(c.sans as string[]);
+            const expect = c.expect as { epd: string }[] | null;
+            return expect === null
+                ? plies === null
+                : plies?.every((x, i) => a.nameKey(x.fen) === expect[i]!.epd);
+        }),
+        "opening: nameKey is each replay vector's epd",
+    );
+    return results;
+}
+for (const [ok, msg] of analysisSuite(analysis)) say(ok, msg);
+{
+    const kinds = ["line", "moveVerdict", "evalText", "opening"].map(
+        (k) => `${k} ${ofKind(k).length}`,
+    );
+    say(
+        ofKind("line").some((c) => c.expect === null) &&
+            ofKind("opening").some((c) => c.expect === null) &&
+            ofKind("moveVerdict").some((c) => (c.expect as { verdict: unknown }).verdict === null),
+        `cloud evaluations: ${kinds.join(", ")} vectors, unknown and unplayable cases included`,
+    );
+    // The cloud-eval cache key, the replay key and the catalog's key are one convention.
+    say(
+        ofKind("line")
+            .filter((c) => (c.ucis as string[]).some((u) => /^e[18][ah][18]$/.test(u)))
+            .some((c) => c.expect !== null),
+        "line: Lichess's king-takes-rook castling is among the vectors",
+    );
+}
+
+// Mutants of the cloud-evaluation modules: each must fail its named test, and (except where
+// noted) change the parity vectors, or a Swift twin could break the rule unnoticed.
+{
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const read = (f: string) => readFileSync(join(root, "apps/web/lib", f), "utf8");
+    const sources = {
+        "cloud-eval": read("cloud-eval.ts"),
+        "move-verdict": read("move-verdict.ts"),
+        "opening-names": read("opening-names.ts"),
+    };
+    const dir = join(root, `apps/web/node_modules/.check-progress-eval-${process.pid}`);
+    type EvalMutant = {
+        file: keyof typeof sources;
+        rule: string;
+        find: string;
+        replace: string;
+        test: string;
+        vectorsBlind?: true; // only an exact double can show it: not pinned by the vectors
+    };
+    const mutants: EvalMutant[] = [
+        {
+            file: "cloud-eval",
+            rule: "Lichess castling is normalised",
+            find: "const uci = castling(game.fen(), raw);",
+            replace: "const uci = raw;",
+            test: "line: normaliseLine then line reproduce every line vector",
+        },
+        {
+            file: "move-verdict",
+            rule: "the blunder band starts at 0.15 inclusive",
+            find: "if (lost >= 0.15)",
+            replace: "if (lost > 0.15)",
+            test: "moveVerdict: a drop of exactly 0.05, 0.10 or 0.15 falls in the worse band",
+            vectorsBlind: true,
+        },
+        {
+            file: "move-verdict",
+            rule: "the inaccuracy band starts at 0.05 inclusive",
+            find: "if (lost >= 0.05)",
+            replace: "if (lost > 0.05)",
+            test: "moveVerdict: a drop of exactly 0.05, 0.10 or 0.15 falls in the worse band",
+            vectorsBlind: true,
+        },
+        {
+            file: "move-verdict",
+            rule: "a band edge in the right place",
+            find: "if (lost >= 0.1)",
+            replace: "if (lost >= 0.11)",
+            test: "moveVerdict: verdict, chanceLost and winChance reproduce every moveVerdict vector",
+        },
+        {
+            file: "move-verdict",
+            rule: "the best move is called best",
+            find: 'if (best.ucis[0] === input.playedUci) return "best";',
+            replace: "",
+            test: "moveVerdict: verdict, chanceLost and winChance reproduce every moveVerdict vector",
+        },
+        {
+            file: "move-verdict",
+            rule: "book wins over the evaluations",
+            find: 'if (input.book) return "book";',
+            replace: "",
+            test: "moveVerdict: verdict, chanceLost and winChance reproduce every moveVerdict vector",
+        },
+        {
+            file: "move-verdict",
+            rule: "the played move's own line comes first",
+            find: "if (own) return winChance(own, input.mover);",
+            replace: "",
+            test: "moveVerdict: verdict, chanceLost and winChance reproduce every moveVerdict vector",
+        },
+        {
+            file: "move-verdict",
+            rule: "winChance reads centipawns from the side's view",
+            find: '(side === "white" ? cp : -cp)',
+            replace: '(side === "white" ? -cp : cp)',
+            test: "moveVerdict: verdict, chanceLost and winChance reproduce every moveVerdict vector",
+        },
+        {
+            file: "move-verdict",
+            rule: "winChance gives a mate to its side",
+            find: 'whiteMates === (side === "white")',
+            replace: 'whiteMates !== (side === "white")',
+            test: "moveVerdict: verdict, chanceLost and winChance reproduce every moveVerdict vector",
+        },
+        {
+            file: "move-verdict",
+            rule: "evalText rounds half away from zero",
+            find: "Math.floor(Math.abs(cp) / 10 + 0.5)",
+            replace: "Math.round(Math.abs(cp) / 10 - 0.01)",
+            test: "evalText: reproduces every evalText vector",
+        },
+        {
+            file: "opening-names",
+            rule: "the deepest name wins",
+            find: "for (let ply = Math.min(plies.length, upTo ?? plies.length); ply >= 1; ply--) {",
+            replace:
+                "for (let ply = 1; ply <= Math.min(plies.length, upTo ?? plies.length); ply++) {",
+            test: "opening: openingOf over the replayed game reproduces every opening vector",
+        },
+        {
+            file: "opening-names",
+            rule: "upTo limits the search",
+            find: "Math.min(plies.length, upTo ?? plies.length)",
+            replace: "plies.length",
+            test: "opening: openingOf over the replayed game reproduces every opening vector",
+        },
+        {
+            file: "opening-names",
+            rule: "the key keeps chess.js's en-passant square",
+            find: "return epdOf(fen);",
+            replace: 'return epdOf(fen).replace(/ [a-h][36]$/, " -");',
+            test: "opening: openingOf over the replayed game reproduces every opening vector",
+        },
+    ];
+    mkdirSync(dir, { recursive: true });
+    try {
+        for (const [i, m] of mutants.entries()) {
+            const source = sources[m.file];
+            const broken = source.replace(m.find, m.replace);
+            if (broken === source) {
+                say(false, `mutation "${m.rule}" did not apply`);
+                continue;
+            }
+            const file = join(dir, `${m.file}-${i}.ts`);
+            writeFileSync(file, broken);
+            const a = { ...analysis, ...((await import(file)) as Partial<Analysis>) } as Analysis;
+            const hit = analysisSuite(a).find(([, msg]) => msg === m.test);
+            say(hit !== undefined && !hit[0], `breaking "${m.rule}" is caught`);
+            if (!m.vectorsBlind)
+                say(
+                    renderVectors(buildVectors(progress, insights, a)) !== vectors,
+                    `breaking "${m.rule}" changes the parity vectors`,
+                );
+        }
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
     }
 }
 

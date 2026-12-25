@@ -2,7 +2,7 @@
 // Pure, and the REFERENCE: the iPhone app's Games/GameReplay.swift reproduces it from the
 // "replay" parity vectors (fixtures/progress-vectors.json). Chess rules come only from
 // @chesshouse/shared (non-negotiable 6).
-import { newGame, trySan } from "@chesshouse/shared/chess";
+import { newGame, tryMove, trySan, uciSquares } from "@chesshouse/shared/chess";
 
 export type ReplayPly = {
     san: string; // as played (from movetext: no + # ! ?)
@@ -29,4 +29,25 @@ export function replay(sans: string[]): ReplayPly[] | null {
 // match (the castling and en-passant fields differ between implementations by design).
 export function placement(fen: string): string {
     return fen.split(" ")[0] ?? "";
+}
+
+// A line of standard UCI moves from `fen` as SAN (with check and mate signs, as chess.js writes
+// them), for showing Lichess's evaluation lines; null as soon as one can't be played.
+export function line(fen: string, ucis: string[]): string[] | null {
+    let game: ReturnType<typeof newGame>;
+    try {
+        game = newGame(fen);
+    } catch {
+        return null;
+    }
+    const sans: string[] = [];
+    for (const uci of ucis) {
+        if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+        const { from, to } = uciSquares(uci);
+        const promotion = uci[4] as "q" | "r" | "b" | "n" | undefined;
+        const move = tryMove(game, promotion ? { from, to, promotion } : { from, to });
+        if (!move || move.uci !== uci) return null; // chess.js ignores a stray promotion letter
+        sans.push(move.san);
+    }
+    return sans;
 }

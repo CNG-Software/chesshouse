@@ -4,7 +4,7 @@ The native app's shared interfaces. Teammates build against this file and the le
 
 ## Ground rules
 
-- **No chess rules in Swift, with one exception.** The legality of a learner move is `step.legal.contains(uci)`, where `legal` is computed by the content build with chess.js. The opponent's moves are the line's next step. The board needs only FEN parsing (placing pieces) and UCI square maths, both trivial and allowed. The exception is `Games/GameReplay.swift`: it turns a recorded Chess.com game's SAN into positions for the game viewer, never judges a learner's move, and must reproduce chess.js on the `replay` parity vectors.
+- **No chess rules in Swift, with one exception.** The legality of a learner move is `step.legal.contains(uci)`, where `legal` is computed by the content build with chess.js. The opponent's moves are the line's next step. The board needs only FEN parsing (placing pieces) and UCI square maths, both trivial and allowed. The exception is `Games/GameReplay.swift`: it turns a recorded Chess.com game's SAN into positions for the game viewer, and Lichess's evaluation lines (UCI, castling as king-takes-rook) into standard UCI and SAN, never judges a learner's move, and must reproduce chess.js on the `replay` and `line` parity vectors (including chess.js's en-passant FEN field, written only when a capture is possible).
 - **`ProgressStore` is the only code that reads or writes learner state** (the twin of `apps/web/lib/progress.ts`). `ProgressSync` is private to it.
 - **Colours** come only from `Color.ch(_:)`, `Boards` and `PieceSets` (`Design/Palette.swift`), which read the generated theme. No raw hex in views.
 - **Licences:** only MIT, BSD, Apache-2.0, CC0, CC BY or OFL. No GPL.

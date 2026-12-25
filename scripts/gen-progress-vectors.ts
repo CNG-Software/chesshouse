@@ -20,7 +20,20 @@
 // [{uci, placement}] per move (placement: the FEN's first field) or null when a SAN can't be
 // played. replay reads SAN strictly (canonical SAN only, with or without + and #). SANs are
 // written as movetext returns them (no + or #); the null cases include the loose forms strict
-// reading rejects.
+// reading rejects. Each expect entry also carries `epd`: FEN fields 1-4 as chess.js writes them
+// (castling rights "KQkq" or "-", and the en-passant square only when a pawn can legally take
+// there), which is the key opening names are looked up by.
+//
+// Cloud evaluations (apps/web/lib/cloud-eval.ts, move-verdict.ts, opening-names.ts, and
+// game-replay.ts's `line`), the references for the game viewer's best moves and names:
+// - line ({sans, ucis, expect}): from the position after `sans`, normaliseLine(ucis) (Lichess
+//   castling "e1h1" allowed) then line(); expect {ucis, sans} (SAN with + and #) or null.
+// - moveVerdict ({input: {before, after, playedUci, mover, book}, expect: {verdict, lost,
+//   chance?}}): verdict(input); lost = chanceLost(input) (compare with a 1e-9 tolerance), null
+//   when unknown; chance = winChance(before.lines[0], mover), left out without `before`.
+// - evalText ({line, expect}).
+// - opening ({sans, upTo?, expect: {name, ply} | null}): openingOf over replay(sans), with the
+//   names of the real catalog ({epd: name}, the /data/catalog route and catalog-names.json).
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,8 +41,14 @@ import type { Line } from "../packages/openings/src/types";
 import * as progress from "../apps/web/lib/progress";
 import * as insights from "../apps/web/lib/game-insights";
 import { continuation, lineWeight, pickLine } from "../apps/web/lib/repertoire-drill";
-import { endState, legalUcis, newGame, trySan, tryMove } from "../packages/shared/src/chess";
-import { placement, replay } from "../apps/web/lib/game-replay";
+import { endState, epdOf, legalUcis, newGame, trySan, tryMove } from "../packages/shared/src/chess";
+import { line, placement, replay } from "../apps/web/lib/game-replay";
+import { normaliseLine } from "../apps/web/lib/cloud-eval";
+import type { CloudEval, EvalLine } from "../apps/web/lib/cloud-eval";
+import { chanceLost, evalText, verdict, winChance } from "../apps/web/lib/move-verdict";
+import { nameKey, openingOf } from "../apps/web/lib/opening-names";
+import type { NameMap } from "../apps/web/lib/opening-names";
+import { catalog } from "../packages/openings/src/catalog";
 import type { DrillResult, MoveRef, PracticeResult, ProgressState } from "../apps/web/lib/progress";
 import type {
     BookLine,
@@ -42,6 +61,27 @@ import type {
 
 type Progress = typeof progress;
 type Insights = typeof insights;
+// The cloud-evaluation modules, one object so check-progress can swap in mutated copies.
+export type Analysis = {
+    normaliseLine: typeof normaliseLine;
+    line: typeof line;
+    verdict: typeof verdict;
+    chanceLost: typeof chanceLost;
+    winChance: typeof winChance;
+    evalText: typeof evalText;
+    nameKey: typeof nameKey;
+    openingOf: typeof openingOf;
+};
+export const analysis: Analysis = {
+    normaliseLine,
+    line,
+    verdict,
+    chanceLost,
+    winChance,
+    evalText,
+    nameKey,
+    openingOf,
+};
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Case = { [k: string]: Json };
 
@@ -233,6 +273,21 @@ export const REPLAY_GAMES: {
     },
     { group: "en passant", name: "en passant by White", moves: "e4 a6 e5 d5 exd6" },
     { group: "en passant", name: "en passant by Black", moves: "a3 e5 a4 e4 d4 exd3" },
+    {
+        group: "en passant",
+        name: "a double push no pawn can take: no en-passant square",
+        moves: "e4 e5 d4 Nc6 c4 h6",
+    },
+    {
+        group: "en passant",
+        name: "the only pawn that could take en passant is pinned: no en-passant square",
+        moves: "e4 d5 exd5 Qxd5 d4 e5 dxe5 Qe6 Nf3 f5 Be2",
+    },
+    {
+        group: "en passant",
+        name: "the same push with the pawn free: an en-passant square, not taken",
+        moves: "e4 d5 exd5 Qxd5 d4 e5 dxe5 Qa5 c3 f5 Nf3",
+    },
     ...(["Q", "R", "B", "N"] as const).map((piece) => ({
         group: "promotion",
         name: `a capture-promotion to ${piece} by White`,
@@ -312,6 +367,247 @@ export const REPLAY_GAMES: {
     ).map(([name, moves]) => ({ group: "unreadable", name, moves, fails: true as const })),
 ];
 
+// --- Cloud-evaluation samples (also used by check-progress) ----------------------------------
+
+const sp = (moves: string) => (moves ? moves.split(" ") : []);
+const ITALIAN = sp("e4 e5 Nf3 Nc6 Bc4 Bc5");
+const QUEENSIDE = sp("d4 d5 Nc3 Nc6 Bf4 Bf5 Qd2 Qd7");
+
+// [name, sans to the position, the line from it (Lichess style allowed)].
+export const LINE_CASES: [string, string[], string[]][] = [
+    ["O-O for both, as king-takes-rook", ITALIAN, sp("e1h1 g8f6 d2d3 e8h8")],
+    ["O-O-O for both, as king-takes-rook", QUEENSIDE, sp("e1a1 e8a8")],
+    ["O-O for both, in standard UCI", ITALIAN, sp("e1g1 g8f6 d2d3 e8g8")],
+    ["O-O-O for both, in standard UCI", QUEENSIDE, sp("e1c1 e8c8")],
+    [
+        "O-O for White, O-O-O for Black, mixed forms",
+        QUEENSIDE,
+        sp("e2e3 e8a8 g1f3 e7e6 f1e2 a7a6 e1h1"),
+    ],
+    ["castling deeper in the line", sp("e4 e5 Nf3 Nc6"), sp("f1c4 f8c5 e1h1 g8f6 d2d3 e8h8")],
+    ["castling with a piece in the way", sp("e4 e5 Nf3 Nc6"), sp("e1h1")],
+    [
+        "castling after the king has moved and come back",
+        sp("e4 e5 Ke2 Ke7 Ke1 Ke8"),
+        sp("g1f3 g8f6 e1h1"),
+    ],
+    ["the king onto h1 with no rook there", sp("e4 e5 Nf3 Nc6 Bc4 Bc5 Rg1 Nf6"), sp("e1h1")],
+    [
+        "the king to g1 with no rook on h1",
+        sp("e4 e5 Nf3 Nc6 Bc4 Bc5 Rg1 Nf6 Rh1 d6 Ke2 Bg4 Ke1 Be6"),
+        sp("e1g1"),
+    ],
+    [
+        "a king's own move along the back rank",
+        sp("e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 Re1 d6"),
+        sp("g1h1 c8g4 h1g1"),
+    ],
+    ["a capture-promotion to a queen", sp("a4 b5 axb5 a6 bxa6 Bb7"), sp("a6b7 g8f6 b7a8q")],
+    ["an underpromotion to a knight", sp("a4 b5 axb5 a6 bxa6 Bb7"), sp("a6b7 g8f6 b7a8n")],
+    ["a capture-promotion to a rook by Black", sp("a3 h5 g4 hxg4 h3 gxh3 Nf3 h2 Rg1"), sp("h2g1r")],
+    ["a promotion to a bishop by Black", sp("a3 h5 g4 hxg4 h3 gxh3 Nf3 h2 Rg1"), sp("h2h1b")],
+    ["a promotion without its piece", sp("a4 b5 axb5 a6 bxa6 Bb7"), sp("a6b7 g8f6 b7a8")],
+    ["a promotion letter on a move that isn't one", [], sp("e2e4q")],
+    ["check", sp("e4 e5 Nf3 d6 Bc4 Bg4"), sp("c4f7")],
+    ["mate", sp("e4 e5 Bc4 Nc6"), sp("d1h5 g8f6 h5f7")],
+    ["en passant", sp("e4 a6 e5 d5"), sp("e5d6 c7d6")],
+    ["an illegal move mid-line", [], sp("e2e4 e7e5 e4e5 g8f6")],
+    ["a move that isn't UCI", [], sp("e2e4 O-O")],
+    ["a square off the board", [], sp("e2e9")],
+    ["an empty line", [], []],
+];
+
+// The played move's chance for `mover` when the best line's is `best`: the integer centipawn
+// pairs (White's view) whose drops sit just at-or-above and just below `edge`.
+function edgeCps(edge: number, bestCp: number, mover: "white" | "black"): [number, number] {
+    const view = mover === "white" ? 1 : -1;
+    const best = winChance({ ucis: [], cp: bestCp }, mover);
+    for (let d = 1; d < 2000; d++) {
+        const cp = bestCp - view * d;
+        const drop = best - winChance({ ucis: [], cp }, mover);
+        if (drop >= edge) {
+            const prev = cp + view;
+            const below = best - winChance({ ucis: [], cp: prev }, mover);
+            // Far enough from the edge that another platform's exp can't flip the band.
+            if (drop - edge < 1e-9 || edge - below < 1e-9) throw new Error("edge too close");
+            return [cp, prev];
+        }
+    }
+    throw new Error("no edge");
+}
+
+type VerdictInput = Parameters<typeof verdict>[0];
+
+export function verdictCases(): [string, VerdictInput][] {
+    const ev = (depth: number, ...lines: EvalLine[]): CloudEval => ({ depth, lines });
+    const l = (ucis: string, value: { cp: number } | { mate: number }): EvalLine => ({
+        ucis: sp(ucis),
+        ...value,
+    });
+    const out: [string, VerdictInput][] = [];
+    const v = (
+        name: string,
+        before: CloudEval | null,
+        after: CloudEval | null,
+        playedUci: string,
+        mover: "white" | "black" = "white",
+        book = false,
+    ) => out.push([name, { before, after, playedUci, mover, book }]);
+    const start = ev(
+        40,
+        l("e2e4 e7e5", { cp: 30 }),
+        l("d2d4 d7d5", { cp: 25 }),
+        l("g1f3", { cp: 20 }),
+    );
+    v("book, with no evaluations", null, null, "e2e4", "white", true);
+    v(
+        "book, whatever the evaluations say",
+        ev(30, l("g1f3", { cp: 20 })),
+        ev(30, l("e7e5", { cp: 900 })),
+        "f2f3",
+        "white",
+        true,
+    );
+    v("no evaluation before the move", null, ev(30, l("e7e5", { cp: 30 })), "e2e4");
+    v("the best move", start, null, "e2e4");
+    v(
+        "the best move, as Black",
+        ev(35, l("c7c5 g1f3", { cp: 40 }), l("e7e5", { cp: 45 })),
+        null,
+        "c7c5",
+        "black",
+    );
+    v("the second line, a small drop", start, null, "d2d4");
+    v("the third line", start, ev(30, l("e7e5", { cp: -500 })), "g1f3");
+    v(
+        "the played move's own line wins over the position after it",
+        ev(30, l("d2d4", { cp: 30 }), l("a2a3", { cp: -300 })),
+        ev(30, l("e7e5", { cp: 30 })),
+        "a2a3",
+    );
+    v(
+        "not in the lines: the best line after it, as White",
+        start,
+        ev(28, l("e7e5 g1f3", { cp: -60 })),
+        "b1c3",
+    );
+    v(
+        "not in the lines: the best line after it, as Black",
+        ev(28, l("e7e5", { cp: 30 })),
+        ev(28, l("d2d4", { cp: 140 })),
+        "a7a6",
+        "black",
+    );
+    v("not in the lines and nothing after: unknown", start, null, "h2h4");
+    v("better than the best line after it: no drop", start, ev(28, l("e7e5", { cp: 90 })), "b1c3");
+    for (const [edge, word] of [
+        [0.05, "inaccuracy"],
+        [0.1, "mistake"],
+        [0.15, "blunder"],
+    ] as const) {
+        for (const [mover, bestCp] of [
+            ["white", 0],
+            ["white", 120],
+            ["black", -40],
+            ["black", 200],
+        ] as const) {
+            const [at, below] = edgeCps(edge, bestCp, mover);
+            const before = (cp: number) =>
+                ev(30, l("g1f3", { cp: bestCp }), l("b1c3", { cp: bestCp - 5 }), l("a2a3", { cp }));
+            const tag = `${mover}, best ${bestCp}`;
+            v(`just past the ${word} edge (${edge}), ${tag}`, before(at), null, "a2a3", mover);
+            v(
+                `just short of the ${word} edge (${edge}), ${tag}`,
+                before(below),
+                null,
+                "a2a3",
+                mover,
+            );
+        }
+    }
+    v(
+        "a mate for the mover, missed for +5",
+        ev(40, l("d1h5", { mate: 3 }), l("g1f3", { cp: 500 })),
+        null,
+        "g1f3",
+    );
+    v(
+        "a mate for the mover, missed for +12",
+        ev(40, l("d1h5", { mate: 3 })),
+        ev(40, l("e7e5", { cp: 1200 })),
+        "g1f3",
+    );
+    v(
+        "a slower mate is no drop",
+        ev(40, l("d1h5", { mate: 2 }), l("g1f3", { mate: 5 })),
+        null,
+        "g1f3",
+    );
+    v(
+        "walking into a mate",
+        ev(40, l("g1f3", { cp: 50 })),
+        ev(40, l("d8h4", { mate: -1 })),
+        "f2f3",
+    );
+    v(
+        "walking into a mate, as Black",
+        ev(40, l("g8f6", { cp: -20 })),
+        ev(40, l("d1h5", { mate: 2 })),
+        "g7g5",
+        "black",
+    );
+    v(
+        "a mate for Black, missed for a pawn",
+        ev(40, l("d8h4", { mate: -1 }), l("g8f6", { cp: -100 })),
+        null,
+        "g8f6",
+        "black",
+    );
+    v(
+        "already lost: the mate against is no worse",
+        ev(40, l("g1f3", { mate: -3 })),
+        ev(40, l("d8h4", { mate: -1 })),
+        "a2a3",
+    );
+    v(
+        "a mate given up for a lost position, as White",
+        ev(40, l("d1h5", { mate: 4 })),
+        ev(40, l("e7e5", { cp: -300 })),
+        "a2a3",
+    );
+    return out;
+}
+
+export const EVAL_TEXT_CASES: [string, EvalLine][] = [
+    ...[0, 4, 5, -4, -5, 14, 15, -15, 25, -25, 35, 149, 150, -1234, 9999].map(
+        (cp): [string, EvalLine] => [`${cp} centipawns`, { ucis: ["e2e4"], cp }],
+    ),
+    ...[1, 4, 12, -1, -2, -15].map((mate): [string, EvalLine] => [
+        `mate in ${mate}`,
+        { ucis: ["e2e4"], mate },
+    ]),
+];
+
+// [name, moves, upTo].
+export const OPENING_CASES: [string, string, number?][] = [
+    ["the Najdorf", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 Be7 Qd2 O-O"],
+    ["the Najdorf by transposition", "Nf3 c5 e4 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"],
+    ["a Queen's Gambit by an English order", "c4 e6 Nc3 d5 d4 Nf6"],
+    ["leaving book early", "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6 Ne2 Bg7 Nbc3 d6 d3 Bg4 Qg3 h5 h4 Nd4"],
+    ["a first move only", "a3"],
+    ["an empty game", ""],
+    ["the Najdorf cut off at ply 6", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", 6],
+    ["upTo 0", "e4 c5", 0],
+    ["upTo past the end", "e4 c5 Nf3", 40],
+    [
+        "the deepest name, at ply 36",
+        "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 exd5 Nxd5 Nxe5 Nxe5 Rxe5 c6 " +
+            "d4 Bd6 Re1 Qh4 g3 Qh3 Be3 Bg4 Qd3 Rae8 Nd2 Re6 a4 Qh5 axb5 axb5",
+    ],
+    ["a name whose key has an en-passant square (the Old Benoni)", "d4 c5 d5 e5 h3 h6"],
+    ["the Czech Benoni by transposition, en-passant square and all", "c4 c5 d4 Nf6 d5 e5"],
+];
+
 // Seeded random legal games through chess.ts (mulberry32): uniform, except that a castling,
 // en passant or promotion move, when there is one, is picked more often. Stops at the end of the game or at
 // `plies`. SANs are returned bare (no + or #), as movetext gives them. Memoised: check-progress
@@ -366,7 +662,73 @@ export function renderVectors(doc: Json): string {
     return JSON.stringify(doc, null, 2) + "\n";
 }
 
-export function buildVectors(p: Progress = progress, g: Insights = insights): Json {
+// The catalog's names as the /data/catalog route serves them (later, deeper entries win).
+let catalogNames: NameMap | null = null;
+export function namesMap(): NameMap {
+    if (!catalogNames) {
+        catalogNames = {};
+        for (const entry of catalog) catalogNames[entry.epd] = entry.name;
+    }
+    return catalogNames;
+}
+
+// A seeded generator (mulberry32), as randomGame uses.
+function seeded(seed: number): () => number {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+// The position after a game's SANs (from the start), as a FEN.
+export function fenAfter(sans: string[]): string {
+    const game = newGame();
+    for (const san of sans) {
+        if (!trySan(game, san)) throw new Error(`fenAfter: can't play ${san} in ${sans.join(" ")}`);
+    }
+    return game.fen();
+}
+
+// A random line of up to `moves` legal moves from `fen`, written the way Lichess writes a
+// principal variation: castling as king-takes-rook (e1g1 -> e1h1).
+function randomPv(fen: string, moves: number, rand: () => number): string[] {
+    const game = newGame(fen);
+    const out: string[] = [];
+    while (out.length < moves && !endState(game).over) {
+        const all = legalUcis(game.fen());
+        const castles = all.filter((u) => /^e1[gc]1$|^e8[gc]8$/.test(u) && isKing(game.fen(), u));
+        const pool = castles.length && rand() < 0.6 ? castles : all;
+        const uci = pool[Math.floor(rand() * pool.length)]!;
+        const promotion = uci[4] as "q" | "r" | "b" | "n" | undefined;
+        tryMove(game, {
+            from: uci.slice(0, 2),
+            to: uci.slice(2, 4),
+            ...(promotion ? { promotion } : {}),
+        });
+        const lichess = castles.includes(uci)
+            ? uci.slice(0, 2) + (uci[2] === "g" ? "h" : "a") + uci[3]
+            : uci;
+        out.push(lichess);
+    }
+    return out;
+}
+
+// Whether the piece on the UCI's from-square is a king (to tell castling from a rook move).
+function isKing(fen: string, uci: string): boolean {
+    const rows = fen.split(" ")[0]!.split("/");
+    const row = rows[8 - Number(uci[1])]!.replace(/\d/g, (n) => ".".repeat(+n));
+    return row[uci.charCodeAt(0) - 97]?.toUpperCase() === "K";
+}
+
+export function buildVectors(
+    p: Progress = progress,
+    g: Insights = insights,
+    a: Analysis = analysis,
+): Json {
     const cases: Case[] = [];
 
     // --- Sequences --------------------------------------------------------------------------
@@ -1695,7 +2057,9 @@ export function buildVectors(p: Progress = progress, g: Insights = insights): Js
             name: `replay: ${name}`,
             kind: "replay",
             sans,
-            expect: plies && plies.map((x) => ({ uci: x.uci, placement: placement(x.fen) })),
+            expect:
+                plies &&
+                plies.map((x) => ({ uci: x.uci, placement: placement(x.fen), epd: epdOf(x.fen) })),
         });
     };
     for (const r of REPLAY_GAMES) {
@@ -1718,6 +2082,74 @@ export function buildVectors(p: Progress = progress, g: Insights = insights): Js
         const seed = 1000 + i;
         const plies = i < 4 ? 160 : 16 + ((i * 37) % 64);
         replayCase(`random game ${seed} (${plies} plies at most)`, randomGame(seed, plies));
+    }
+
+    // --- Cloud evaluations: lines, verdicts, evaluation text, opening names -------------------
+    for (const [name, sans, ucis] of LINE_CASES) {
+        const fen = fenAfter(sans);
+        const ucisOut = a.normaliseLine(fen, ucis);
+        const sansOut = ucisOut && a.line(fen, ucisOut);
+        cases.push({
+            name: `line: ${name}`,
+            kind: "line",
+            sans,
+            ucis,
+            expect: ucisOut && sansOut ? { ucis: ucisOut, sans: sansOut } : null,
+        });
+    }
+    for (let i = 0; i < 20; i++) {
+        const seed = 2000 + i;
+        const rand = seeded(seed);
+        const game = randomGame(1000 + (i % 40), 160);
+        const sans = game.slice(0, Math.floor(rand() * (game.length + 1)));
+        const ucis = randomPv(fenAfter(sans), 1 + Math.floor(rand() * 12), rand);
+        const fen = fenAfter(sans);
+        const ucisOut = a.normaliseLine(fen, ucis);
+        const sansOut = ucisOut && a.line(fen, ucisOut);
+        cases.push({
+            name: `line: random line ${seed} after ${sans.length} plies`,
+            kind: "line",
+            sans,
+            ucis,
+            expect: ucisOut && sansOut ? { ucis: ucisOut, sans: sansOut } : null,
+        });
+    }
+
+    for (const [name, input] of verdictCases()) {
+        const chance = input.before?.lines[0] && a.winChance(input.before.lines[0], input.mover);
+        cases.push({
+            name: `moveVerdict: ${name}`,
+            kind: "moveVerdict",
+            input: canon(input),
+            expect: canon({
+                verdict: a.verdict(input),
+                lost: a.chanceLost(input),
+                ...(chance === undefined ? {} : { chance }),
+            }),
+        });
+    }
+
+    for (const [name, l] of EVAL_TEXT_CASES) {
+        cases.push({
+            name: `evalText: ${name}`,
+            kind: "evalText",
+            line: canon(l),
+            expect: a.evalText(l),
+        });
+    }
+
+    const names = namesMap();
+    for (const [name, moves, upTo] of OPENING_CASES) {
+        const sans = moves ? moves.split(" ") : [];
+        const plies = replay(sans);
+        if (!plies) throw new Error(`opening sample "${name}" doesn't replay`);
+        cases.push({
+            name: `opening: ${name}`,
+            kind: "opening",
+            sans,
+            ...(upTo === undefined ? {} : { upTo }),
+            expect: canon(a.openingOf(names, plies, upTo)),
+        });
     }
 
     return { version: 1, generatedBy: "scripts/gen-progress-vectors.ts", cases };

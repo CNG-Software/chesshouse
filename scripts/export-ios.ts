@@ -7,6 +7,9 @@
 //   - Chesshouse/Resources/Generated/PieceLicenses/<set>-LICENSE.txt
 //   - Chesshouse/Resources/Generated/openings.json: packages/openings/generated/app/openings.json
 //     (the content build writes it; run `pnpm content` first)
+//   - Chesshouse/Resources/Generated/catalog-names.json: {epd: full Lichess name} from
+//     packages/openings/generated/catalog.json (CC0), for naming a game's positions
+//     (Games/OpeningNames.swift; later entries win, as catalog.ts's nameOf does)
 //   - Chesshouse/Account/Generated/SupabaseConfig.generated.swift: the Supabase URL and
 //     publishable key, from the environment or apps/web/.env.local (nil when unset, so the app
 //     is guest-only). The key is public by design; this script never prints either value.
@@ -43,6 +46,7 @@ const RESOURCES_OUT = join(IOS, "Chesshouse/Resources/Generated");
 const ACCOUNT_OUT = join(IOS, "Chesshouse/Account/Generated");
 const GAMES_OUT = join(IOS, "Chesshouse/Games/Generated");
 const APP_JSON = join(ROOT, "packages/openings/generated/app/openings.json");
+const CATALOG_JSON = join(ROOT, "packages/openings/generated/catalog.json");
 
 // Palette.swift's Token raw values: the CSS variables the app uses, without "--".
 const TOKENS = [
@@ -288,11 +292,26 @@ enum GamesConfig {
     };
 }
 
+// The Lichess catalog as one {epd: name} map: the iPhone's twin of the website's /data/catalog
+// route. The catalog runs shallow to deep, so a later entry for the same position wins, as in
+// catalog.ts's nameOf.
+function catalogNames(): { json: string; count: number } {
+    const entries = JSON.parse(readFileSync(CATALOG_JSON, "utf8")) as {
+        epd: string;
+        name: string;
+    }[];
+    const names: Record<string, string> = {};
+    for (const e of entries) names[e.epd] = e.name;
+    return { json: JSON.stringify(names), count: Object.keys(names).length };
+}
+
 // --- Run ---------------------------------------------------------------------------------------
 
-if (!existsSync(APP_JSON)) {
-    console.error(`export-ios: ${APP_JSON} is missing; run \`pnpm content\` first`);
-    process.exit(1);
+for (const file of [APP_JSON, CATALOG_JSON]) {
+    if (!existsSync(file)) {
+        console.error(`export-ios: ${file} is missing; run \`pnpm content\` first`);
+        process.exit(1);
+    }
 }
 const swift = themeSwift(readFileSync(join(WEB, "app/globals.css"), "utf8"));
 
@@ -308,10 +327,13 @@ writeFileSync(join(ACCOUNT_OUT, "SupabaseConfig.generated.swift"), supabase.swif
 writeFileSync(join(GAMES_OUT, "GamesConfig.generated.swift"), games.swift);
 const pieces = writePieces();
 copyFileSync(APP_JSON, join(RESOURCES_OUT, "openings.json"));
+const names = catalogNames();
+writeFileSync(join(RESOURCES_OUT, "catalog-names.json"), names.json);
 const kb = Math.round(readFileSync(APP_JSON).length / 1024);
 console.log(
     `export-ios: theme (${TOKENS.length} tokens x 2 modes, ${BOARDS.length} boards, ` +
         `${PIECE_SETS.length} piece sets), ${pieces} piece images, openings.json (${kb} KB), ` +
+        `catalog-names.json (${names.count} positions), ` +
         `accounts ${supabase.configured ? "on" : "off (no Supabase config)"}, ` +
         `your games ${games.enabled ? "on" : "off"}`,
 );

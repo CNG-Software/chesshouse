@@ -1,144 +1,12 @@
 // "Your games" (the site's components/review/your-games.tsx): the learner links a Chess.com
-// username, and the app reads their recent public games (Games/ChessComClient.swift), compares
-// them with our lines as SAN text (Games/GameInsights.swift) and says, opening by opening, where
-// they leave the line; below that, the games themselves, which open on the board
-// (GameReplayView). Holes seen in at least two games become trouble spots
-// (ProgressStore.addGameHoles), once each: `through` remembers the newest game already counted.
-// The cached games paint at once and a quiet refresh follows, so the screen never opens on an
-// empty spinner. Shown only when GamesConfig.enabled (off until Chess.com agrees in writing).
+// username, and the app reads their whole public history (Games/ChessComClient.swift), compares
+// the games with our lines as SAN text (Games/GameInsights.swift) and shows two things: what to
+// work on, opening by opening (the newest 100 games), and every game, 20 to a page with filters,
+// each opening on the board (GameReplayView). The state, the background load and the lazy
+// Lichess names live in YourGamesModel. Shown only when GamesConfig.enabled (off until
+// Chess.com agrees in writing).
 import Observation
 import SwiftUI
-
-// The games and their analysis, shared by this screen, the game viewer and the Progress tab's
-// summary. Painting from the cache costs no request; every read from Chess.com is
-// user-initiated: opening this screen (once per player per launch), Refresh, or pull to refresh.
-@MainActor @Observable final class YourGamesModel {
-    static let shared = YourGamesModel()
-
-    // Whose games these are (lowercased).
-    private(set) var player: String?
-    private(set) var records: [GameRecord] = []
-    private(set) var summary: GameSummary?
-    private var verdicts: [String: GameVerdict] = [:]
-    private(set) var refreshing = false
-    private(set) var error: String?
-    private(set) var updated: Date?  // the last refresh that worked
-    private(set) var added = 0  // trouble spots the last refresh added
-    // Bumped when a first refresh is cancelled, so the screen's task starts it again once the
-    // screen is back.
-    private(set) var interrupted = 0
-    private var refreshed = false  // this launch has refreshed this player's games
-    private var run = 0
-
-    // Every line of every opening, in content order (ties break by it).
-    let book = GameInsights.book(ContentStore.shared.openings)
-
-    func summary(for username: String) -> GameSummary? {
-        player == username.lowercased() ? summary : nil
-    }
-
-    func verdict(_ id: String) -> GameVerdict? { verdicts[id] }
-
-    func record(_ id: String) -> GameRecord? { records.first { $0.id == id } }
-
-    // The cached games for `username`, analysed, with no request (the Progress tab, and the
-    // first paint here).
-    func showCached(_ username: String) {
-        let name = username.lowercased()
-        guard player != name else { return }
-        run += 1
-        player = name
-        refreshed = false
-        refreshing = false
-        error = nil
-        updated = nil
-        added = 0
-        show(ChessComClient.cachedGames(username: username))
-    }
-
-    // Paints the cache, then refreshes once per launch unless asked again.
-    func open(_ username: String) async {
-        showCached(username)
-        if !refreshed { await refresh(username) }
-    }
-
-    func refresh(_ username: String) async {
-        showCached(username)
-        run += 1
-        let id = run
-        refreshing = true
-        error = nil
-        let games: [GameRecord]
-        do {
-            games = try await ChessComClient.loadGames(username: username)
-        } catch {
-            guard id == run else { return }
-            refreshing = false
-            // Left the screen mid-read: keep what's shown, and read again next time.
-            if error is CancellationError || Task.isCancelled {
-                if !refreshed { interrupted += 1 }
-                return
-            }
-            let message = (error as? ChessComError ?? .failed).errorDescription ?? ""
-            self.error = message
-            Announce.say(message)
-            return
-        }
-        guard id == run else { return }
-        refreshing = false
-        refreshed = true
-        updated = ProgressStore.shared.now()
-        show(games)
-        added = addHoles(games, username: username)
-        Announce.say(
-            added > 0
-                ? "Added \(StatusText.plural(added, "trouble spot", "trouble spots")) to Review."
-                : "Your games are up to date."
-        )
-    }
-
-    private func show(_ games: [GameRecord]) {
-        records = games
-        let list = games.map { GameInsights.verdict($0.input, book) }
-        verdicts = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        summary = games.isEmpty ? nil : GameInsights.summarise(list, book)
-    }
-
-    // Adds the new holes, unless the learner unlinked (or switched) while the read ran, and
-    // says how many spots changed: several games can add to one spot, and spots only land on
-    // lines the learner has studied.
-    private func addHoles(_ games: [GameRecord], username: String) -> Int {
-        let store = ProgressStore.shared
-        guard let link = store.chessCom, link.username?.lowercased() == username.lowercased(),
-            let newest = games.map(\.endTime).max(), link.through.map({ newest > $0 }) ?? true
-        else { return 0 }
-        let list = games.compactMap { verdicts[$0.id] }
-        let spots = GameInsights.newHoleSpots(list, book, since: link.through)
-        let before = Self.marks(store.troubleSpots())
-        store.addGameHoles(spots, through: newest)
-        let after = Self.marks(store.troubleSpots())
-        return after.filter { before[$0.key] != $0.value }.count
-    }
-
-    private static func marks(_ spots: [TroubleSpot]) -> [String: TroubleMark] {
-        Dictionary(
-            spots.map { ("\($0.key)\n\($0.ply)", $0.mark) }, uniquingKeysWith: { a, _ in a })
-    }
-
-    // Unlinking (or linking someone else) forgets the games shown.
-    func forget() {
-        run += 1
-        player = nil
-        records = []
-        summary = nil
-        verdicts = [:]
-        refreshing = false
-        refreshed = false
-        error = nil
-        updated = nil
-        added = 0
-    }
-}
 
 struct YourGamesView: View {
     private let store = ProgressStore.shared
@@ -246,8 +114,6 @@ private struct LinkedGames: View {
     let username: String
     private let model = YourGamesModel.shared
     @State private var confirming = false
-    @State private var filter: GameFilter = .all
-    @State private var opening: String?  // a slug: only this opening's games
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -263,7 +129,7 @@ private struct LinkedGames: View {
                         ActionRow {
                             Button("Refresh") { Task { await model.refresh(username) } }
                                 .buttonStyle(.secondaryAction)
-                                .disabled(model.refreshing)
+                                .disabled(model.loading)
                                 .accessibilityIdentifier("chesscom-refresh")
                             Button("Unlink") { confirming = true }
                                 .buttonStyle(.secondaryAction)
@@ -273,24 +139,20 @@ private struct LinkedGames: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
                 }
-                StatusSection(username: username)
+                StatusSection()
                 if let summary = model.summary {
                     InsightSections(summary: summary) { slug in
-                        opening = slug
-                        filter = .all
-                        withAnimation(reduceMotion ? nil : .default) {
-                            proxy.scrollTo(RecentGamesSection.anchor, anchor: .top)
-                        }
+                        model.seeOpening(slug)
+                        scroll(proxy)
                     }
-                }
-                if !model.records.isEmpty {
-                    RecentGamesSection(filter: $filter, opening: $opening)
+                    AllGamesSection { scroll(proxy) }
                 }
             }
             .warmList()
         }
         .refreshable { await model.refresh(username) }
-        .task(id: model.interrupted) { await model.open(username) }
+        .onAppear { model.appeared(username) }
+        .onDisappear { model.disappeared() }
         .confirmationDialog(
             "Unlink \(username)?", isPresented: $confirming, titleVisibility: .visible
         ) {
@@ -303,81 +165,58 @@ private struct LinkedGames: View {
             Text("Trouble spots already added to Review stay.")
         }
     }
+
+    private func scroll(_ proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .default) {
+            proxy.scrollTo(AllGamesSection.anchor, anchor: .top)
+        }
+    }
 }
 
-// Where the games stand: reading, failed, up to date, and any trouble spots just added.
+// One quiet line for the load: "Loaded 1,240 games back to March 2022", "All 3,108 games
+// loaded.", an error, and what the holes changed in Review. VoiceOver hears the end and errors
+// (YourGamesModel announces them), not every month.
 private struct StatusSection: View {
-    let username: String
     private let model = YourGamesModel.shared
 
     var body: some View {
+        let hasData = !model.records.isEmpty
+        let status = model.status
         Section {
-            content
-                .padding(.vertical, 4)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
-        }
-    }
-
-    @ViewBuilder private var content: some View {
-        let empty = model.records.isEmpty
-        // Before the first read starts there's nothing to say yet either.
-        if empty && (model.refreshing || (model.updated == nil && model.error == nil)) {
-            HStack(spacing: 10) {
-                ProgressView()
-                Text("Reading your games")
-                    .font(.ui(16, relativeTo: .callout))
-                    .foregroundStyle(Color.ch(.mutedForeground))
-            }
-            .frame(minHeight: 44)
-            .accessibilityElement(children: .combine)
-        } else if empty, let error = model.error {
-            Text(error)
-                .font(.ui(16, relativeTo: .callout))
-                .foregroundStyle(Color.ch(.destructive))
-        } else if empty {
-            Text("No standard games found in your recent months.")
-                .font(.ui(16, relativeTo: .callout))
-                .foregroundStyle(Color.ch(.mutedForeground))
-        } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text(
-                    "From your last \(StatusText.plural(model.records.count, "standard game", "standard games")). \(freshness)"
-                )
-                .font(.ui(16, relativeTo: .callout))
-                .foregroundStyle(Color.ch(.mutedForeground))
-                if let error = model.error {
-                    Text(error)
-                        .font(.ui(15, relativeTo: .subheadline))
-                        .foregroundStyle(Color.ch(.destructive))
+                HStack(spacing: 10) {
+                    if model.loading && !hasData { ProgressView() }
+                    Text(GamesWords.status(status, hasData: hasData) ?? "")
+                        .font(.ui(15, relativeTo: .subheadline).monospacedDigit())
+                        .foregroundStyle(
+                            isError(status) && !hasData
+                                ? Color.ch(.destructive) : Color.ch(.mutedForeground)
+                        )
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                if model.added > 0 {
+                if case .done(_, let marked) = status, let text = GamesWords.marked(marked) {
                     Button {
                         AppRouter.shared.showReview()
                     } label: {
-                        Text(
-                            "Added \(StatusText.plural(model.added, "trouble spot", "trouble spots")) to Review."
-                        )
-                        .font(.ui(16, relativeTo: .callout, weight: .medium))
-                        .foregroundStyle(Color.ch(.primary))
-                        .frame(minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                        Text(text)
+                            .font(.ui(15, relativeTo: .subheadline, weight: .medium))
+                            .foregroundStyle(Color.ch(.primary))
+                            .frame(minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Opens Review")
                 }
             }
+            .frame(minHeight: 44, alignment: .leading)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
         }
     }
 
-    // "Updating", "Updated just now", "Updated 5 minutes ago", or nothing for a cached paint
-    // that hasn't been refreshed.
-    private var freshness: String {
-        if model.refreshing { return "Updating." }
-        guard let updated = model.updated else { return "" }
-        let now = Clock.shared.now
-        if now.timeIntervalSince(updated) < 60 { return "Updated just now." }
-        return "Updated \(Relative.phrase(updated, now: now))."
+    private func isError(_ s: GamesStatus) -> Bool {
+        if case .error = s { return true }
+        return false
     }
 }
 
@@ -421,141 +260,196 @@ private struct InsightSections: View {
     }
 }
 
-// MARK: - Recent games
+// MARK: - All games
 
-enum GameFilter: String, CaseIterable, Identifiable {
-    case all = "All"
-    case losses = "Losses"
-    case leftLine = "Left the line"
-    var id: Self { self }
-}
-
-// The games, newest first, filtered; each opens on the board.
-private struct RecentGamesSection: View {
-    static let anchor = "recent-games"
-    @Binding var filter: GameFilter
-    @Binding var opening: String?
+// Every game, newest first: the filters, a page of 20, and Newer / Older.
+private struct AllGamesSection: View {
+    static let anchor = "all-games"
+    let onPage: () -> Void
     private let model = YourGamesModel.shared
 
     var body: some View {
-        let shown = model.records.filter(keep)
+        let total = model.records.count
+        let filtered = model.filtered
+        let pages = max(1, (filtered.count + YourGamesModel.pageSize - 1) / YourGamesModel.pageSize)
+        let page = min(max(1, model.query.page), pages)
+        let shown = Array(
+            filtered.dropFirst((page - 1) * YourGamesModel.pageSize).prefix(
+                YourGamesModel.pageSize))
+        let lessonName = model.query.lesson.flatMap { ContentStore.shared.opening($0)?.name }
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Picker("Show", selection: $filter) {
-                    ForEach(GameFilter.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .frame(minHeight: 44)
-                if let opening, let name = ContentStore.shared.opening(opening)?.name {
-                    Button {
-                        self.opening = nil
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(name)
-                            Image(systemName: "xmark")
-                                .font(.system(size: 12, weight: .semibold))
-                                .accessibilityHidden(true)
-                        }
-                        .font(.ui(15, relativeTo: .subheadline, weight: .medium))
-                        .foregroundStyle(Color.ch(.foreground))
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                        .background(Color.ch(.muted), in: Capsule())
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Only the \(name)")
-                    .accessibilityHint("Shows every opening again")
-                }
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
-            .id(Self.anchor)
+            filters(lessonName)
             if shown.isEmpty {
-                Text(emptyText)
-                    .font(.ui(16, relativeTo: .callout))
-                    .foregroundStyle(Color.ch(.mutedForeground))
-                    .frame(minHeight: 44, alignment: .leading)
-                    .warmRow()
+                Text(
+                    model.query.opening != nil && model.naming
+                        ? "Looking for your games in the \(model.query.opening ?? "")…"
+                        : GamesWords.empty(model.query, lessonName: lessonName)
+                )
+                .font(.ui(16, relativeTo: .callout))
+                .foregroundStyle(Color.ch(.mutedForeground))
+                .frame(minHeight: 44, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .warmRow()
             } else {
                 ForEach(shown) { g in
-                    GameRow(game: g, verdict: model.verdict(g.id))
+                    GameRow(game: g, verdict: model.verdict(g.id), name: model.names[g.id])
                 }
+                if pages > 1 { pager(page, pages) }
             }
         } header: {
-            SectionHeading(title: "Recent games")
+            SectionHeading(
+                title: "All games",
+                subtitle: GamesWords.count(filtered: filtered.count, total: total)
+            )
+            .id(Self.anchor)
         }
     }
 
-    private func keep(_ g: GameRecord) -> Bool {
-        let v = model.verdict(g.id)
-        if let opening, v?.slug != opening { return false }
-        switch filter {
-        case .all: return true
-        case .losses: return g.result == .loss
-        case .leftLine: return v?.leftBy == .you
+    // Result, Colour, Time control and Opening, as menu rows; "See these N games" adds the
+    // opening chip.
+    @ViewBuilder private func filters(_ lessonName: String?) -> some View {
+        let q = model.query
+        Picker("Result", selection: binding(\.result)) {
+            ForEach(GamesQuery.Result.allCases) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.menu)
+        .filterRow()
+        Picker("Colour", selection: binding(\.colour)) {
+            ForEach(GamesQuery.Colour.allCases) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.menu)
+        .filterRow()
+        Picker("Time control", selection: binding(\.time)) {
+            ForEach(GamesQuery.Time.allCases) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.menu)
+        .filterRow()
+        Picker("Opening", selection: binding(\.opening)) {
+            Text("Any opening").tag(String?.none)
+            ForEach(openingChoices(q.opening), id: \.name) { f in
+                Text(f.count.map { "\(f.name) (\(GamesWords.thousands($0)))" } ?? f.name)
+                    .tag(String?.some(f.name))
+            }
+        }
+        .pickerStyle(.menu)
+        .filterRow()
+        if let lessonName {
+            Button {
+                model.filter { $0.lesson = nil }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(lessonName)
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+                .font(.ui(15, relativeTo: .subheadline, weight: .medium))
+                .foregroundStyle(Color.ch(.foreground))
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Color.ch(.muted), in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Show every opening, not only the \(lessonName)")
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
         }
     }
 
-    private var emptyText: String {
-        let name = opening.flatMap { ContentStore.shared.opening($0)?.name }
-        switch (filter, name) {
-        case (.all, let name?): return "No games in the \(name) yet."
-        case (.losses, let name?): return "No losses in the \(name) in your recent games."
-        case (.leftLine, let name?):
-            return "You didn't leave the line in the \(name) in your recent games."
-        case (.all, nil): return "No games yet."
-        case (.losses, nil): return "No losses in your recent games."
-        case (.leftLine, nil): return "You didn't leave the line in your recent games."
+    // The families named so far, with the chosen one kept while its games are still being named.
+    private func openingChoices(_ chosen: String?) -> [(name: String, count: Int?)] {
+        let list = model.families.map { (name: $0.name, count: Optional($0.count)) }
+        guard let chosen, !list.contains(where: { $0.name == chosen }) else { return list }
+        return list + [(name: chosen, count: nil)]
+    }
+
+    private func binding<T>(_ key: WritableKeyPath<GamesQuery, T>) -> Binding<T> {
+        Binding(
+            get: { model.query[keyPath: key] },
+            set: { value in model.filter { $0[keyPath: key] = value } })
+    }
+
+    private func pager(_ page: Int, _ pages: Int) -> some View {
+        HStack {
+            Button("Newer") {
+                model.goPage(page - 1, of: pages)
+                onPage()
+            }
+            .disabled(page <= 1)
+            Spacer(minLength: 8)
+            Text("Page \(GamesWords.thousands(page)) of \(GamesWords.thousands(pages))")
+                .font(.ui(15, relativeTo: .subheadline).monospacedDigit())
+                .foregroundStyle(Color.ch(.mutedForeground))
+            Spacer(minLength: 8)
+            Button("Older") {
+                model.goPage(page + 1, of: pages)
+                onPage()
+            }
+            .disabled(page >= pages)
         }
+        .buttonStyle(.secondaryAction)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Pages")
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
     }
 }
 
-// One game: how it went, against whom, in which opening, where it left the line, and when.
+extension View {
+    // A filter menu row: 44pt, the app's row surface.
+    fileprivate func filterRow() -> some View {
+        self
+            .font(.ui(16, relativeTo: .body))
+            .tint(Color.ch(.primary))
+            .frame(minHeight: 44)
+            .warmRow()
+    }
+}
+
+// One game: how it went and against whom, its opening (the Lichess name, else ours), where it
+// left the line, the time control and when.
 private struct GameRow: View {
     let game: GameRecord
     let verdict: GameVerdict?
+    let name: String?
     @Environment(Navigator.self) private var nav
 
     var body: some View {
         Button {
             nav.push(.chessComGame(game.id))
         } label: {
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(GameText.result(game))
-                            .font(.ui(17, relativeTo: .body, weight: .medium))
-                            .foregroundStyle(Color.ch(.foreground))
-                        Spacer(minLength: 8)
-                        Text(GameText.whenPlayed(game.endTime, now: Clock.shared.now))
-                            .font(.ui(14, relativeTo: .footnote))
-                            .foregroundStyle(Color.ch(.faintForeground))
-                    }
-                    Text("Against \(GameText.player(game.opponent))")
+                    Text(
+                        "\(Text(GameText.result(game)).font(.ui(17, relativeTo: .body, weight: .medium)).foregroundStyle(resultColor)) \(Text("against \(GameText.player(game.opponent))").foregroundStyle(Color.ch(.mutedForeground)))"
+                    )
+                    .font(.ui(17, relativeTo: .body))
+                    .fixedSize(horizontal: false, vertical: true)
+                    Text(name ?? GameText.opening(verdict))
                         .font(.ui(15, relativeTo: .subheadline))
                         .foregroundStyle(Color.ch(.mutedForeground))
-                    Text(GameText.opening(verdict))
-                        .font(.ui(15, relativeTo: .subheadline))
-                        .foregroundStyle(Color.ch(.mutedForeground))
+                        .lineLimit(2)
                     if let exit = GameText.exit(verdict) {
                         Text(exit)
-                            .font(
-                                .ui(
-                                    15, relativeTo: .subheadline,
-                                    weight: verdict?.leftBy == .you ? .medium : .regular)
-                            )
+                            .font(.ui(15, relativeTo: .subheadline))
                             .foregroundStyle(
                                 verdict?.leftBy == .you
                                     ? Color.ch(.foreground) : Color.ch(.faintForeground))
                     }
-                    Text(GameText.timeClass(game))
-                        .font(.ui(14, relativeTo: .footnote))
-                        .foregroundStyle(Color.ch(.faintForeground))
                 }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text(GameText.timeClass(game))
+                    Text(GameText.whenPlayed(game.endTime, now: Clock.shared.now))
+                }
+                .font(.ui(14, relativeTo: .footnote).monospacedDigit())
+                .foregroundStyle(Color.ch(.mutedForeground))
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.ch(.faintForeground))
+                    .padding(.top, 4)
                     .accessibilityHidden(true)
             }
             .padding(.vertical, 4)
@@ -566,6 +460,15 @@ private struct GameRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens the game on the board")
         .warmRow()
+    }
+
+    // The words carry the result; the colour only repeats it.
+    private var resultColor: Color {
+        switch game.result {
+        case .win: Color.ch(.success)
+        case .loss: Color.ch(.destructive)
+        case .draw: Color.ch(.foreground)
+        }
     }
 }
 
@@ -648,21 +551,6 @@ enum GameText {
             ? "Left the line at move \(move)" : "Your opponent left the book at move \(move)"
     }
 }
-
-// "5 minutes ago" (the system's wording, in full), for "Updated …".
-@MainActor
-enum Relative {
-    private static let formatter: RelativeDateTimeFormatter = {
-        let f = RelativeDateTimeFormatter()
-        f.unitsStyle = .full
-        return f
-    }()
-
-    static func phrase(_ date: Date, now: Date) -> String {
-        formatter.localizedString(for: min(date, now), relativeTo: now)
-    }
-}
-
 // One opening: the results, the most common hole with "Practise move N", and where opponents
 // leave the line.
 private struct OpeningInsightRow: View {

@@ -27,6 +27,7 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 - [ ] Home-screen widget with the due count (owner deferred it)
 - [x] Your games (Chess.com): holes in the learner's own games become trouble spots, on the web and the iPhone
 - [x] Your games: the game list and a board replay of each game
+- [x] Your games: the whole history in pages, Lichess opening names, and best moves from Lichess cloud evaluations
 - [ ] Owner: written OK from Chess.com (legal@chess.com), then turn on `NEXT_PUBLIC_CHESSCOM_GAMES`; set `CHESSCOM_CONTACT`
 - [ ] Paid Apple account: home-screen widget (App Group), Sign in with Apple, App Store (account deletion, privacy policy and labels)
 - [ ] Real-device check after deploy: Android install, iPhone Add to Home Screen (full screen, header clear of the status bar), offline drill

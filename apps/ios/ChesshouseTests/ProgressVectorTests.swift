@@ -408,12 +408,14 @@ final class ProgressVectorTests: XCTestCase {
         XCTAssertEqual(seen, ["lineWeight", "pickLine", "continuation"])
     }
 
-    // Every case in the file is of a kind replayed above, or (the "Your games" analysis and replay) in
-    // GameInsightsVectorTests and GameReplayVectorTests.
+    // Every case in the file is of a kind replayed above, or (the "Your games" analysis, replay,
+    // lines, move verdicts and opening names) in GameInsightsVectorTests, GameReplayVectorTests
+    // and GameAnalysisVectorTests.
     func testEveryVectorKindIsReplayed() throws {
         let known: Set = [
             "grade", "parse", "merge", "rows", "fromRows", "sequence", "repertoire",
-            "movetext", "resultOf", "verdict", "summarise", "newHoleSpots", "replay",
+            "movetext", "resultOf", "verdict", "summarise", "newHoleSpots", "replay", "line",
+            "moveVerdict", "evalText", "opening",
         ]
         let all = try Self.loadVectors().cases
         XCTAssertGreaterThan(all.count, 0)

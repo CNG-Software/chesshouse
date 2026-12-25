@@ -19,7 +19,8 @@ let package = Package(
             path: "Chesshouse",
             exclude: [
                 "Account", "App", "Assets.xcassets", "Board", "Design", "Info.plist",
-                "Resources", "Screens", "Games/ChessComClient.swift", "Games/Generated",
+                "Resources", "Screens", "Games/ChessComClient.swift",
+                "Games/CloudEvalClient.swift", "Games/Generated",
                 "Notify/ReminderScheduler.swift",
                 "Notify/RemindersSettingsSection.swift",
             ],
@@ -29,6 +30,8 @@ let package = Package(
                 "Content/StarterRepertoire.swift",
                 "Games/GameInsights.swift",
                 "Games/GameReplay.swift",
+                "Games/MoveVerdict.swift",
+                "Games/OpeningNames.swift",
                 "Notify/Reminders.swift",
                 "Progress/JSONValue.swift",
                 "Progress/ProgressRules.swift",

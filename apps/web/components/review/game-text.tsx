@@ -20,8 +20,33 @@ export function loadBook(): Promise<BookLine[]> {
     return bookLoad;
 }
 
-// The viewer's address for a game.
-export const gameHref = (id: string) => `/review/games/game?id=${encodeURIComponent(id)}`;
+// The list's address parameters (your-games.tsx); anything else is dropped from `list`.
+const LIST_PARAMS = ["page", "result", "color", "time", "opening", "lesson"];
+
+// The list's own search string with only its parameters, each value capped, or "".
+function cleanList(list: string): string {
+    const from = new URLSearchParams(list);
+    const out = new URLSearchParams();
+    for (const k of LIST_PARAMS) {
+        const v = from.get(k);
+        if (v) out.set(k, v.slice(0, 120));
+    }
+    return out.toString();
+}
+
+// The viewer's address for a game. `list` is the list's search string (its page and filters),
+// carried along so "Back to your games" returns to the same page, even with no Back button.
+export function gameHref(id: string, list?: string): string {
+    const back = list ? cleanList(list) : "";
+    const extra = back ? `&list=${encodeURIComponent(back)}` : "";
+    return `/review/games/game?id=${encodeURIComponent(id)}${extra}`;
+}
+
+// The list's address from the viewer's `list` parameter (validated), or the plain list.
+export function listHref(list: string | null): string {
+    const back = list ? cleanList(list) : "";
+    return back ? `/review/games?${back}` : "/review/games";
+}
 
 const WON: Partial<Record<GameHow, string>> = {
     checkmate: "Won by checkmate",

@@ -1,8 +1,10 @@
-// Replays the "replay" kind of fixtures/progress-vectors.json (written by
-// scripts/gen-progress-vectors.ts from apps/web/lib/game-replay.ts, which plays the moves
-// through chess.js) against GameReplay, the app's one piece of chess-rule code. Each ply must
-// give the same UCI and the same piece placement (FEN's first field; the castling and en-passant
-// fields differ between implementations by design), and an unreadable game must give nil.
+// Replays the "replay" and "line" kinds of fixtures/progress-vectors.json (written by
+// scripts/gen-progress-vectors.ts from apps/web/lib/game-replay.ts and cloud-eval.ts, which play
+// the moves through chess.js) against GameReplay, the app's one piece of chess-rule code. Each
+// ply must give the same UCI, the same piece placement and the same EPD (FEN fields 1-4, with
+// chess.js's en-passant convention: the square only when a pawn can take there), and an
+// unreadable game must give nil. A Lichess line must come back as the same standard UCI and SAN
+// (check signs, "=Q", castling from king-takes-rook), or nil at the same moves.
 import XCTest
 
 @testable import ChesshouseCore
@@ -11,15 +13,21 @@ final class GameReplayVectorTests: XCTestCase {
     private struct Expected: Decodable, Equatable {
         let uci: String
         let placement: String
+        let epd: String?  // older fixtures had none
     }
 
-    private func cases() throws -> [[String: Any]] {
+    private struct ExpectedLine: Decodable, Equatable {
+        let ucis: [String]
+        let sans: [String]
+    }
+
+    private func cases(_ kind: String = "replay") throws -> [[String: Any]] {
         let url = RepoFiles.root.appendingPathComponent("fixtures/progress-vectors.json")
         let doc = try XCTUnwrap(
             JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         let all = try XCTUnwrap(doc["cases"] as? [[String: Any]])
-            .filter { $0["kind"] as? String == "replay" }
-        XCTAssertFalse(all.isEmpty, "no replay vectors")
+            .filter { $0["kind"] as? String == kind }
+        XCTAssertFalse(all.isEmpty, "no \(kind) vectors")
         return all
     }
 
@@ -34,8 +42,10 @@ final class GameReplayVectorTests: XCTestCase {
             let name = c["name"] as? String ?? "?"
             let sans = try decode([String].self, c["sans"])
             let want = try decode([Expected]?.self, c["expect"])
+            XCTAssertTrue(
+                want?.allSatisfy { $0.epd != nil } ?? true, "\(name): the vector has no epd")
             let got = GameReplay.replay(sans).map { plies in
-                plies.map { Expected(uci: $0.uci, placement: placement($0.fen)) }
+                plies.map { Expected(uci: $0.uci, placement: placement($0.fen), epd: $0.epd) }
             }
             guard let want else {
                 XCTAssertNil(got, "\(name): should be unreadable")
@@ -52,6 +62,19 @@ final class GameReplayVectorTests: XCTestCase {
             {
                 XCTFail("\(name): ply \(i) (\(sans[i])): got \(got[i]), want \(want[i])")
             }
+        }
+    }
+
+    func testLineVectors() throws {
+        for c in try cases("line") {
+            let name = c["name"] as? String ?? "?"
+            let sans = try decode([String].self, c["sans"])
+            let ucis = try decode([String].self, c["ucis"])
+            let want = try decode(ExpectedLine?.self, c["expect"])
+            let got = GameReplay.line(after: sans, ucis: ucis).map {
+                ExpectedLine(ucis: $0.ucis, sans: $0.sans)
+            }
+            XCTAssertEqual(got, want, name)
         }
     }
 
@@ -98,6 +121,44 @@ final class GameReplayVectorTests: XCTestCase {
         XCTAssertEqual(last("d4 e6 c3 Bb4 Nd2 d6 Ngf3")?.uci, "g1f3")
         XCTAssertEqual(last("e4 e6 d4 Bb4 Nc3 d6 Ne2")?.uci, "g1e2")
         XCTAssertNil(last("e4 e6 d4 Bb4 Nc3 d6 Nge2"))
+    }
+
+    private func moves(_ s: String) -> [String] { s.split(separator: " ").map(String.init) }
+
+    // chess.js writes the en-passant square only when a pawn can take there.
+    func testEnPassantSquareOnlyWhenCapturable() {
+        XCTAssertEqual(last("e4")?.epd, "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -")
+        XCTAssertEqual(
+            last("e4 a6 e5 d5")?.epd, "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6")
+        XCTAssertEqual(
+            last("e4 a6 e5 d5")?.fen,
+            "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3")
+    }
+
+    // Lichess writes castling as the king taking its own rook; the line comes back standard.
+    func testLineReadsKingTakesRookAsCastling() {
+        let got = GameReplay.line(
+            after: moves("e4 e5 Nf3 Nc6 Bc4 Bc5"), ucis: ["e1h1", "g8f6", "d2d3"])
+        XCTAssertEqual(got?.ucis, ["e1g1", "g8f6", "d2d3"])
+        XCTAssertEqual(got?.sans, ["O-O", "Nf6", "d3"])
+        XCTAssertEqual(
+            GameReplay.line(after: moves("e4 e5 Nf3 Nc6 Bc4 Bc5"), ucis: ["e1g1"])?.sans, ["O-O"])
+    }
+
+    func testLineWritesCheckMateAndPromotion() {
+        XCTAssertEqual(
+            GameReplay.line(after: moves("e4 e5 Bc4 Nc6 Qh5 Nf6"), ucis: ["h5f7"])?.sans,
+            ["Qxf7#"])
+        XCTAssertEqual(
+            GameReplay.line(after: moves("e4 f5"), ucis: ["d1h5"])?.sans, ["Qh5+"])
+        let promo = moves("h4 g5 hxg5 Nf6 gxf6 Bg7 fxg7 a6")
+        // The queen on h8 mates along the empty back rank.
+        XCTAssertEqual(GameReplay.line(after: promo, ucis: ["g7h8q"])?.sans, ["gxh8=Q#"])
+        XCTAssertEqual(GameReplay.line(after: promo, ucis: ["g7h8n"])?.sans, ["gxh8=N"])
+        XCTAssertNil(GameReplay.line(after: promo, ucis: ["g7h8"]))  // no piece chosen
+        XCTAssertNil(GameReplay.line(after: [], ucis: ["e2e4q"]))  // a stray letter
+        XCTAssertNil(GameReplay.line(after: [], ucis: ["e2e4", "e2e4"]))
+        XCTAssertEqual(GameReplay.line(after: [], ucis: [])?.sans, [])
     }
 
     func testUnreadableMovesGiveNil() {

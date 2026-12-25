@@ -5,13 +5,19 @@
 // - Requests are strictly serial (parallel ones can get 429s), across every caller.
 // - A User-Agent names the app and, when one is configured, a contact address, so Chess.com can
 //   reach us before blocking.
-// - Refreshes stay cheap: a finished month is never fetched again while the cache holds what the
-//   window needs from it, and the current month is revalidated with its ETag (a 304 reuses it).
+// - Refreshes stay cheap: a finished month is read once and never fetched again, and an
+//   unfinished one (the current month) is revalidated with its ETag (a 304 reuses it).
 //
-// The cache (Caches, one file per player) keeps exactly the last loaded window: at most `max`
-// game records, newest first, grouped by month with each month's ETag and whether all its games
-// are kept. Records hold the moves as SAN (for the game viewer and the analysis), never a raw
-// PGN. Nothing here is learner state; the system may clear it and we just read again.
+// loadAllGames reads the player's WHOLE history: the archive list (always fetched), then every
+// month newest to oldest, one request at a time, in the background, reporting progress after each
+// month. Cancelling the task stops it before the next request; what it read stays cached, so the
+// next run resumes there.
+//
+// The cache (Caches/chesscom/<player>/, one file per month) holds each month's standard games as
+// records: the moves as SAN (for the game viewer and the analysis), never a raw PGN. A month is
+// `final` once it is finished (finalAfterDays into the next one) and was read whole. Another
+// player's folder is dropped when a player loads, and so is the v1.03 single-file cache. Nothing
+// here is learner state; the system may clear it and we just read again.
 // The feature is off unless GamesConfig.enabled (docs/decisions/infra-tooling.md).
 import Foundation
 
@@ -20,6 +26,7 @@ enum ChessComError: Error, Equatable, LocalizedError {
     case offline
     case busy  // 429: too many requests
     case failed  // anything else
+    case unreadable  // the archive list came back empty or missing most months we know
 
     // The web's wording (lib/chesscom.ts).
     var errorDescription: String? {
@@ -28,6 +35,7 @@ enum ChessComError: Error, Equatable, LocalizedError {
         case .offline: "You're offline. Connect to the internet and try again."
         case .busy: "Chess.com is busy. Try again in a minute."
         case .failed: "Couldn't reach Chess.com. Try again later."
+        case .unreadable: "Couldn't read your games from Chess.com. Try again later."
         }
     }
 }
@@ -86,13 +94,25 @@ struct GameRecord: Codable, Equatable, Sendable, Identifiable {
 
 enum ChessComClient {
     static let base = "https://api.chess.com/pub/player"
-    // About this many standard games are enough to see the patterns.
-    static let defaultMax = 100
+    // How many of the newest games "What to work on" analyses (the web's RECENT_GAMES).
+    static let recentGames = 100
     // A record keeps at most this many plies (the web's MAX_PLIES), so a freak game can't bloat
     // the cache.
     static let maxPlies = 1000
     // A month counts as finished this many days into the next one: the API can lag 12-24 hours.
     static let finalAfterDays = 2
+
+    // A run's progress, after the archive list and after each month it fetched (the web's
+    // LoadProgress).
+    struct LoadProgress: Sendable {
+        // Every game known so far (this run's months and the cache's), newest first.
+        let games: [GameRecord]
+        let oldest: String?  // the oldest month among them, "YYYY-MM"; nil while there are none
+        // How many of the newest games this run has confirmed (fetched, or a finished cached
+        // month): once it reaches recentGames, or `done`, the newest recentGames are final.
+        let checked: Int
+        let done: Bool  // every month has been read
+    }
 
     // Whether a player exists.
     static func checkUser(_ username: String) async throws -> Bool {
@@ -105,77 +125,119 @@ enum ChessComClient {
         }
     }
 
-    // The player's newest standard games (rules "chess", no variants), newest first, at most
-    // `max`.
-    static func loadGames(username: String, max: Int = defaultMax) async throws -> [GameRecord] {
+    // The player's whole history of standard games (rules "chess", no variants), newest first.
+    // A finished month already in the cache isn't fetched again. `onProgress` hears after the
+    // archive list and after each fetched month. Cancelling the calling task stops the run before
+    // the next request (CancellationError); a month Chess.com no longer has is skipped; any other
+    // error ends the run and is thrown (the games so far already went to onProgress).
+    static func loadAllGames(
+        username: String, onProgress: @escaping @Sendable (LoadProgress) async -> Void
+    ) async throws -> [GameRecord] {
         guard let name = normalized(username) else { throw ChessComError.notFound }
+        var months = await store.months(name)
+        try Task.checkCancellation()
         guard let list = try await get("\(base)/\(name)/games/archives", etag: nil).body,
             let decoded = try? JSONDecoder().decode(Archives.self, from: list)
         else { throw ChessComError.failed }
-        let archives = decoded.archives.filter { $0.hasPrefix(base) }
+        let archives = decoded.archives.filter { $0.hasPrefix(base) && monthOf($0) != nil }
 
-        // A missing or unreadable cache file just means reading every month afresh.
-        let cache = Cache.load(name)
-        var used: [WindowMonth] = []
-        var games: [GameRecord] = []
-        // The list runs oldest first; read the newest months first, one request at a time, and
-        // stop as soon as there are enough games.
-        for url in archives.reversed() {
-            let need = max - games.count
-            if need <= 0 { break }
-            try Task.checkCancellation()  // the screen went away: stop asking
-            let cached = cache.months.first { $0.url == url }
-            let month: WindowMonth
-            if let cached, isFinal(url), cached.complete || cached.games.count >= need {
-                // A finished month doesn't change, and the cache has the games the window needs.
-                month = cached
-            } else {
-                do {
-                    month = try await fetchMonth(
-                        url, player: name, cached: cached?.complete == true ? cached : nil)
-                } catch let e as ChessComError {
-                    // A missing month shouldn't sink the games already collected.
-                    if !games.isEmpty && e != .busy { break }
-                    throw e == .notFound ? ChessComError.failed : e
-                }
-            }
-            used.append(month)
-            games += month.games
+        // An empty list while the cache has months, or one missing most of the months we know,
+        // is a glitch, not a deleted history: keep the cache (and what's shown) and say so.
+        let listed = Set(archives)
+        let known = months.filter { !$0.value.games.isEmpty }.keys
+        let unlisted = known.filter { !listed.contains($0) }.count
+        if !months.isEmpty && (archives.isEmpty || (known.count >= 4 && unlisted * 2 > known.count))
+        {
+            throw ChessComError.unreadable
         }
-        let window = Cache.window(used, max: max)
-        window.save(name)
-        return window.records
+
+        // What the run knows: the cache, limited to the months Chess.com still lists.
+        for url in months.keys where !listed.contains(url) { months[url] = nil }
+        await store.keep(name, only: listed)
+        var checked = 0
+        func report(_ done: Bool) async {
+            let games = newestFirst(months.values.flatMap(\.games))
+            let oldest = months.filter { !$0.value.games.isEmpty }.keys.compactMap(monthOf).min()
+            await onProgress(
+                LoadProgress(games: games, oldest: oldest, checked: checked, done: done))
+        }
+        await report(false)
+
+        // The list runs oldest first: read the newest months first, one request at a time.
+        for url in archives.reversed() {
+            try Task.checkCancellation()  // the screen went away: stop asking
+            let kept = months[url]
+            if let kept, kept.final {
+                checked += kept.games.count
+                continue
+            }
+            let month: Month
+            do {
+                month = try await fetchMonth(url, player: name, cached: kept)
+            } catch ChessComError.notFound {
+                continue  // a month gone from Chess.com
+            }
+            // A run cancelled while the month was on its way neither keeps nor reports it.
+            try Task.checkCancellation()
+            months[url] = month
+            await store.put(name, url: url, month)
+            checked += month.games.count
+            await report(false)
+        }
+        try Task.checkCancellation()
+        await report(true)
+        return newestFirst(months.values.flatMap(\.games))
     }
 
-    // The games from the last load, newest first, for painting before a refresh.
-    static func cachedGames(username: String) -> [GameRecord] {
+    // Every cached game of this player, newest first (empty when there are none), for an instant
+    // first paint. Reads the month files once per launch, off the main thread.
+    static func cachedGames(username: String) async -> [GameRecord] {
         guard let name = normalized(username) else { return [] }
-        return Cache.load(name).records
+        return newestFirst(await store.months(name).values.flatMap(\.games))
     }
 
-    // One game from the last load, by id (the game viewer).
-    static func findGame(username: String, id: String) -> GameRecord? {
-        cachedGames(username: username).first { $0.id == id }
+    // One cached game of this player, by id (the game viewer, when the list isn't loaded).
+    static func findGame(username: String, id: String) async -> GameRecord? {
+        guard let name = normalized(username) else { return nil }
+        for m in await store.months(name).values {
+            if let g = m.games.first(where: { $0.id == id }) { return g }
+        }
+        return nil
+    }
+
+    static func newestFirst(_ games: [GameRecord]) -> [GameRecord] {
+        games.sorted { $0.endTime > $1.endTime }
+    }
+
+    // "YYYY-MM" from an archive URL (…/games/YYYY/MM), or nil.
+    static func monthOf(_ url: String) -> String? {
+        let parts = url.split(separator: "/")
+        guard parts.count >= 2, let y = parts.dropLast().last, let m = parts.last,
+            y.count == 4, m.count == 2, Int(y) != nil, Int(m) != nil
+        else { return nil }
+        return "\(y)-\(m)"
     }
 
     // MARK: - Months
 
     // A month from the API: every standard game of the player's, newest first. With `cached`
-    // (a complete month), If-None-Match makes an unchanged month a 304.
-    private static func fetchMonth(_ url: String, player: String, cached: WindowMonth?)
-        async throws -> WindowMonth
+    // (an unfinished month read before), If-None-Match makes an unchanged month a 304.
+    private static func fetchMonth(_ url: String, player: String, cached: Month?)
+        async throws -> Month
     {
         let res = try await get(url, etag: cached?.etag)
         guard let body = res.body else {
-            if let cached { return cached }  // 304: unchanged since we read it
+            // 304: unchanged since we read it (it may have become final meanwhile).
+            if let cached {
+                return Month(final: isFinal(url), etag: res.etag, games: cached.games)
+            }
             throw ChessComError.failed
         }
-        guard let month = try? JSONDecoder().decode(Month.self, from: body) else {
+        guard let month = try? JSONDecoder().decode(MonthBody.self, from: body) else {
             throw ChessComError.failed
         }
         let games = (month.games ?? []).compactMap { record($0, player: player) }
-            .sorted { $0.endTime > $1.endTime }
-        return WindowMonth(url: url, etag: res.etag, complete: true, games: games)
+        return Month(final: isFinal(url), etag: res.etag, games: newestFirst(games))
     }
 
     // An archive URL ends in /YYYY/MM. It is final once the next month is finalAfterDays old.
@@ -194,12 +256,12 @@ enum ChessComClient {
 
     // One archive game as a record from the learner's side; nil for variants, a game the
     // player wasn't in, or one missing a field.
-    static func record(_ g: Month.Game, player: String) -> GameRecord? {
+    static func record(_ g: MonthBody.Game, player: String) -> GameRecord? {
         guard g.rules == "chess", let url = g.url, let pgn = g.pgn, let end = g.end_time,
             let white = g.white, let black = g.black
         else { return nil }
         let me = player.lowercased()
-        let (color, mine, theirs): (Side, Month.Player, Month.Player)
+        let (color, mine, theirs): (Side, MonthBody.Player, MonthBody.Player)
         if white.username?.lowercased() == me {
             (color, mine, theirs) = (.white, white, black)
         } else if black.username?.lowercased() == me {
@@ -287,7 +349,8 @@ enum ChessComClient {
         return URLSession(configuration: c)
     }()
 
-    // "Chesshouse/1.02 (contact: …)", the contact only when one is configured.
+    // "Chesshouse/1.04 (contact: …)": the app's version, and the contact only when one is
+    // configured.
     static var userAgent: String {
         let version =
             Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -313,7 +376,7 @@ enum ChessComClient {
     private struct Archives: Decodable { let archives: [String] }
 
     // Read defensively, like the web: a game missing a field is skipped, not the month.
-    struct Month: Decodable {
+    struct MonthBody: Decodable {
         let games: [Game]?
         struct Game: Decodable {
             let url: String?
@@ -333,72 +396,98 @@ enum ChessComClient {
 
     // MARK: - Cache
 
-    // A month's part of the window: its games newest first, and whether they are all of them
-    // (only then is its ETag kept and a 304 trusted).
-    struct WindowMonth: Codable {
-        let url: String
+    // One month's games. `final`: the month is finished and was read whole, so it is never
+    // fetched again; otherwise it is only there for the first paint and is revalidated.
+    struct Month: Codable, Sendable {
+        let final: Bool
         let etag: String?
-        let complete: Bool
         let games: [GameRecord]
     }
 
-    private struct Cache: Codable {
-        static let version = 3
-        var version = Cache.version
-        var months: [WindowMonth] = []  // newest first
+    fileprivate static let store = MonthStore()
+}
 
-        var records: [GameRecord] {
-            months.flatMap(\.games).sorted { $0.endTime > $1.endTime }
+// The month files, one folder per player, read once per launch and kept in memory: loadAllGames
+// adds to it, and the viewer finds a game without reading the disk again.
+private actor MonthStore {
+    private struct Stored: Codable {
+        static let version = 1
+        var version = Stored.version
+        let url: String
+        let month: ChessComClient.Month
+    }
+
+    private var player: String?
+    private var memory: [String: ChessComClient.Month] = [:]  // by archive URL
+
+    private static var root: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("chesscom", isDirectory: true)
+    }
+
+    // This player's months, by archive URL. Loading another player drops the previous one's
+    // folder (one linked account at a time) and the v1.03 single-file caches.
+    func months(_ name: String) -> [String: ChessComClient.Month] {
+        if player == name { return memory }
+        player = name
+        memory = [:]
+        let fm = FileManager.default
+        guard let root = Self.root else { return memory }
+        let caches = root.deletingLastPathComponent()
+        for file in (try? fm.contentsOfDirectory(atPath: caches.path)) ?? []
+        where file.hasPrefix("chesscom-") && file.hasSuffix(".json") {
+            try? fm.removeItem(at: caches.appendingPathComponent(file))
         }
-
-        // The months a load used, cut to the newest `max` games: the month that crosses the
-        // limit keeps only its newest games and becomes incomplete.
-        static func window(_ used: [WindowMonth], max: Int) -> Cache {
-            var kept: [WindowMonth] = []
-            var count = 0
-            for m in used {
-                let room = max - count
-                if room <= 0 { break }
-                if m.games.count <= room {
-                    kept.append(m)
-                } else {
-                    kept.append(
-                        WindowMonth(
-                            url: m.url, etag: nil, complete: false,
-                            games: Array(m.games.prefix(room))))
-                }
-                count += kept.last!.games.count
+        for other in (try? fm.contentsOfDirectory(atPath: root.path)) ?? [] where other != name {
+            try? fm.removeItem(at: root.appendingPathComponent(other))
+        }
+        let dir = root.appendingPathComponent(name, isDirectory: true)
+        let decoder = JSONDecoder()
+        for file in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []
+        where file.hasSuffix(".json") {
+            // Validated on read: an old or unreadable file, or a game with no id, is dropped.
+            let url = dir.appendingPathComponent(file)
+            guard let data = try? Data(contentsOf: url),
+                let stored = try? decoder.decode(Stored.self, from: data),
+                stored.version == Stored.version,
+                stored.month.games.allSatisfy({ !$0.id.isEmpty })
+            else {
+                try? fm.removeItem(at: url)
+                continue
             }
-            return Cache(months: kept)
+            memory[stored.url] = stored.month
         }
+        return memory
+    }
 
-        static func url(_ player: String) -> URL? {
-            FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-                .appendingPathComponent("chesscom-\(player).json")
+    func put(_ name: String, url: String, _ month: ChessComClient.Month) {
+        guard player == name, let root = Self.root, let key = ChessComClient.monthOf(url) else {
+            return
         }
+        memory[url] = month
+        let dir = root.appendingPathComponent(name, isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        guard let data = try? JSONEncoder().encode(Stored(url: url, month: month)) else { return }
+        try? data.write(to: dir.appendingPathComponent("\(key).json"), options: .atomic)
+    }
 
-        // Validated on read: an old or unreadable file, or one with a game that has no id or
-        // no moves list, counts as empty.
-        static func load(_ player: String) -> Cache {
-            guard let url = url(player), let data = try? Data(contentsOf: url),
-                let cache = try? JSONDecoder().decode(Cache.self, from: data),
-                cache.version == version,
-                cache.months.allSatisfy({ m in m.games.allSatisfy { !$0.id.isEmpty } })
-            else { return Cache() }
-            return cache
-        }
-
-        func save(_ player: String) {
-            guard let url = Self.url(player), let data = try? JSONEncoder().encode(self) else {
-                return
+    // Forgets the months Chess.com no longer lists.
+    func keep(_ name: String, only listed: Set<String>) {
+        guard player == name, let root = Self.root else { return }
+        let dir = root.appendingPathComponent(name, isDirectory: true)
+        for url in memory.keys where !listed.contains(url) {
+            memory[url] = nil
+            if let key = ChessComClient.monthOf(url) {
+                try? FileManager.default.removeItem(at: dir.appendingPathComponent("\(key).json"))
             }
-            try? data.write(to: url, options: .atomic)
         }
     }
 }
 
 // Runs async operations one at a time, in the order they were asked for. An actor alone
-// wouldn't do: it lets another call in while one awaits the network.
+// wouldn't do: it lets another call in while one awaits the network. Cancelling the caller
+// reaches its operation: one that hasn't started never runs (CancellationError), and one in
+// flight is cancelled (URLSession then throws).
 private actor SerialQueue {
     private var tail: Task<Void, Never>?
 
@@ -406,9 +495,14 @@ private actor SerialQueue {
         let previous = tail
         let task = Task<T, Error> {
             await previous?.value
+            try Task.checkCancellation()
             return try await op()
         }
         tail = Task { _ = try? await task.value }
-        return try await task.value
+        return try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
     }
 }
