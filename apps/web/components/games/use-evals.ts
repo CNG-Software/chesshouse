@@ -13,20 +13,14 @@
 // isn't stored: the position is asked again when it is next on screen, so the panel never
 // waits forever. Only a null from getEval (a 404) means Lichess has no evaluation.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SWEEP_MISSES, type Evals, type EvalStatus } from "@/components/games/judgements";
 import { getEval, pausedUntil, type CloudEval } from "@/lib/cloud-eval";
 
-const SWEEP_MISSES = 3;
 const SWEEP_FAILURES = 3;
 const WANT_MS = 300;
 const SLOW_MS = 15_000;
 
-// What the panel can say about a position.
-export type EvalStatus = "ready" | "none" | "loading" | "paused" | "offline" | "failed";
-
-export type Evals = {
-    get: (fen: string) => CloudEval | null | undefined; // undefined: not known (yet)
-    status: (fen: string) => EvalStatus;
-};
+export type { Evals, EvalStatus };
 
 type Asked = CloudEval | null | "paused" | "failed";
 
@@ -36,6 +30,7 @@ export function useEvals(sweep: string[], want: string[]): Evals {
     const [, setTick] = useState(0);
     const [online, setOnline] = useState(() => navigator.onLine !== false);
     const [paused, setPaused] = useState<number | null>(null);
+    const [sweeping, setSweeping] = useState(true);
 
     useEffect(() => {
         const up = () => setOnline(true);
@@ -93,6 +88,7 @@ export function useEvals(sweep: string[], want: string[]): Evals {
     useEffect(() => {
         if (!active) return;
         const ctrl = new AbortController();
+        setSweeping(true);
         void (async () => {
             let misses = 0;
             let failures = 0;
@@ -103,12 +99,13 @@ export function useEvals(sweep: string[], want: string[]): Evals {
                 if (ctrl.signal.aborted || r === "paused") return;
                 if (r === "failed") {
                     // Not a miss: Lichess may well have it. Asked again when it's on screen.
-                    if (++failures >= SWEEP_FAILURES) return;
+                    if (++failures >= SWEEP_FAILURES) break;
                     continue;
                 }
                 misses = r ? 0 : misses + 1;
-                if (misses >= SWEEP_MISSES) return;
+                if (misses >= SWEEP_MISSES) break;
             }
+            setSweeping(false);
         })();
         return () => ctrl.abort();
     }, [sweepKey, active, ask]);
@@ -142,5 +139,6 @@ export function useEvals(sweep: string[], want: string[]): Evals {
             if (failed.current.has(fen)) return "failed";
             return "loading";
         },
+        sweeping,
     };
 }

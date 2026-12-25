@@ -1,6 +1,6 @@
 // Settings, a sheet from the profile button (the site's "Board and theme" dialog, plus practice,
-// the account and reminders): appearance, board, pieces with their credit, sound, the daily goal
-// and hiding moves while drilling, then the account, reminders and licences.
+// the account and reminders): appearance, board, pieces with their credit, sound, hiding
+// moves while drilling, then the account, reminders and licences.
 import SwiftUI
 
 struct SettingsView: View {
@@ -8,7 +8,6 @@ struct SettingsView: View {
     @AppStorage("board") private var boardId = GeneratedTheme.defaultBoard
     @AppStorage("pieces") private var pieceSet = GeneratedTheme.defaultPieces
     @AppStorage("sound") private var sound = true
-    @AppStorage(Prefs.dailyGoalKey) private var dailyGoal = Prefs.dailyGoalDefault
     @AppStorage(Prefs.hideDrillMovesKey) private var hideDrillMoves = false
 
     private let columns = [GridItem(.adaptive(minimum: 72), spacing: 12)]
@@ -77,13 +76,6 @@ struct SettingsView: View {
             }
 
             Section {
-                Picker("Daily goal", selection: $dailyGoal) {
-                    ForEach(Prefs.dailyGoalChoices, id: \.self) { n in
-                        Text("\(n) lines a day").tag(n)
-                    }
-                }
-                .font(.ui(17))
-                .warmRow()
                 Toggle("Hide moves while drilling", isOn: $hideDrillMoves)
                     .font(.ui(17))
                     .warmRow()

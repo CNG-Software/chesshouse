@@ -1,11 +1,13 @@
 "use client";
 
 // "Your games": the learner links a Chess.com username, and the page reads their whole public
-// history (lib/chesscom.ts), compares the games with our lines as SAN text
-// (lib/game-insights.ts) and shows two things: what to work on, opening by opening (the newest
-// RECENT_GAMES games), and every game, 20 to a page with filters, each opening in the game
-// viewer (game-viewer.tsx). Holes seen in at least two games become trouble spots (progress.ts
-// addGameHoles), once each: `through` remembers the newest game already counted.
+// history (lib/chesscom.ts) and shows every game, 20 to a page with filters, each opening in the
+// game viewer (game-viewer.tsx), beside their record (games-record.tsx) and what to work on, from
+// the newest RECENT_GAMES games compared with our lines as SAN text (work-on.tsx,
+// lib/game-insights.ts). From lg the games are on the left and the rest is a sticky column on the
+// right; below lg the record and one sentence come first. Holes seen in at least two games become
+// trouble spots (progress.ts addGameHoles), once each: `through` remembers the newest game
+// already counted.
 //
 // Cached first: the cached games paint at once, then the background load reads the months that
 // are new or unfinished, newest first, one request at a time; leaving the page stops it and the
@@ -14,25 +16,24 @@
 // on screen first, then the rest in idle time, memoised by game id. The page and the filters
 // live in the address (?page=3&result=losses&color=black&time=blitz&opening=…&lesson=…), read
 // after mount and written with history.replaceState, so Back from a game lands where it left.
+// The filtered games are also left in game-order.ts, for the viewer's Newer and Older.
 // The lines come from the static /data/book route and the names from /data/catalog, so no lesson
 // or catalog data ships in this bundle. Progress is empty on the server and the first render,
 // so everything that depends on the link renders after mount.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { setGameOrder } from "@/components/games/game-order";
+import { GameRow, idle } from "@/components/games/game-row";
+import { count, loadBook, thousands } from "@/components/games/game-text";
 import {
-    count,
-    gameHref,
-    loadBook,
-    moveNo,
-    Numbered,
-    resultWords,
-    timeClassWord,
-    whenPlayed,
-    withRating,
-} from "@/components/review/game-text";
+    RecordPanel,
+    type OpeningsState,
+    type RecordFilter,
+} from "@/components/games/games-record";
+import { WorkOn } from "@/components/games/work-on";
 import {
     cachedGames,
     checkUser,
@@ -45,17 +46,14 @@ import {
 } from "@/lib/chesscom";
 import {
     newHoleSpots,
-    RECENT,
+    record,
     summarise,
     verdict,
     type BookLine,
     type GameVerdict,
-    type Hole,
-    type OpeningInsight,
-    type OpponentExit,
-    type Summary,
+    type GamesRecord,
 } from "@/lib/game-insights";
-import { replay, type ReplayPly } from "@/lib/game-replay";
+import { replay } from "@/lib/game-replay";
 import { familyOf, loadNames, openingOf, type NameMap } from "@/lib/opening-names";
 import {
     addGameHoles,
@@ -68,12 +66,7 @@ import {
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
-// What "What to work on" shows: the newest RECENT_GAMES games, analysed.
-type Data = {
-    summary: Summary;
-};
-
-// The load's state, shown in one quiet status line above whatever is on the page.
+// The load's state, shown in the quiet line under the heading.
 type Status =
     | { kind: "loading"; games: number; oldest: string | null }
     | { kind: "done"; games: number; marked: Marked }
@@ -95,7 +88,7 @@ type Query = {
     color: ColorFilter;
     time: TimeFilter;
     opening: string | null; // a Lichess family ("Sicilian Defense")
-    lesson: string | null; // one of our openings, by slug ("See these 4 games")
+    lesson: string | null; // one of our openings, by slug ("See all your games")
 };
 
 const RESULTS: { id: Result; label: string }[] = [
@@ -106,12 +99,12 @@ const RESULTS: { id: Result; label: string }[] = [
     { id: "left", label: "Left the line" },
 ];
 const COLORS: { id: ColorFilter; label: string }[] = [
-    { id: "any", label: "Any" },
+    { id: "any", label: "Any colour" },
     { id: "white", label: "White" },
     { id: "black", label: "Black" },
 ];
 const TIMES: { id: TimeFilter; label: string }[] = [
-    { id: "any", label: "Any" },
+    { id: "any", label: "Any time control" },
     { id: "bullet", label: "Bullet" },
     { id: "blitz", label: "Blitz" },
     { id: "rapid", label: "Rapid" },
@@ -129,9 +122,17 @@ const DEFAULT_QUERY: Query = {
     lesson: null,
 };
 
-// The Lichess name of each game, by id (null: no named position). Kept for the session, so the
-// list is named at once when the learner comes back from a game.
-const gameNames = new Map<string, string | null>();
+// While the games are being named, the page is drawn again at most this often.
+const NAMED_EVERY = 250;
+
+// The Lichess name of each game and the ply it was reached at, by id (null: no named position).
+// Kept for the session, so the list is named at once when the learner comes back from a game.
+const gameNames = new Map<string, { name: string; ply: number } | null>();
+
+// The best and worst openings as last settled, for the session: shown while a refresh, or a new
+// visit, reads the games again. `partial`: they came from the saved games, as the load failed.
+let lastBest:
+    (Pick<GamesRecord, "best" | "worst"> & { username: string; partial: boolean }) | null = null;
 
 export function YourGames() {
     const progress = useProgress();
@@ -169,10 +170,10 @@ function LinkForm() {
     }
 
     return (
-        <section className="max-w-xl animate-fade-in">
+        <section className="mt-4 max-w-xl animate-fade-in">
             <p className="font-serif text-xl leading-relaxed text-foreground/85">
-                Chesshouse reads your public Chess.com games and shows where you leave the lines
-                you&apos;ve learned.
+                Link your Chess.com username to see every game you&apos;ve played there, with the
+                name of its opening and the best moves.
             </p>
             <form onSubmit={link} className="mt-8 grid gap-3">
                 <label htmlFor="chesscom-username" className="text-sm text-muted-foreground">
@@ -220,8 +221,9 @@ function Linked({ username }: { username: string }) {
     // undefined while loading; null when the catalog couldn't be loaded.
     const [names, setNames] = useState<NameMap | null | undefined>(undefined);
     // Bumped whenever more games have been named, to draw them.
-    const [, setNamed] = useState(0);
+    const [named, setNamed] = useState(0);
     const listHeading = useRef<HTMLHeadingElement>(null);
+    const unlinkButton = useRef<HTMLButtonElement>(null);
     // Each game's verdict against the book, by id: the book doesn't change, so a game is only
     // analysed once however many times the list grows.
     const verdictCache = useRef(new Map<string, GameVerdict>());
@@ -322,15 +324,13 @@ function Linked({ username }: { username: string }) {
         return () => run.current?.abort();
     }, [refresh]);
 
-    useEffect(() => {
-        let live = true;
+    const fetchNames = useCallback(() => {
+        setNames(undefined);
         loadNames()
-            .then((n) => live && setNames(n))
-            .catch(() => live && setNames(null));
-        return () => {
-            live = false;
-        };
+            .then(setNames)
+            .catch(() => setNames(null));
     }, []);
+    useEffect(() => fetchNames(), [fetchNames]);
 
     // The address follows the page and the filters.
     useEffect(() => {
@@ -343,28 +343,50 @@ function Linked({ username }: { username: string }) {
         return map;
     }, [games, book]);
 
-    const data = useMemo<Data | null>(() => {
+    const summary = useMemo(() => {
         if (!book || games.length === 0) return null;
         const recent = games.slice(0, RECENT_GAMES).map((g) => verdicts.get(g.id)!);
-        return { summary: summarise(recent, book) };
+        return summarise(recent, book);
     }, [games, book, verdicts]);
 
     const openings = useMemo(() => new Map((book ?? []).map((l) => [l.slug, l.opening])), [book]);
 
-    // The games the filters let through, and the page of them on screen.
-    const filtered = games.filter((g) => matches(g, query, verdicts.get(g.id)));
+    // The games the filters let through, and the page of them on screen. Only the Opening filter
+    // depends on the names, which are kept outside React: `named` stands for them.
+    const namedFor = query.opening ? named : 0;
+    const filtered = useMemo(
+        () => games.filter((g) => matches(g, query, verdicts.get(g.id))),
+        [games, query, verdicts, namedFor],
+    );
+    const loading = status.kind === "loading";
+    const done = status.kind === "done";
+    const naming = names !== null && games.some((g) => !gameNames.has(g.id));
+    // The filtered list is final: every month is read, and an opening filter has every name.
+    const complete = done && !(query.opening && (naming || names === null));
+    // While it can still grow, a page past its end is kept, not cut back: it may yet fill.
+    const growing = loading || (query.opening !== null && naming);
     const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
-    const page = Math.min(Math.max(1, query.page), pages);
+    const page = growing ? query.page : Math.min(query.page, pages);
     const onPage = filtered.slice((page - 1) * PAGE, page * PAGE);
     const pageIds = onPage.map((g) => g.id).join("\n");
     // Each game's link carries the list's address, for "Back to your games".
     const listSearch = queryString({ ...query, page });
 
-    // Once everything is loaded, a page past the end is written back as the last page.
-    const done = status.kind === "done";
+    // Once the list is final, a page past its end is written back as the last page.
     useEffect(() => {
-        if (done && query.page !== page) setQuery((q) => ({ ...q, page }));
-    }, [done, page, query.page]);
+        if (complete && query.page !== page) setQuery((q) => ({ ...q, page }));
+    }, [complete, page, query.page]);
+
+    // The viewer's Newer and Older follow the list as it's filtered now.
+    useEffect(() => {
+        if (summary) {
+            setGameOrder(
+                username,
+                filtered.map((g) => g.id),
+                complete,
+            );
+        }
+    }, [username, summary, filtered, complete]);
 
     // Naming: the page on screen at once, then everything else in idle time.
     useEffect(() => {
@@ -381,15 +403,19 @@ function Linked({ username }: { username: string }) {
         }
         if (i > 0) setNamed((n) => n + 1);
         let cancel = () => {};
+        let drawn = performance.now();
         const step = (deadline?: IdleDeadline) => {
             const until = performance.now() + Math.max(8, deadline?.timeRemaining() ?? 12);
-            let done = 0;
-            while (i < todo.length && (done < 4 || performance.now() < until)) {
+            let n = 0;
+            while (i < todo.length && (n < 4 || performance.now() < until)) {
                 const g = todo[i++]!;
                 if (!gameNames.has(g.id)) gameNames.set(g.id, nameGame(names, g));
-                done++;
+                n++;
             }
-            setNamed((n) => n + 1);
+            if (i >= todo.length || performance.now() - drawn >= NAMED_EVERY) {
+                drawn = performance.now();
+                setNamed((x) => x + 1);
+            }
             if (i < todo.length) cancel = idle(step);
         };
         if (i < todo.length) cancel = idle(step);
@@ -397,27 +423,87 @@ function Linked({ username }: { username: string }) {
     }, [names, games, pageIds]);
 
     // The Opening filter's choices: the families named so far, most common first.
-    const families = new Map<string, number>();
-    for (const g of games) {
-        const n = gameNames.get(g.id);
-        if (n) families.set(familyOf(n), (families.get(familyOf(n)) ?? 0) + 1);
-    }
-    const familyList = [...families.entries()].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]));
-    const naming = names !== null && games.some((g) => !gameNames.has(g.id));
+    const families = useMemo(() => {
+        const n = new Map<string, number>();
+        for (const g of games) {
+            const f = familyOfGame(g);
+            if (f) n.set(f, (n.get(f) ?? 0) + 1);
+        }
+        return [...n.entries()].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]));
+    }, [games, named]);
+
+    // The totals follow the load; the best and worst openings wait for every game and its name,
+    // so they don't flicker (without a family, record() leaves them out). Until then the last
+    // settled ones stay. When the load fails, they come from the games it left us with.
+    const failed = status.kind === "error";
+    const settled = (done || failed) && Boolean(names) && !naming;
+    const results = useMemo(
+        () =>
+            record(
+                games.map((g) => ({
+                    color: g.color,
+                    result: g.result,
+                    family: settled ? familyOfGame(g) : null,
+                })),
+            ),
+        [games, settled],
+    );
+    useEffect(() => {
+        if (settled && games.length > 0) {
+            const { best, worst } = results;
+            lastBest = { username, best, worst, partial: failed };
+        }
+    }, [settled, games, results, username, failed]);
+    const last = !settled && lastBest?.username === username ? lastBest : null;
+    const openingsState: OpeningsState =
+        settled || last ? "ready" : names === null ? "none" : loading ? "loading" : "naming";
+
+    // Why no game is shown, if none is.
+    const lessonName = query.lesson ? (openings.get(query.lesson) ?? null) : null;
+    const none = noGames(query, lessonName);
+    let emptyText = `${none} yet.`;
+    if (query.opening && names === null) {
+        emptyText =
+            "Couldn't load the opening names, so your games can't be filtered by opening. Refresh to try again.";
+    } else if (query.opening && naming)
+        emptyText = `Looking for your games in the ${query.opening}…`;
+    else if (filtered.length > 0) emptyText = "Still loading older games…";
+    else if (loading) emptyText = `${none} so far. Still loading older games…`;
+    else if (failed) emptyText = `${none} among the games saved on this device.`;
 
     // A filter change starts again from the first page.
     const filter = (change: Partial<Omit<Query, "page">>) =>
         setQuery((q) => ({ ...q, ...change, page: 1 }));
 
-    function goPage(p: number) {
-        setQuery((q) => ({ ...q, page: Math.min(Math.max(1, p), pages) }));
+    // Scrolls to the top of the list when it's off the screen (or, with `below`, low on it).
+    function reveal(below: boolean) {
         requestAnimationFrame(() => {
             const h = listHeading.current;
-            if (h && h.getBoundingClientRect().top < 0) scrollTo(h, false);
+            if (!h) return;
+            const { top } = h.getBoundingClientRect();
+            if (top < 0 || (below && top > window.innerHeight * 0.6)) scrollTo(h, false);
         });
     }
 
-    // "See these 4 games": every game in one of our openings, scrolled into view.
+    function goPage(p: number) {
+        setQuery((q) => ({ ...q, page: Math.min(Math.max(1, p), pages) }));
+        reveal(false);
+    }
+
+    // The button goes away with the last filter, so the focus moves to the list's heading.
+    function clearFilters(change: Partial<Query> = DEFAULT_QUERY) {
+        setQuery((q) => ({ ...q, ...change, page: 1 }));
+        listHeading.current?.focus({ preventScroll: true });
+    }
+
+    // A line of the record: exactly the games it counts, or every game when it's pressed again.
+    const recordOn = (f: RecordFilter) => sameFilters(query, { ...DEFAULT_QUERY, ...f });
+    function pickRecord(f: RecordFilter) {
+        setQuery(recordOn(f) ? DEFAULT_QUERY : { ...DEFAULT_QUERY, ...f });
+        reveal(true);
+    }
+
+    // "See all your games" (What to work on): every game in one opening, scrolled into view.
     function seeOpening(slug: string) {
         setQuery({ ...DEFAULT_QUERY, lesson: slug });
         requestAnimationFrame(() => {
@@ -428,24 +514,33 @@ function Linked({ username }: { username: string }) {
 
     return (
         <section className="animate-fade-in">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="mr-auto text-muted-foreground">
-                    Your Chess.com games, as <span className="text-foreground">{username}</span>
-                </p>
-                <div className="flex gap-2">
+            <div className="mt-1 flex items-center gap-3 sm:mt-2">
+                <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 text-sm">
+                    <p className="[overflow-wrap:anywhere]">{username}</p>
+                    <StatusLine status={status} hasData={games.length > 0} />
+                </div>
+                <div className="-mr-3 flex shrink-0 max-sm:-my-0.5">
                     <Button
-                        variant="secondary"
-                        onClick={() => void refresh()}
-                        disabled={status.kind === "loading"}
-                        className="max-sm:h-11"
+                        variant="ghost"
+                        size="sm"
+                        // Not disabled, which would drop the keyboard focus.
+                        aria-disabled={loading}
+                        onClick={() => {
+                            if (loading) return;
+                            void refresh();
+                            if (names === null) fetchNames();
+                        }}
+                        className={cn(ARIA_DISABLED, "text-muted-foreground max-sm:h-11")}
                     >
                         Refresh
                     </Button>
                     <Button
+                        ref={unlinkButton}
                         variant="ghost"
+                        size="sm"
                         onClick={() => setConfirming(true)}
                         disabled={confirming}
-                        className="max-sm:h-11"
+                        className="text-muted-foreground max-sm:h-11"
                     >
                         Unlink
                     </Button>
@@ -471,7 +566,10 @@ function Linked({ username }: { username: string }) {
                         </Button>
                         <Button
                             variant="ghost"
-                            onClick={() => setConfirming(false)}
+                            onClick={() => {
+                                setConfirming(false);
+                                requestAnimationFrame(() => unlinkButton.current?.focus());
+                            }}
                             className="max-sm:h-11"
                         >
                             Cancel
@@ -479,10 +577,22 @@ function Linked({ username }: { username: string }) {
                     </div>
                 </div>
             )}
-            <StatusLine status={status} hasData={games.length > 0} />
-            {data && (
-                <>
-                    <WorkOn data={data} onSee={seeOpening} />
+            {summary && (
+                <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-y-3.5 sm:mt-6 sm:gap-y-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8 xl:gap-x-10">
+                    {/* The side column scrolls inside when it's taller than the screen; its padding
+                        keeps the lines' hover and focus from being cut off. */}
+                    <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-y-4.5 sm:gap-y-6 lg:sticky lg:top-[calc(5.5rem+env(safe-area-inset-top))] lg:col-start-2 lg:row-start-1 lg:-mx-3 lg:max-h-[calc(100svh-7rem-env(safe-area-inset-top))] lg:gap-y-8 lg:self-start lg:overflow-y-auto lg:px-3 lg:pb-2 lg:[scrollbar-width:thin]">
+                        <RecordPanel
+                            record={
+                                last ? { ...results, best: last.best, worst: last.worst } : results
+                            }
+                            openings={openingsState}
+                            partial={failed || Boolean(last?.partial)}
+                            isOn={recordOn}
+                            onPick={pickRecord}
+                        />
+                        <WorkOn summary={summary} onSee={seeOpening} />
+                    </div>
                     <AllGames
                         total={games.length}
                         filtered={filtered.length}
@@ -491,16 +601,18 @@ function Linked({ username }: { username: string }) {
                         page={page}
                         pages={pages}
                         query={query}
-                        lessonName={query.lesson ? (openings.get(query.lesson) ?? null) : null}
-                        families={familyList}
-                        naming={naming}
+                        lessonName={lessonName}
+                        families={families}
+                        named={names !== null}
+                        emptyText={emptyText}
                         verdicts={verdicts}
                         openings={openings}
                         headingRef={listHeading}
                         onFilter={filter}
+                        onClear={clearFilters}
                         onPage={goPage}
                     />
-                </>
+                </div>
             )}
         </section>
     );
@@ -516,23 +628,26 @@ function verdictOf(cache: Map<string, GameVerdict>, g: GameRecord, book: BookLin
 }
 
 // The game's Lichess name: the deepest named position in its first NAME_PLIES plies.
-function nameGame(names: NameMap, g: GameRecord): string | null {
+function nameGame(names: NameMap, g: GameRecord): { name: string; ply: number } | null {
     try {
-        const plies: ReplayPly[] | null = replay(g.sans.slice(0, NAME_PLIES));
-        return plies ? (openingOf(names, plies, NAME_PLIES)?.name ?? null) : null;
+        const plies = replay(g.sans.slice(0, NAME_PLIES));
+        return plies ? openingOf(names, plies) : null;
     } catch {
         return null;
     }
+}
+
+// The game's Lichess family ("Sicilian Defense"), or null when it has none or isn't named yet.
+function familyOfGame(g: GameRecord): string | null {
+    const named = gameNames.get(g.id);
+    return named ? familyOf(named.name) : null;
 }
 
 function matches(g: GameRecord, q: Query, v: GameVerdict | undefined): boolean {
     if (q.lesson && v?.slug !== q.lesson) return false;
     if (q.color !== "any" && g.color !== q.color) return false;
     if (q.time !== "any" && g.timeClass !== q.time) return false;
-    if (q.opening) {
-        const name = gameNames.get(g.id);
-        if (!name || familyOf(name) !== q.opening) return false;
-    }
+    if (q.opening && familyOfGame(g) !== q.opening) return false;
     switch (q.result) {
         case "wins":
             return g.result === "win";
@@ -547,18 +662,11 @@ function matches(g: GameRecord, q: Query, v: GameVerdict | undefined): boolean {
     }
 }
 
-const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+// A button that can't be used now but keeps the keyboard focus: aria-disabled and a click that does
+// nothing, looking like a disabled one.
+const ARIA_DISABLED = "aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
-// Runs `fn` when the browser is idle (or soon, where requestIdleCallback is missing); returns a
-// canceller.
-function idle(fn: (deadline?: IdleDeadline) => void): () => void {
-    if (typeof window.requestIdleCallback === "function") {
-        const h = window.requestIdleCallback(fn, { timeout: 1000 });
-        return () => window.cancelIdleCallback(h);
-    }
-    const h = window.setTimeout(() => fn(), 30);
-    return () => window.clearTimeout(h);
-}
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 function scrollTo(el: HTMLElement, focus: boolean) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -598,6 +706,10 @@ function queryString(q: Query): string {
     if (q.lesson) p.set("lesson", q.lesson);
     return p.toString();
 }
+
+// The same games, whatever the page.
+const sameFilters = (a: Query, b: Query) =>
+    queryString({ ...a, page: 1 }) === queryString({ ...b, page: 1 });
 
 function writeQuery(q: Query) {
     const search = queryString(q);
@@ -680,7 +792,7 @@ function StatusLine({ status, hasData }: { status: Status; hasData: boolean }) {
         <p
             aria-live="polite"
             className={cn(
-                "mt-6 text-sm tabular-nums",
+                "tabular-nums",
                 status.kind === "error" && !hasData ? "text-destructive" : "text-muted-foreground",
             )}
         >
@@ -695,8 +807,6 @@ function loadedText(games: number, oldest: string | null): string | null {
     const what = games === 1 ? "1 game" : `${thousands(games)} games`;
     return `Loaded ${what} back to ${monthName(oldest)}`;
 }
-
-const thousands = (n: number) => n.toLocaleString("en-GB");
 
 // "2022-03" -> "March 2022".
 function monthName(month: string): string {
@@ -718,132 +828,6 @@ function markedText({ added, again }: Marked): string | null {
     return null;
 }
 
-// --- What to work on ---
-
-function WorkOn({ data, onSee }: { data: Data; onSee: (slug: string) => void }) {
-    const { summary } = data;
-    return (
-        <section className="mt-8">
-            <h2 className="font-display text-3xl">What to work on</h2>
-            {summary.openings.length > 0 ? (
-                <ul className="card-group mt-4 max-w-2xl divide-y divide-border border-y border-border">
-                    {summary.openings.map((o) => (
-                        <OpeningRow key={o.slug} insight={o} onSee={() => onSee(o.slug)} />
-                    ))}
-                </ul>
-            ) : (
-                <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">
-                    None of these games reached an opening you can learn here, on the side you
-                    played.
-                </p>
-            )}
-            {summary.outside > 0 && summary.openings.length > 0 && (
-                <p className="mt-4 max-w-xl text-sm text-muted-foreground">
-                    {summary.outside === 1
-                        ? "1 game was in an opening Chesshouse doesn't teach yet."
-                        : `${summary.outside} games were in openings Chesshouse doesn't teach yet.`}
-                </p>
-            )}
-        </section>
-    );
-}
-
-function OpeningRow({ insight: o, onSee }: { insight: OpeningInsight; onSee: () => void }) {
-    // Does the results sentence cover every game in this opening? Then "of them" in the hole
-    // sentence means the same games.
-    const all = o.games <= RECENT;
-    const hole = o.holes[0];
-    const exits = o.opponentExits.slice(0, 2);
-    return (
-        <li className="py-5 max-sm:px-4">
-            <h3 className="font-display text-2xl leading-tight">
-                <Link
-                    href={`/openings/${o.slug}`}
-                    className="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:underline sm:min-h-0"
-                >
-                    {o.opening}
-                </Link>
-            </h3>
-            <p className="mt-2 max-w-[60ch] font-serif text-xl leading-[1.6]">
-                {results(o)}
-                {hole && (
-                    <>
-                        {" "}
-                        <HoleSentence hole={hole} games={o.games} all={all} />
-                    </>
-                )}
-            </p>
-            {exits.map((x) => (
-                <ExitLine key={`${x.lineKey}:${x.ply}:${x.playedSan}`} exit={x} />
-            ))}
-            <div className="mt-3 flex flex-wrap gap-2">
-                {hole && (
-                    <Button asChild size="sm" variant="secondary" className="max-sm:h-11">
-                        <Link
-                            href={`/openings/${hole.lineKey}/drill?from=${hole.ply}`}
-                            aria-label={`Practise move ${moveNo(hole.ply)} of the ${o.opening}`}
-                        >
-                            Practise move {moveNo(hole.ply)}
-                        </Link>
-                    </Button>
-                )}
-                <Button size="sm" variant="ghost" onClick={onSee} className="max-sm:h-11">
-                    {o.games === 1 ? "See this game" : `See these ${o.games} games`}
-                </Button>
-            </div>
-        </li>
-    );
-}
-
-// "You've lost 8 of your last 10 games in the Caro-Kann Defense."
-function results(o: OpeningInsight): string {
-    const where = `in the ${o.opening}`;
-    if (o.games > RECENT) {
-        const { games, losses } = o.recent;
-        return losses > 0
-            ? `You've lost ${losses} of your last ${games} games ${where}.`
-            : `You haven't lost any of your last ${games} games ${where}.`;
-    }
-    if (o.games === 1) {
-        const what = o.wins ? "won" : o.draws ? "drew" : "lost";
-        return `You ${what} your only game ${where}.`;
-    }
-    if (o.losses > 0) return `You've lost ${o.losses} of your ${o.games} games ${where}.`;
-    if (o.draws === 0) return `You've won all ${o.games} of your games ${where}.`;
-    if (o.wins === 0) return `You've drawn all ${o.games} of your games ${where}.`;
-    return `You've won ${o.wins} and drawn ${o.draws} of your ${o.games} games ${where}.`;
-}
-
-// "In 6 of them you left the line at move 9: you played 9...h6, where the line plays 9...♘d7."
-// `all`: the sentence before covered every game in the opening, not only the recent ones.
-function HoleSentence({ hole, games, all }: { hole: Hole; games: number; all: boolean }) {
-    const lead = !all
-        ? `In ${hole.count} of your ${games} games in it`
-        : games === 1
-          ? "In it"
-          : hole.count === 1
-            ? "In one of them"
-            : `In ${hole.count} of them`;
-    return (
-        <>
-            {lead} you left the line at move {moveNo(hole.ply)}: you played{" "}
-            <Numbered ply={hole.ply} san={hole.playedSan} />, where the line plays{" "}
-            <Numbered ply={hole.ply} san={hole.expectedSan} className="text-primary" />.
-        </>
-    );
-}
-
-// "Your opponents left the line with 3.exd5 in 5 games." (A move one of our sidelines covers
-// keeps the game in book, so an exit never has a sideline to point to.)
-function ExitLine({ exit }: { exit: OpponentExit }) {
-    return (
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Your opponents left the line with <Numbered ply={exit.ply} san={exit.playedSan} /> in{" "}
-            {count(exit.count, "game")}.
-        </p>
-    );
-}
-
 // --- All games ---
 
 function AllGames({
@@ -855,12 +839,14 @@ function AllGames({
     query,
     lessonName,
     families,
-    naming,
+    named,
+    emptyText,
     verdicts,
     openings,
     headingRef,
     listSearch,
     onFilter,
+    onClear,
     onPage,
 }: {
     total: number;
@@ -871,75 +857,93 @@ function AllGames({
     query: Query;
     lessonName: string | null;
     families: [string, number][]; // most common first
-    naming: boolean; // some games aren't named yet
+    named: boolean; // names are loaded or on their way (false: they couldn't be loaded)
+    emptyText: string; // what to say when no game is shown
     verdicts: Map<string, GameVerdict>;
     openings: Map<string, string>;
     headingRef: React.RefObject<HTMLHeadingElement | null>;
     listSearch: string;
     onFilter: (change: Partial<Omit<Query, "page">>) => void;
+    onClear: (change?: Partial<Query>) => void;
     onPage: (page: number) => void;
 }) {
     const now = useNow();
+    const narrowed = !sameFilters(query, DEFAULT_QUERY);
     // The chosen family stays a choice while the games that carry it are still being named.
-    const choices =
-        query.opening && !families.some(([f]) => f === query.opening)
-            ? [...families, [query.opening, null] as const]
-            : families;
+    const choices = [
+        { id: "", label: "Any opening" },
+        ...(query.opening && !families.some(([f]) => f === query.opening)
+            ? [{ id: query.opening, label: query.opening }]
+            : []),
+        ...families.map(([f, n]) => ({ id: f, label: `${f} (${thousands(n)})` })),
+    ];
 
     return (
-        <section className="mt-12">
-            <h2
-                ref={headingRef}
-                tabIndex={-1}
-                className="scroll-mt-24 font-display text-3xl outline-none"
+        <section className="min-w-0 lg:col-start-1 lg:row-start-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <h2
+                    ref={headingRef}
+                    tabIndex={-1}
+                    className="scroll-mt-24 font-display text-2xl outline-none"
+                >
+                    All games
+                </h2>
+                <p className="text-sm text-muted-foreground tabular-nums">
+                    {filtered === total ? (
+                        <>
+                            {thousands(total)} <span className="max-sm:hidden">standard </span>
+                            {total === 1 ? "game" : "games"}, newest first.
+                        </>
+                    ) : (
+                        `${thousands(filtered)} of ${thousands(total)} games, newest first.`
+                    )}
+                </p>
+            </div>
+            {/* One row where the four controls fit side by side (min-w), else two. */}
+            <div
+                role="group"
+                aria-label="Filter the games"
+                className="mt-1.5 flex flex-wrap gap-1.5 sm:mt-2 sm:gap-2 lg:mt-3"
             >
-                All games
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-                {filtered === total
-                    ? `${total === 1 ? "1 standard game" : `${thousands(total)} standard games`}, newest first.`
-                    : `${thousands(filtered)} of ${thousands(total)} games, newest first.`}
-            </p>
-            <div role="group" aria-label="Filter the games" className="mt-4 grid gap-2">
                 <Segmented
                     label="Result"
                     options={RESULTS}
                     value={query.result}
                     onChange={(result) => onFilter({ result })}
                 />
-                <div className="flex flex-wrap items-center gap-2">
-                    <Segmented
+                <div className="grid min-w-full flex-1 grid-cols-[10fr_13.7fr_11.3fr] gap-1.5 sm:min-w-96 sm:gap-2 lg:max-xl:min-w-84 lg:max-xl:gap-1.5 xl:grid-cols-[7.125rem_9.375rem_minmax(0,1fr)]">
+                    <Select
+                        id="color-filter"
                         label="Colour"
                         options={COLORS}
                         value={query.color}
+                        any="any"
                         onChange={(color) => onFilter({ color })}
                     />
-                    <Segmented
+                    <Select
+                        id="time-filter"
                         label="Time control"
                         options={TIMES}
                         value={query.time}
+                        any="any"
                         onChange={(time) => onFilter({ time })}
                     />
-                    <label htmlFor="opening-filter" className="sr-only">
-                        Opening
-                    </label>
-                    <select
+                    <Select
                         id="opening-filter"
+                        label="Opening"
+                        options={choices}
                         value={query.opening ?? ""}
-                        onChange={(e) => onFilter({ opening: e.target.value || null })}
-                        className="press min-h-11 max-w-full rounded-lg bg-muted px-3 text-sm text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10"
-                    >
-                        <option value="">Any opening</option>
-                        {choices.map(([family, n]) => (
-                            <option key={family} value={family}>
-                                {n === null ? family : `${family} (${thousands(n)})`}
-                            </option>
-                        ))}
-                    </select>
+                        any=""
+                        onChange={(opening) => onFilter({ opening: opening || null })}
+                    />
+                </div>
+            </div>
+            {narrowed && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                     {lessonName && (
                         <button
                             type="button"
-                            onClick={() => onFilter({ lesson: null })}
+                            onClick={() => onClear({ lesson: null })}
                             aria-label={`Show every opening, not only the ${lessonName}`}
                             className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
                         >
@@ -947,26 +951,37 @@ function AllGames({
                             <X className="size-3.5 text-muted-foreground" aria-hidden />
                         </button>
                     )}
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onClear()}
+                        className="text-muted-foreground first:-ml-3 max-sm:h-11"
+                    >
+                        Clear filters
+                    </Button>
                 </div>
-            </div>
+            )}
             {shown.length === 0 ? (
-                <p className="mt-6 max-w-xl leading-relaxed text-muted-foreground">
-                    {query.opening && naming
-                        ? `Looking for your games in the ${query.opening}…`
-                        : emptyText(query, lessonName)}
-                </p>
+                <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">{emptyText}</p>
             ) : (
                 <>
-                    <ul className="card-group mt-4 max-w-2xl divide-y divide-border border-y border-border">
+                    <ul className="card-group mt-2 divide-y sm:mt-3 divide-border border-y border-border">
                         {shown.map((g) => {
                             const v = verdicts.get(g.id);
-                            const ours = v?.slug ? (openings.get(v.slug) ?? null) : null;
+                            const ours = v?.slug ? openings.get(v.slug) : undefined;
+                            // undefined until the game is named (null: it has no name).
+                            const name =
+                                gameNames.get(g.id) ??
+                                (gameNames.has(g.id) || !named ? null : undefined);
                             return (
                                 <GameRow
                                     key={g.id}
                                     game={g}
                                     v={v}
-                                    opening={gameNames.get(g.id) ?? ours}
+                                    opening={
+                                        name?.name ?? ours ?? (name === null ? null : undefined)
+                                    }
+                                    namedPly={name === null ? null : name?.ply}
                                     listSearch={listSearch}
                                     now={now}
                                 />
@@ -976,13 +991,13 @@ function AllGames({
                     {pages > 1 && (
                         <nav
                             aria-label="Pages"
-                            className="mt-3 flex max-w-2xl items-center justify-between gap-2"
+                            className="mt-3 flex items-center justify-between gap-2"
                         >
                             <Button
                                 variant="ghost"
-                                onClick={() => onPage(page - 1)}
-                                disabled={page <= 1}
-                                className="max-sm:h-11"
+                                aria-disabled={page <= 1}
+                                onClick={() => page > 1 && onPage(page - 1)}
+                                className={cn(ARIA_DISABLED, "max-sm:h-11")}
                             >
                                 Newer
                             </Button>
@@ -991,9 +1006,9 @@ function AllGames({
                             </p>
                             <Button
                                 variant="ghost"
-                                onClick={() => onPage(page + 1)}
-                                disabled={page >= pages}
-                                className="max-sm:h-11"
+                                aria-disabled={page >= pages}
+                                onClick={() => page < pages && onPage(page + 1)}
+                                className={cn(ARIA_DISABLED, "max-sm:h-11")}
                             >
                                 Older
                             </Button>
@@ -1005,7 +1020,8 @@ function AllGames({
     );
 }
 
-// A row of toggle buttons for one filter (aria-pressed), on the muted surface.
+// A row of toggle buttons for one filter (aria-pressed), on the muted surface. On phones it fills
+// the row, and scrolls sideways on the narrowest ones.
 function Segmented<T extends string>({
     label,
     options,
@@ -1021,7 +1037,7 @@ function Segmented<T extends string>({
         <div
             role="group"
             aria-label={label}
-            className="inline-flex flex-wrap rounded-lg bg-muted p-1"
+            className="flex max-w-full overflow-x-auto rounded-lg bg-muted max-sm:w-full sm:p-1"
         >
             {options.map((o) => (
                 <button
@@ -1030,7 +1046,7 @@ function Segmented<T extends string>({
                     aria-pressed={value === o.id}
                     onClick={() => onChange(o.id)}
                     className={cn(
-                        "press min-h-11 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8",
+                        "press min-h-11 shrink-0 rounded-md px-2.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:grow max-sm:rounded-lg sm:min-h-8 lg:max-xl:px-2 lg:max-xl:text-[13px]",
                         value === o.id
                             ? "bg-secondary text-foreground"
                             : "text-muted-foreground hover:text-foreground",
@@ -1039,6 +1055,54 @@ function Segmented<T extends string>({
                     {o.label}
                 </button>
             ))}
+        </div>
+    );
+}
+
+// A native menu for one filter. `any` is the choice that filters nothing: anything else is set in
+// the full text colour, like a pressed button.
+function Select<T extends string>({
+    id,
+    label,
+    options,
+    value,
+    any,
+    onChange,
+}: {
+    id: string;
+    label: string;
+    options: { id: T; label: string }[];
+    value: T;
+    any: T;
+    onChange: (v: T) => void;
+}) {
+    return (
+        <div className="relative min-w-0">
+            <label htmlFor={id} className="sr-only">
+                {label}
+            </label>
+            <select
+                id={id}
+                value={value}
+                onChange={(e) => onChange(e.target.value as T)}
+                className={cn(
+                    "h-11 w-full appearance-none truncate rounded-lg pr-5 pl-2 text-[13px] transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10 sm:pr-7 sm:pl-2.5 sm:text-sm lg:max-xl:pr-5 lg:max-xl:pl-2 lg:max-xl:text-[13px]",
+                    value === any
+                        ? "bg-muted text-muted-foreground hover:text-foreground"
+                        : "bg-secondary text-foreground",
+                )}
+            >
+                {options.map((o) => (
+                    // The menu itself is drawn by the system, on some of them in these colours.
+                    <option key={o.id} value={o.id} className="bg-popover text-popover-foreground">
+                        {o.label}
+                    </option>
+                ))}
+            </select>
+            <ChevronDown
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 right-1.5 size-3.5 -translate-y-1/2 text-muted-foreground sm:right-2 lg:max-xl:right-1.5"
+            />
         </div>
     );
 }
@@ -1058,73 +1122,12 @@ const TIME_WORDS: Record<TimeFilter, string> = {
     daily: "in daily chess",
 };
 
-// "No losses with Black in blitz yet."
-function emptyText(q: Query, lessonName: string | null): string {
+// "No losses with Black in blitz"
+function noGames(q: Query, lessonName: string | null): string {
     const parts = [RESULT_WORDS[q.result]];
     if (q.color !== "any") parts.push(`with ${q.color === "white" ? "White" : "Black"}`);
     if (q.time !== "any") parts.push(TIME_WORDS[q.time]);
     if (q.opening) parts.push(`in the ${q.opening}`);
     if (lessonName && lessonName !== q.opening) parts.push(`in the ${lessonName}`);
-    return `${parts.join(" ")} yet.`;
-}
-
-function GameRow({
-    game: g,
-    v,
-    opening,
-    listSearch,
-    now,
-}: {
-    game: GameRecord;
-    v: GameVerdict | undefined;
-    opening: string | null; // the Lichess name, or else our opening's
-    listSearch: string;
-    now: Date | null;
-}) {
-    const leftPly = v?.leftPly;
-    const name = opening ?? "Opening Chesshouse doesn't teach";
-    return (
-        <li>
-            <Link
-                href={gameHref(g.id, listSearch)}
-                className="flex min-h-11 items-start gap-4 py-3 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none max-sm:px-4 sm:-mx-3 sm:rounded-md sm:px-3"
-            >
-                <div className="min-w-0 flex-1">
-                    <p>
-                        <span
-                            className={cn(
-                                "font-medium",
-                                g.result === "win" && "text-success",
-                                g.result === "loss" && "text-destructive",
-                            )}
-                        >
-                            {resultWords(g)}
-                        </span>{" "}
-                        <span className="text-muted-foreground">
-                            against {withRating(g.opponent.name, g.opponent.rating)}
-                        </span>
-                    </p>
-                    <p className="mt-0.5 truncate text-sm text-muted-foreground" title={name}>
-                        {name}
-                    </p>
-                    {leftPly !== undefined && (
-                        <p
-                            className={cn(
-                                "mt-0.5 text-sm",
-                                v?.leftBy === "you" ? "text-foreground" : "text-faint-foreground",
-                            )}
-                        >
-                            {v?.leftBy === "you"
-                                ? `Left the line at move ${moveNo(leftPly)}`
-                                : `Your opponent left the book at move ${moveNo(leftPly)}`}
-                        </p>
-                    )}
-                </div>
-                <div className="shrink-0 text-right text-sm text-muted-foreground tabular-nums">
-                    <p>{timeClassWord(g.timeClass)}</p>
-                    {now && <p className="mt-0.5">{whenPlayed(g.endTime, now)}</p>}
-                </div>
-            </Link>
-        </li>
-    );
+    return parts.join(" ");
 }

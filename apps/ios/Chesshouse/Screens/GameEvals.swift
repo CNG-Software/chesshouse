@@ -1,5 +1,5 @@
 // The game viewer's Lichess cloud evaluations (Games/CloudEvalClient.swift), asked for politely
-// (the web's components/review/use-evals.ts): the opening's positions (`sweep`) one after another
+// (the web's components/games/use-evals.ts): the opening's positions (`sweep`) one after another
 // when the viewer opens, stopping after 3 positions in a row with no evaluation (or 3 failed
 // requests), and the positions the learner is looking at (`want`) once they've stayed on screen
 // for 0.3s (the screen debounces). The client serialises every request; a request already sent
@@ -24,7 +24,7 @@ import SwiftUI
     }
 
     static let sweepPlies = 30
-    static let sweepMisses = 3
+    static let sweepMisses = OpeningReview.misses
 
     static let sweepFailures = 3
 
@@ -37,6 +37,20 @@ import SwiftUI
     private(set) var failed: Set<Int> = []
     private(set) var offline = false
     private(set) var pausedUntil: Date?
+    private var sweeps = 0  // sweeps in flight (a cancelled one may still be ending)
+
+    // What the opening's look-ups are waiting for, until they are done.
+    var waiting: OpeningReview.Waiting {
+        if offline { return .offline }
+        if pausedUntil != nil { return .paused }
+        return sweeps == 0 && !failed.isEmpty ? .failed : .loading
+    }
+
+    // What Lichess said about a position: an evaluation, or that it has none; nil while that
+    // isn't known (loading, paused, offline, failed).
+    func answer(_ p: Int) -> OpeningReview.Answer? {
+        results[p] != nil ? .evaluated : missing.contains(p) ? OpeningReview.Answer.none : nil
+    }
 
     init(plies: [ReplayPly], positions: GamePositions) {
         self.positions = positions
@@ -62,6 +76,8 @@ import SwiftUI
 
     // The opening, in order: the start and the first 30 plies, until 3 misses in a row.
     func sweep() async {
+        sweeps += 1
+        defer { sweeps -= 1 }
         var misses = 0
         var failures = 0
         for p in 0...min(Self.sweepPlies, fens.count - 1) {

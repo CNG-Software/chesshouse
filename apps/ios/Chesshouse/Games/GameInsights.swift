@@ -89,7 +89,61 @@ struct GameSummary: Codable, Equatable, Sendable {
     let total: Int
 }
 
+// Wins, draws and losses over some games.
+struct Tally: Codable, Equatable, Sendable {
+    var games = 0
+    var wins = 0
+    var draws = 0
+    var losses = 0
+
+    mutating func add(_ r: GameResult) {
+        games += 1
+        switch r {
+        case .win: wins += 1
+        case .draw: draws += 1
+        case .loss: losses += 1
+        }
+    }
+}
+
+// The learner's results in one Lichess opening family, with one colour.
+struct OpeningRecord: Codable, Equatable, Sendable {
+    let games: Int
+    let wins: Int
+    let draws: Int
+    let losses: Int
+    let family: String
+    let color: Side
+
+    init(family: String, color: Side, _ t: Tally) {
+        games = t.games
+        wins = t.wins
+        draws = t.draws
+        losses = t.losses
+        self.family = family
+        self.color = color
+    }
+}
+
+struct GamesRecord: Codable, Equatable, Sendable {
+    var all = Tally()
+    var white = Tally()  // the learner played White
+    var black = Tally()
+    var best: OpeningRecord? = nil  // the highest score, nil unless there's a real best and worst
+    var worst: OpeningRecord? = nil
+}
+
+// A game as the record counts it.
+struct RecordGame: Codable, Equatable, Sendable {
+    let color: Side
+    let result: GameResult
+    let family: String?  // its Lichess family, nil when it has no name
+}
+
 enum GameInsights {
+    // An opening counts for best and worst from this many games on.
+    static let recordMinGames = 5
+
     static let recent = 10
     // A hole becomes a trouble spot only once it shows up in this many analysed games, so a
     // one-off slip doesn't fill Review.
@@ -329,6 +383,55 @@ enum GameInsights {
             return order[a.slug]!.index < order[b.slug]!.index
         }
         return GameSummary(openings: openings, outside: outside, total: games.count)
+    }
+
+    // MARK: - Record
+
+    // The learner's record: totals, by colour, and their best and worst openings; the TS doc
+    // comment says precisely how. An opening is a family with one colour, scored (wins + draws /
+    // 2) / games, compared in whole numbers so no rounding can differ from the reference; ties go
+    // to more games, then the name, then White. No best or worst unless two openings have at
+    // least recordMinGames games and their scores differ.
+    static func record(_ games: [RecordGame]) -> GamesRecord {
+        struct Key: Hashable {
+            let family: String
+            let color: Side
+        }
+        var out = GamesRecord()
+        var groups: [Key: Tally] = [:]
+        for g in games {
+            out.all.add(g.result)
+            if g.color == .white { out.white.add(g.result) } else { out.black.add(g.result) }
+            if let family = g.family {
+                groups[Key(family: family, color: g.color), default: Tally()].add(g.result)
+            }
+        }
+        let openings =
+            groups.filter { $0.value.games >= recordMinGames }
+            .map { OpeningRecord(family: $0.key.family, color: $0.key.color, $0.value) }
+        // Above 0 when a scores higher than b.
+        let score = { (a: OpeningRecord, b: OpeningRecord) in
+            (2 * a.wins + a.draws) * b.games - (2 * b.wins + b.draws) * a.games
+        }
+        let tie = { (a: OpeningRecord, b: OpeningRecord) -> Bool in
+            if a.games != b.games { return a.games > b.games }
+            if a.family != b.family { return less(a.family, b.family) }
+            return a.color == .white && b.color == .black
+        }
+        // `min(by:)` with "comes first" as the order.
+        let best = openings.min { a, b in
+            let s = score(a, b)
+            return s != 0 ? s > 0 : tie(a, b)
+        }
+        let worst = openings.min { a, b in
+            let s = score(a, b)
+            return s != 0 ? s < 0 : tie(a, b)
+        }
+        if let best, let worst, score(best, worst) > 0 {
+            out.best = best
+            out.worst = worst
+        }
+        return out
     }
 
     // MARK: - Trouble spots

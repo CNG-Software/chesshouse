@@ -178,21 +178,21 @@ enum Haptics { static func play(_ kind: HapticKind) }  // .move, .wrong, .perfec
 - `appearance`: "system", "dark" or "light", default "dark" like the site;
 - `board`, `pieces`, `sound`;
 - `reminders` (Bool, default false);
-- `prefs.dailyGoal` (Int, default 5), `prefs.hideDrillMoves` (Bool), `prefs.welcomed` (Bool): `App/Prefs.swift`.
+- `prefs.hideDrillMoves` (Bool), `prefs.welcomed` (Bool): `App/Prefs.swift`.
 
 ## Phase 2: app shell, account and reminders
 
 ### Routing (`screens` owns `App/AppRouter.swift`)
 
 ```swift
-enum AppTab: Hashable { case openings, review, progress, search }  // Settings: a sheet (settingsShown)
+enum AppTab: Hashable { case openings, review, games, search }  // games only while GamesConfig.enabled; Settings: a sheet
 @MainActor @Observable final class AppRouter {
     static let shared: AppRouter
     var tab: AppTab = .openings
 }
 ```
 
-`AppRouter` also holds one `Navigator` per tab (`openings`, `review`, `progress`, `search`), `settingsShown`, `welcomeShown`, and `openOpening(slug)` / `openLine(key)` for links into the app (Spotlight). Each has `path`, `push`, `pop`, `popToRoot` and `backToOpening(slug)`. There is also a `reviewFinished` flag, and `enum Route { opening(slug), learn(key), drill(key), practice(key, ply:), reviewSession([key]), repertoireDrill }`. The screens' line row view is `LessonLineRow`, so it doesn't clash with `LineRow`. Anyone may set `AppRouter.shared.tab` (for example, a reminder tap opens Review).
+`AppRouter` also holds one `Navigator` per tab (`openings`, `review`, `games`, `search`), `settingsShown`, `welcomeShown`, and `openOpening(slug)` / `openLine(key)` for links into the app (Spotlight). Each has `path`, `push`, `pop`, `replaceTop` (one game for another), `popToRoot` and `backToOpening(slug)`. There is also a `reviewFinished` flag, and `enum Route { opening(slug), learn(key), drill(key), practice(key, ply:), reviewSession([key]), repertoireDrill }`. The screens' line row view is `LessonLineRow`, so it doesn't clash with `LineRow`. Anyone may set `AppRouter.shared.tab` (for example, a reminder tap opens Review).
 
 ### Account, sync and reminders (`account` owns `Account/`, `Notify/`, `Progress/ProgressSync.swift`)
 
@@ -217,6 +217,7 @@ struct RemindersSettingsSection: View { } // a Section for the Settings Form
 
 - **`Content/StarterRepertoire.swift`:** `ShelfID` (`.white`, `.e4`, `.d4`; `items(_:)`), the one definition of the three shelves; `StarterPlan` and `StarterRepertoire.pick(_:plan:level:)` for the first run.
 - **`Content/OpeningSearch.swift`:** `matches(_:query:)`, `matchingLines(_:query:)`, `contains(_:_:)`, `normalized`, `trimmed`: every query word must appear in one name, ignoring case, accents and punctuation.
-- **`Progress/ProgressStats.swift`:** `ProgressStats.make(_:now:calendar:days:)`, read through `ProgressStore.stats(days:known:)` (`known` drops lines whose lesson is gone).
 - **`Progress/RepertoireDrill.swift`:** `DrillTarget`, `targets`, `lineWeight`, `pickKey`/`pickLine`, `continuationIndex`/`continuation`; `ProgressStore.pickRepertoireLine(_:avoid:)` supplies the random numbers.
-- **App-only:** `App/Prefs.swift`, `App/Site.swift`, `App/Spotlight.swift`; screens `WelcomeView`, `ProgressScreen`, `SearchView`, `RepertoireDrillView`, `ShareCard`.
+- **`Games/GamesLoad.swift`:** when saved games are shown, and the workers that name and analyse games across a refresh. Only leaving or unlinking cancels them.
+- **`Games/OpeningReview.swift`:** the viewer's mistake stops and its "no evaluations after" and "no mistakes found up to" rules; the web's are in `components/games/judgements.ts`.
+- **App-only:** `App/Prefs.swift`, `App/Site.swift`, `App/Spotlight.swift`; screens `WelcomeView`, `SearchView`, `RepertoireDrillView`, `ShareCard`.

@@ -21,13 +21,14 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 - [x] Lessons, legal moves, theme and pieces generated from the web's sources; learning rules proven equal to `progress.ts` by parity vectors
 - [x] Sign-in with an emailed code and sync through the same tables; review reminders
 - [x] Tests: parity vectors and unit tests on Linux in CI; board and core-flow UI tests in Xcode
-- [x] UX round: first run with a starter repertoire, Progress tab (daily goal, two-week forecast), Search tab, Settings as a sheet, zoom and long-press previews, Learn swipe and scrub, repertoire drill, hide moves while drilling, Spotlight, share after a perfect drill
+- [x] UX round: first run with a starter repertoire, Progress tab (removed in v1.05), Search tab, Settings as a sheet, zoom and long-press previews, Learn swipe and scrub, repertoire drill, hide moves while drilling, Spotlight, share after a perfect drill
 - [ ] Owner: Supabase email templates carry `{{ .Token }}`, custom SMTP; run it on the iPhone; two-device sync test with the website
 - [ ] v1.1: Explore (needs move generation: a licence decision)
 - [ ] Home-screen widget with the due count (owner deferred it)
 - [x] Your games (Chess.com): holes in the learner's own games become trouble spots, on the web and the iPhone
 - [x] Your games: the game list and a board replay of each game
 - [x] Your games: the whole history in pages, Lichess opening names, and best moves from Lichess cloud evaluations
+- [x] Games is its own section on both apps, with the record, a board on each row and an evaluation graph; the iPhone's Progress tab is gone
 - [ ] Owner: written OK from Chess.com (legal@chess.com), then turn on `NEXT_PUBLIC_CHESSCOM_GAMES`; set `CHESSCOM_CONTACT`
 - [ ] Paid Apple account: home-screen widget (App Group), Sign in with Apple, App Store (account deletion, privacy policy and labels)
 - [ ] Real-device check after deploy: Android install, iPhone Add to Home Screen (full screen, header clear of the status bar), offline drill
@@ -58,4 +59,4 @@ Review every explanation (start with the lines flagged in the pivot summary), ad
     - [ ] Sideline lessons for the other 32 openings, after the owner reviews the pilot
     - [x] Review pages fetch lessons on demand, so the page size doesn't grow with the catalog
 - Sidelines: what to do when the opponent leaves the book early
-- Move statistics or engine evaluation. Decide the licence first: Stockfish is GPL-3.0, and the Lichess explorer API has its own terms.
+- Whole-game analysis: Lichess's cloud covers only about the first 8-10 moves of an ordinary game, so anything past the opening needs an engine. Decide the licence first: Stockfish is GPL-3.0, and the Lichess explorer API has its own terms.

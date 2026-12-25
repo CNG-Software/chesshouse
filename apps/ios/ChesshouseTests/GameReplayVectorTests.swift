@@ -1,4 +1,4 @@
-// Replays the "replay" and "line" kinds of fixtures/progress-vectors.json (written by
+// Replays the "replay", "line" and "thumb" kinds of fixtures/progress-vectors.json (written by
 // scripts/gen-progress-vectors.ts from apps/web/lib/game-replay.ts and cloud-eval.ts, which play
 // the moves through chess.js) against GameReplay, the app's one piece of chess-rule code. Each
 // ply must give the same UCI, the same piece placement and the same EPD (FEN fields 1-4, with
@@ -75,6 +75,20 @@ final class GameReplayVectorTests: XCTestCase {
                 ExpectedLine(ucis: $0.ucis, sans: $0.sans)
             }
             XCTAssertEqual(got, want, name)
+        }
+    }
+
+    func testThumbVectors() throws {
+        for c in try cases("thumb") {
+            let name = c["name"] as? String ?? "?"
+            for k in ["total", "leftPly", "namedPly", "expect"] {
+                XCTAssertNotNil(c[k], "\(name): no \(k)")
+            }
+            let got = GameReplay.thumbPly(
+                total: try decode(Int.self, c["total"]),
+                leftPly: try decode(Int?.self, c["leftPly"]),
+                namedPly: try decode(Int?.self, c["namedPly"]))
+            XCTAssertEqual(got, try decode(Int.self, c["expect"]), name)
         }
     }
 

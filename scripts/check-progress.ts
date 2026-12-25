@@ -3,7 +3,7 @@
 // "Your games" (apps/web/lib/game-insights.ts and its progress.ts writers) is checked against a
 // sample book and the real one. The trouble-spot and "Your games" rules are also run against
 // mutated copies of progress.ts and game-insights.ts, to prove each rule's test fails when the
-// rule is broken.
+// rule is broken. So are the game viewer's rules (components/games/judgements.ts, neighbours.ts).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +33,8 @@ import {
 } from "../apps/web/lib/progress";
 import { continuation, pickLine } from "../apps/web/lib/repertoire-drill";
 import { placement, replay } from "../apps/web/lib/game-replay";
+import * as judging from "../apps/web/components/games/judgements";
+import * as sides from "../apps/web/components/games/neighbours";
 import { buildAll } from "../packages/openings/src/build";
 import {
     analysis,
@@ -41,6 +43,7 @@ import {
     namesMap,
     renderVectors,
     rowsProblems,
+    RECORD_CASES,
     REPLAY_GAMES,
     SAMPLE_BOOK,
     SAMPLE_PGNS,
@@ -796,6 +799,48 @@ function gamesSuite(p: Progress, g: Insights): Result[] {
             p.fromRows([], null, null, { username: "x", at: iso(0) }).chesscom?.last === "x",
         "the link round-trips through storage and the learner row; junk is dropped",
     );
+
+    // The record: the samples' answers, worked out by hand as "family, colour" (best, worst).
+    const record = (name: string) => g.record(RECORD_CASES.find((c) => c.name === name)!.games);
+    const ends = (name: string) => {
+        const { best, worst } = record(name);
+        return [best, worst].map((o) => o && `${o.family}, ${o.color}`);
+    };
+    const none = { games: 0, wins: 0, draws: 0, losses: 0 };
+    check(
+        same(g.record([]), { all: none, white: none, black: none, best: null, worst: null }),
+        "record: no games",
+    );
+    const unnamed = record("games without a name count in the totals only");
+    check(
+        same(unnamed.all, { games: 12, wins: 4, draws: 3, losses: 5 }) &&
+            same(unnamed.white, { games: 6, wins: 4, draws: 1, losses: 1 }) &&
+            same(unnamed.black, { games: 6, wins: 0, draws: 2, losses: 4 }) &&
+            unnamed.best === null &&
+            unnamed.worst === null,
+        "record: games without a name count in the totals only",
+    );
+    for (const [name, best, worst] of [
+        ["four games are too few, five are enough", "Italian Game, white", "French Defense, black"],
+        ["a draw counts half", "Slav Defense, black", "Ruy Lopez, white"],
+        [
+            "one family with each colour is two openings",
+            "Sicilian Defense, white",
+            "Sicilian Defense, black",
+        ],
+        ["equal scores go to more games", "Vienna Game, white", "Scotch Game, white"],
+        [
+            "equal scores and games go to the first name, then White",
+            "English Opening, white",
+            "Dutch Defense, white",
+        ],
+    ] as const)
+        check(same(ends(name), [best, worst]), `record: ${name}`);
+    check(
+        same(ends("one opening with enough games is neither best nor worst"), [null, null]) &&
+            same(ends("two openings with equal scores: neither best nor worst"), [null, null]),
+        "record: no best or worst from one opening, or from equal scores",
+    );
     return out;
 }
 
@@ -1025,6 +1070,62 @@ const vectors = renderVectors(buildVectors(progress));
             find: "same ? (later(c.through, d.through) ?? null) : won.through",
             replace: "won.through",
             test: "games: merge keeps the later link with the later `through`, either way round",
+        },
+        {
+            file: "insights",
+            rule: "five games are enough",
+            find: "o.games.length >= RECORD_MIN_GAMES",
+            replace: "o.games.length > RECORD_MIN_GAMES",
+            test: "games: record: four games are too few, five are enough",
+        },
+        {
+            file: "insights",
+            rule: "four games are too few",
+            find: "o.games.length >= RECORD_MIN_GAMES",
+            replace: "o.games.length >= RECORD_MIN_GAMES - 1",
+            test: "games: record: four games are too few, five are enough",
+        },
+        {
+            file: "insights",
+            rule: "a draw counts half",
+            find: "(2 * a.wins + a.draws) * b.games - (2 * b.wins + b.draws) * a.games",
+            replace: "a.wins * b.games - b.wins * a.games",
+            test: "games: record: a draw counts half",
+        },
+        {
+            file: "insights",
+            rule: "equal scores go to more games",
+            find: "b.games - a.games ||\n        cmp(a.family, b.family)",
+            replace: "a.games - b.games ||\n        cmp(a.family, b.family)",
+            test: "games: record: equal scores go to more games",
+        },
+        {
+            file: "insights",
+            rule: "then to the first name",
+            find: "cmp(a.family, b.family) ||",
+            replace: "cmp(b.family, a.family) ||",
+            test: "games: record: equal scores and games go to the first name, then White",
+        },
+        {
+            file: "insights",
+            rule: "then to White",
+            find: 'a.color === "white" ? -1 : 1',
+            replace: 'a.color === "white" ? 1 : -1',
+            test: "games: record: equal scores and games go to the first name, then White",
+        },
+        {
+            file: "insights",
+            rule: "each colour is its own opening",
+            find: "`${g.color}\\n${g.family}`",
+            replace: "g.family",
+            test: "games: record: one family with each colour is two openings",
+        },
+        {
+            file: "insights",
+            rule: "best and worst need different scores",
+            find: "score(best, worst) > 0",
+            replace: "score(best, worst) >= 0",
+            test: "games: record: no best or worst from one opening, or from equal scores",
         },
     ];
     mkdirSync(dir, { recursive: true });
@@ -1349,7 +1450,8 @@ function readGame(sans: string[], bug?: Bug): ReplayOut {
 
 // --- Cloud evaluations (lib/cloud-eval.ts, move-verdict.ts, opening-names.ts, and
 // game-replay.ts's `line`). The suite reads each vector's INPUT the way the Swift twin does and
-// runs the module on it, so it also runs against mutated copies of the modules below.
+// runs the module on it, so it also runs against mutated copies of the modules below. It also
+// checks game-replay.ts's thumbPly (the position a game's row shows).
 type AnyCase = { name: string; kind: string; [k: string]: unknown };
 const vectorCases = (JSON.parse(vectors) as { cases: AnyCase[] }).cases;
 const ofKind = (kind: string) => vectorCases.filter((c) => c.kind === kind);
@@ -1475,6 +1577,22 @@ function analysisSuite(a: Analysis): Result[] {
         }),
         "opening: nameKey is each replay vector's epd",
     );
+    // Which position a game's row shows, worked out by hand.
+    check(
+        a.thumbPly(40, 6, 9) === 7 && a.thumbPly(40, 8, 5) === 9 && a.thumbPly(40, 0, 2) === 1,
+        "thumb: the position just after the move that left our line, before any name",
+    );
+    check(
+        a.thumbPly(40, null, 5) === 5 && a.thumbPly(40, null, null) === 40,
+        "thumb: else the named position, else the final one",
+    );
+    check(
+        a.thumbPly(5, 7, null) === 5 &&
+            a.thumbPly(3, null, 6) === 3 &&
+            a.thumbPly(0, 0, null) === 0 &&
+            a.thumbPly(0, null, null) === 0,
+        "thumb: never past the end of the game",
+    );
     return results;
 }
 for (const [ok, msg] of analysisSuite(analysis)) say(ok, msg);
@@ -1497,7 +1615,7 @@ for (const [ok, msg] of analysisSuite(analysis)) say(ok, msg);
     );
 }
 
-// Mutants of the cloud-evaluation modules: each must fail its named test, and (except where
+// Mutants of the cloud-evaluation modules and thumbPly: each must fail its named test, and (except where
 // noted) change the parity vectors, or a Swift twin could break the rule unnoticed.
 {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -1506,6 +1624,7 @@ for (const [ok, msg] of analysisSuite(analysis)) say(ok, msg);
         "cloud-eval": read("cloud-eval.ts"),
         "move-verdict": read("move-verdict.ts"),
         "opening-names": read("opening-names.ts"),
+        "game-replay": read("game-replay.ts"),
     };
     const dir = join(root, `apps/web/node_modules/.check-progress-eval-${process.pid}`);
     type EvalMutant = {
@@ -1611,6 +1730,27 @@ for (const [ok, msg] of analysisSuite(analysis)) say(ok, msg);
             replace: 'return epdOf(fen).replace(/ [a-h][36]$/, " -");',
             test: "opening: openingOf over the replayed game reproduces every opening vector",
         },
+        {
+            file: "game-replay",
+            rule: "the row shows the position after the exit",
+            find: "leftPly + 1",
+            replace: "leftPly",
+            test: "thumb: the position just after the move that left our line, before any name",
+        },
+        {
+            file: "game-replay",
+            rule: "the exit wins over the name",
+            find: "leftPly !== null ? leftPly + 1 : (namedPly ?? total)",
+            replace: "namedPly ?? (leftPly !== null ? leftPly + 1 : total)",
+            test: "thumb: the position just after the move that left our line, before any name",
+        },
+        {
+            file: "game-replay",
+            rule: "never past the end",
+            find: "Math.min(ply, total)",
+            replace: "ply",
+            test: "thumb: never past the end of the game",
+        },
     ];
     mkdirSync(dir, { recursive: true });
     try {
@@ -1631,6 +1771,276 @@ for (const [ok, msg] of analysisSuite(analysis)) say(ok, msg);
                     renderVectors(buildVectors(progress, insights, a)) !== vectors,
                     `breaking "${m.rule}" changes the parity vectors`,
                 );
+        }
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+// --- The game viewer's claims (components/games/judgements.ts) and its Newer and Older
+// (neighbours.ts): what the page may say about a game Lichess knows only the opening of, and when
+// there is no game that way. Also run against the mutants below.
+type Judging = typeof judging;
+type Sides = typeof sides;
+type Answer = "eval" | "none" | "failed" | "paused" | undefined; // undefined: not asked yet
+
+function claimsSuite(j: Judging): [boolean, string][] {
+    const SWEPT = 31;
+    const line = { ucis: ["a2a3"], cp: 20 };
+    const evalsOf = (answers: Answer[], sweeping: boolean): judging.Evals => ({
+        get: (fen) => {
+            const a = answers[Number(fen)];
+            return a === "eval" ? { depth: 30, lines: [line] } : a === "none" ? null : undefined;
+        },
+        status: (fen) => {
+            const a = answers[Number(fen)];
+            if (a === "eval") return "ready";
+            return a ?? "loading";
+        },
+        sweeping,
+    });
+    const known = (n: number): Answer[] => Array.from({ length: n }, () => "eval");
+    const cover = (total: number, answers: Answer[], sweeping = false, over = false) =>
+        j.coverage({
+            fens: Array.from({ length: total + 1 }, (_, i) => String(i)),
+            evals: evalsOf(answers, sweeping),
+            swept: SWEPT,
+            over,
+        });
+
+    // The learner is White; every move played is one Lichess doesn't list.
+    const clean = (verdicts: (judging.Judgement["verdict"] | null)[], answers: Answer[]) =>
+        j.cleanNote({
+            judgements: verdicts.map((verdict) => (verdict ? { verdict } : null)),
+            side: "white",
+            plies: verdicts.map(() => ({ san: "h4", uci: "h2h4", fen: "" })),
+            fens: Array.from({ length: verdicts.length + 1 }, (_, i) => String(i)),
+            evals: evalsOf(answers, false),
+        });
+
+    const three: Answer[] = ["none", "none", "none"];
+    const after9 = cover(60, [...known(19), ...three]);
+    // 20 plies, with only positions 0, 1, 2 and (after End) 19 and 20 answered.
+    const atEnd: Answer[] = known(3);
+    atEnd[19] = "eval";
+    atEnd[20] = "eval";
+    const jumped = cover(20, atEnd, true);
+    const lost = cover(60, [...known(19), "none", "failed", "none", "none"]);
+    const held = cover(60, [...known(19), "none", "none", "paused"], true);
+    const later: Answer[] = [...known(10), ...three];
+    later[40] = "eval";
+    later[41] = "failed";
+    const stepped = cover(60, later);
+    return [
+        [
+            after9.settled && after9.note === "Lichess has no evaluations after move 9.",
+            "claims: three positions without an evaluation end the evaluations",
+        ],
+        [
+            !cover(60, [...known(19), "none", "none"], true).settled,
+            "claims: two in a row are not enough",
+        ],
+        [
+            !jumped.settled && jumped.note === "Looking up evaluations…",
+            "claims: End in a short game settles nothing while the look-ups run",
+        ],
+        [
+            !lost.settled && lost.note === "Couldn't look up every move. Step to one to try again.",
+            "claims: a failed look-up is not a position without an evaluation",
+        ],
+        [
+            !held.settled && held.note === "Evaluations paused for a minute.",
+            "claims: nor is a paused one",
+        ],
+        [stepped.note === null, "claims: nor is one that failed after the look-ups were done"],
+        [
+            cover(20, known(21)).note === null && cover(20, known(21)).settled,
+            "claims: a game known to its end needs no note",
+        ],
+        [
+            cover(20, [...known(20), "none"], false, true).note === null,
+            "claims: checkmate on the board isn't a missing evaluation",
+        ],
+        [
+            cover(60, known(31)).note === "Looked up to move 15 first, the rest as you go.",
+            "claims: a long known opening says how far it was looked up",
+        ],
+        [
+            !cover(60, three).settled &&
+                cover(60, three).note === "Lichess has no evaluations for this game.",
+            "claims: nothing known settles nothing",
+        ],
+        [
+            clean(["book", "book", "good", "good", null, "good", "good"], [...known(5), "none"]) ===
+                "No mistakes found up to move 2. Move 3 isn't among Lichess's top moves, and it has no evaluation.",
+            "claims: the first unjudged move ends the claim",
+        ],
+        [
+            clean(["book", "good", null], [...known(3), "failed"]) ===
+                "No mistakes found up to move 1.",
+            "claims: a move whose look-up failed isn't said to have no evaluation",
+        ],
+        [
+            clean(["book", "good", "inaccuracy"], known(4)) === null &&
+                clean(["book", "blunder", "good"], known(4)) === "No mistakes found up to move 2.",
+            "claims: the learner's own slips withdraw it, the opponent's don't",
+        ],
+        [clean([null, "good", "good"], known(4)) === null, "claims: none without a judged move"],
+    ];
+}
+
+function sidesSuite(n: Sides): [boolean, string][] {
+    const game = (id: string, result: "win" | "loss", color: "white" | "black") => ({
+        id,
+        result,
+        color,
+        timeClass: "blitz" as const,
+    });
+    const games = [
+        game("e", "win", "white"),
+        game("d", "loss", "white"),
+        game("c", "win", "black"),
+        game("b", "loss", "white"),
+        game("a", "loss", "black"),
+    ];
+    const all = { games, checked: 5, complete: true };
+    const part = { games: games.slice(0, 3), checked: 3, complete: false };
+    const at = (...a: Parameters<Sides["neighbours"]>) => {
+        const s = n.neighbours(...a);
+        const show = (x: sides.Side) => x.id ?? (x.end ? "end" : "?");
+        return `${show(s.newer)} ${show(s.older)}`;
+    };
+    const wins = { ids: ["e", "c"], complete: true };
+    const losses = { ids: ["d"], complete: false };
+    const named = { ids: ["d"], complete: false };
+    return [
+        [
+            at("c", wins, "result=wins", null) === "e end",
+            "neighbours: a complete list has its own ends",
+        ],
+        [
+            at("d", losses, "result=losses", part) === "end ?",
+            "neighbours: a list that could still grow doesn't claim its end",
+        ],
+        [
+            at("d", losses, "result=losses", all) === "end b" &&
+                at("b", losses, "result=losses", all) === "d a" &&
+                at("d", losses, "result=losses&color=white", all) === "end b" &&
+                at("b", losses, "result=losses&color=white", all) === "d end",
+            "neighbours: it grows through the list's own filters",
+        ],
+        [
+            at("d", named, "opening=Sicilian+Defense", all) === "end c",
+            "neighbours: past an opening filter's games comes the whole history",
+        ],
+        [
+            at("c", null, "", part) === "d ?" && at("a", null, "", all) === "b end",
+            "neighbours: without a list, the history, which ends only once it's all read",
+        ],
+        [
+            at("e", null, "", { ...part, checked: 0 }) === "? d" &&
+                at("e", null, "", part) === "end d",
+            "neighbours: the newest game is the newest only once its month has been read",
+        ],
+    ];
+}
+
+for (const [ok, msg] of [...claimsSuite(judging), ...sidesSuite(sides)]) say(ok, msg);
+
+{
+    const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+    const read = (f: string) => readFileSync(join(root, "apps/web/components/games", f), "utf8");
+    const sources = { judgements: read("judgements.ts"), neighbours: read("neighbours.ts") };
+    // Two folders under apps/web, like components/games, so the relative imports still resolve.
+    const dir = join(root, `apps/web/node_modules/.check-progress-viewer-${process.pid}`);
+    type ViewerMutant = {
+        file: keyof typeof sources;
+        rule: string;
+        find: string;
+        replace: string;
+        test: string;
+    };
+    const mutants: ViewerMutant[] = [
+        {
+            file: "judgements",
+            rule: "nothing is settled until the look-ups are done",
+            find: "if (open !== null) {",
+            replace: "if (open !== null && last < total) {",
+            test: "claims: End in a short game settles nothing while the look-ups run",
+        },
+        {
+            file: "judgements",
+            rule: "a failed look-up isn't an answer",
+            find: "if (a === undefined) return p;",
+            replace: "",
+            test: "claims: a failed look-up is not a position without an evaluation",
+        },
+        {
+            file: "judgements",
+            rule: "a paused look-up isn't an answer",
+            find: "if (a === undefined) return p;",
+            replace: "",
+            test: "claims: nor is a paused one",
+        },
+        {
+            file: "judgements",
+            rule: "only Lichess's own answer ends the evaluations",
+            find: "next.every((e) => e === null)",
+            replace: "next.every((e) => !e)",
+            test: "claims: nor is one that failed after the look-ups were done",
+        },
+        {
+            file: "judgements",
+            rule: "an unjudged move ends the claim",
+            find: "const gap = mine.findIndex((i) => !judgements[i]);",
+            replace: "const gap = -1;",
+            test: "claims: the first unjudged move ends the claim",
+        },
+        {
+            file: "judgements",
+            rule: "a move has no evaluation only when Lichess says so",
+            find: "|| evals.get(fens[open + 1]!) !== null",
+            replace: "",
+            test: "claims: a move whose look-up failed isn't said to have no evaluation",
+        },
+        {
+            file: "judgements",
+            rule: "only the learner's slips count",
+            find: "slipOf(j) && playedBy(i, side)",
+            replace: "slipOf(j)",
+            test: "claims: the learner's own slips withdraw it, the opponent's don't",
+        },
+        {
+            file: "neighbours",
+            rule: "an end is claimed only when everything is known",
+            find: "end: older === null && whole",
+            replace: "end: older === null",
+            test: "neighbours: a list that could still grow doesn't claim its end",
+        },
+        {
+            file: "neighbours",
+            rule: "a growing list keeps its filters",
+            find: "games.filter(passes)",
+            replace: "games",
+            test: "neighbours: it grows through the list's own filters",
+        },
+    ];
+    mkdirSync(dir, { recursive: true });
+    try {
+        for (const [i, m] of mutants.entries()) {
+            const source = sources[m.file];
+            const broken = source.replace(m.find, m.replace);
+            if (broken === source) {
+                say(false, `mutation "${m.rule}" did not apply`);
+                continue;
+            }
+            const file = join(dir, `${m.file}-${i}.ts`);
+            writeFileSync(file, broken);
+            const mod: unknown = await import(file);
+            const suite =
+                m.file === "judgements" ? claimsSuite(mod as Judging) : sidesSuite(mod as Sides);
+            const hit = suite.find(([, msg]) => msg === m.test);
+            say(hit !== undefined && !hit[0], `breaking "${m.rule}" is caught`);
         }
     } finally {
         rmSync(dir, { recursive: true, force: true });

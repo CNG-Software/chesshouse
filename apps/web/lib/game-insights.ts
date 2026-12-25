@@ -81,6 +81,20 @@ export type Summary = {
     total: number;
 };
 
+// Wins, draws and losses over some games.
+export type Tally = { games: number; wins: number; draws: number; losses: number };
+// The learner's results in one Lichess opening family, with one colour.
+export type OpeningRecord = Tally & { family: string; color: Color };
+export type GamesRecord = {
+    all: Tally;
+    white: Tally; // the learner played White
+    black: Tally;
+    best: OpeningRecord | null; // the highest score, null unless there's a real best and worst
+    worst: OpeningRecord | null;
+};
+// An opening counts for best and worst from this many games on.
+export const RECORD_MIN_GAMES = 5;
+
 export const RECENT = 10;
 // A hole becomes a trouble spot only once it shows up in this many analysed games, so a one-off
 // slip doesn't fill Review.
@@ -342,4 +356,50 @@ export function newHoleSpots(
         if (uci && san) out.push({ key: v.lineKey!, ply: v.leftPly!, uci, san });
     }
     return out;
+}
+
+// The learner's record over `games`: totals, by colour, and their best and worst openings. An
+// opening is a Lichess family with one colour ("Sicilian Defense" as Black); games without a
+// name (family null) count in the totals only. Its score is (wins + draws / 2) / games. Best is
+// the highest score, worst the lowest, among openings with at least RECORD_MIN_GAMES games; ties
+// go to more games, then the family name, then White before Black. Both are null unless at least
+// two openings qualify and the best score is higher than the worst. Compare scores exactly, in
+// whole numbers ((2 * wins + draws) * other.games), so the Swift twin can't differ by rounding.
+export function record(
+    games: { color: Color; result: GameResult; family: string | null }[],
+): GamesRecord {
+    const tally = (of: { result: GameResult }[]): Tally => ({
+        games: of.length,
+        wins: of.filter((g) => g.result === "win").length,
+        draws: of.filter((g) => g.result === "draw").length,
+        losses: of.filter((g) => g.result === "loss").length,
+    });
+    const groups = new Map<string, { family: string; color: Color; games: typeof games }>();
+    for (const g of games) {
+        if (g.family === null) continue;
+        const key = `${g.color}\n${g.family}`;
+        const group = groups.get(key) ?? { family: g.family, color: g.color, games: [] };
+        group.games.push(g);
+        groups.set(key, group);
+    }
+    const openings: OpeningRecord[] = [...groups.values()]
+        .filter((o) => o.games.length >= RECORD_MIN_GAMES)
+        .map((o) => ({ family: o.family, color: o.color, ...tally(o.games) }));
+    // Above 0 when a scores higher than b.
+    const score = (a: Tally, b: Tally) =>
+        (2 * a.wins + a.draws) * b.games - (2 * b.wins + b.draws) * a.games;
+    const tie = (a: OpeningRecord, b: OpeningRecord) =>
+        b.games - a.games ||
+        cmp(a.family, b.family) ||
+        (a.color === b.color ? 0 : a.color === "white" ? -1 : 1);
+    const best = [...openings].sort((a, b) => score(b, a) || tie(a, b))[0];
+    const worst = [...openings].sort((a, b) => score(a, b) || tie(a, b))[0];
+    const real = best !== undefined && worst !== undefined && score(best, worst) > 0;
+    return {
+        all: tally(games),
+        white: tally(games.filter((g) => g.color === "white")),
+        black: tally(games.filter((g) => g.color === "black")),
+        best: real ? best : null,
+        worst: real ? worst : null,
+    };
 }

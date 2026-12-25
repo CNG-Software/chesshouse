@@ -39,13 +39,13 @@ function cleanList(list: string): string {
 export function gameHref(id: string, list?: string): string {
     const back = list ? cleanList(list) : "";
     const extra = back ? `&list=${encodeURIComponent(back)}` : "";
-    return `/review/games/game?id=${encodeURIComponent(id)}${extra}`;
+    return `/games/game?id=${encodeURIComponent(id)}${extra}`;
 }
 
 // The list's address from the viewer's `list` parameter (validated), or the plain list.
 export function listHref(list: string | null): string {
     const back = list ? cleanList(list) : "";
-    return back ? `/review/games?${back}` : "/review/games";
+    return back ? `/games?${back}` : "/games";
 }
 
 const WON: Partial<Record<GameHow, string>> = {
@@ -133,3 +133,6 @@ export function Numbered({
 }
 
 export const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+// 1240 -> "1,240".
+export const thousands = (n: number) => n.toLocaleString("en-GB");

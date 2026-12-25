@@ -100,6 +100,14 @@ enum GameReplay {
         return (outUcis, outSans)
     }
 
+    // Which position stands for a game on its row in the list, as a number of plies played (0 is
+    // the start, `total` the end): just after the move that left our line (`leftPly`, 0-based),
+    // else the deepest named position (`namedPly`, 1-based, as openingOf gives it), else the
+    // final position. Never past `total`.
+    static func thumbPly(total: Int, leftPly: Int?, namedPly: Int?) -> Int {
+        min(leftPly.map { $0 + 1 } ?? namedPly ?? total, total)
+    }
+
     // chess.js's strippedSan: the first "=" goes, then a trailing check or mate sign with any
     // ?/! after it ("e8=Q+!?" reads as "e8Q").
     static func stripped(_ san: String) -> String {

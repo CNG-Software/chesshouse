@@ -51,3 +51,12 @@ export function line(fen: string, ucis: string[]): string[] | null {
     }
     return sans;
 }
+
+// Which position stands for a game on its row in the list, as a number of plies played (0 is the
+// starting position, `total` the final one): the one just after the move that left our line
+// (`leftPly`, that move's 0-based index), else the game's deepest named position (`namedPly`,
+// 1-based, as openingOf gives it), else the final position. Never past `total`.
+export function thumbPly(total: number, leftPly: number | null, namedPly: number | null): number {
+    const ply = leftPly !== null ? leftPly + 1 : (namedPly ?? total);
+    return Math.min(ply, total);
+}

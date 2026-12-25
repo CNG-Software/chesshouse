@@ -1,5 +1,5 @@
 // Every line of every opening, as the "Your games" analysis needs it (lib/game-insights.ts
-// BookLine), as static JSON (/data/book) generated at build time. /review/games fetches it, so
+// BookLine), as static JSON (/data/book) generated at build time. /games fetches it, so
 // no lesson data ships in a client bundle. Content order is kept: the analysis breaks ties by it.
 import { lineKey, openings } from "@chesshouse/openings";
 import type { BookLine } from "@/lib/game-insights";

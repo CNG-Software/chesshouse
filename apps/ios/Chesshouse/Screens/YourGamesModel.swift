@@ -1,7 +1,8 @@
-// The state behind "Your games" (Screens/YourGamesView.swift), shared by that screen, the game
-// viewer and the Progress tab's summary: the learner's whole Chess.com history, its analysis, the
-// Lichess opening name of each game, and the list's page and filters (the web keeps those in the
-// address; here they live as long as the app, so Back from a game lands where it left).
+// The state behind "Your games" (Screens/YourGamesView.swift), shared by the Games tab's
+// list and game viewer: the learner's whole Chess.com history, its analysis, their record, the
+// Lichess opening name and row board of each game, and the list's page and filters (the web keeps
+// those in the address; here they live as long as the app, so Back from a game lands where it
+// left).
 //
 // Cached first: the cached games paint at once (no request), then the background load reads the
 // months that are new or unfinished, newest first, one request at a time
@@ -61,22 +62,20 @@ struct GamesQuery: Equatable {
     var colour = Colour.any
     var time = Time.any
     var opening: String? = nil  // a Lichess family ("Sicilian Defense")
-    var lesson: String? = nil  // one of our openings, by slug ("See these 4 games")
+    var lesson: String? = nil  // one of our openings, by slug ("See all your games")
+
+    // Whether anything narrows the list ("Clear filters").
+    var filtered: Bool {
+        var q = self
+        q.page = 1
+        return q != GamesQuery()
+    }
 }
 
-// The load, in one quiet status line (the web's Status).
-enum GamesStatus: Equatable {
-    case loading(games: Int, oldest: String?)
-    case done(games: Int, marked: Marked)
-    case error(message: String, games: Int, oldest: String?)
-    case empty
-}
-
-// What adding the holes changed in Review: spots that are new, and spots already there that got
-// another miss.
-struct Marked: Equatable {
-    var added = 0
-    var again = 0
+// A row's small board: the position GameReplay.thumbPly picks, or no position when the game's
+// moves can't be read.
+struct GameThumb: Equatable, Sendable {
+    let fen: String?
 }
 
 @MainActor @Observable final class YourGamesModel {
@@ -86,23 +85,30 @@ struct Marked: Equatable {
     // A game's name is the deepest named position in its first 36 plies (the web's NAME_PLIES).
     nonisolated static let namePlies = 36
 
-    // Whose games these are (lowercased).
-    private(set) var player: String?
+    // Whose games these are, and how reading them is going (GamesLoad says which answers count).
+    private var state = GamesLoad()
+    var status: GamesStatus { state.status }
+    // This launch has read the whole history, so nothing older is on its way.
+    var finished: Bool { state.finished }
+    // The load gave up before it had read them all.
+    var missingOlder: Bool { state.failed && !state.finished }
     private(set) var records: [GameRecord] = []
     private(set) var summary: GameSummary?
-    private(set) var status: GamesStatus = .loading(games: 0, oldest: nil)
     var query = GamesQuery()
     // Lichess names by game id; a game named without a match is in `nameless`.
     private(set) var names: [String: String] = [:]
     private var nameless: Set<String> = []
+    // The learner's record. Best and worst opening only once every game is loaded and named, or
+    // the load failed and the games saved on this phone are named (`partial`).
+    private(set) var tally: GamesRecord?
+    private(set) var partial = false
+    private(set) var thumbs: [String: GameThumb] = [:]  // by id, for the pages seen so far
 
     private var verdicts: [String: GameVerdict] = [:]  // by id; a game is analysed once
     private var byId: [String: GameRecord] = [:]
-    private var finished = false  // this launch has read the whole history of this player
-    private var run = 0
     private var loadTask: Task<Void, Never>?
-    private var nameTask: Task<Void, Never>?
-    private var verdictTask: Task<Void, Never>?
+    private let namer = SingleWorker()
+    private let analyser = SingleWorker()
     private var cacheTask: Task<Void, Never>?
     private var holesDone = false  // this run has added the holes
     private var marked = Marked()
@@ -111,10 +117,6 @@ struct Marked: Equatable {
 
     // Every line of every opening, in content order (ties break by it).
     let book = GameInsights.book(ContentStore.shared.openings)
-
-    func summary(for username: String) -> GameSummary? {
-        player == username.lowercased() ? summary : nil
-    }
 
     func verdict(_ id: String) -> GameVerdict? { verdicts[id] }
 
@@ -127,19 +129,20 @@ struct Marked: Equatable {
 
     // MARK: - Loading
 
-    // The cached games for `username`, analysed, with no request (the Progress tab, and the
-    // first paint here). Reads the cache off the main thread.
-    func showCached(_ username: String) {
-        let name = username.lowercased()
-        guard player != name else { return }
+    // The cached games for `username`, analysed, with no request: the first paint. Reads the
+    // cache off the main thread.
+    private func showCached(_ username: String) {
+        guard state.player != username.lowercased() else { return }
         reset()
-        player = name
-        let id = run
+        _ = state.link(username)
         cacheTask = Task {
-            let cached = await ChessComClient.cachedGames(username: name)
-            guard id == run, records.isEmpty, !cached.isEmpty else { return }
+            let cached = await ChessComClient.cachedGames(username: username)
+            // The run that asks Chess.com has begun by now, and may even have failed.
+            guard !Task.isCancelled, !cached.isEmpty,
+                state.takesSaved(of: username, shown: records.count)
+            else { return }
+            state.saved(games: cached.count, oldest: Self.oldestMonth(cached))
             show(cached)
-            status = .loading(games: cached.count, oldest: Self.oldestMonth(cached))
         }
     }
 
@@ -149,6 +152,8 @@ struct Marked: Equatable {
         showing += 1
         showCached(username)
         if !finished && loadTask == nil { start(username) }
+        // Leaving stopped these too.
+        analyseMissing()
         nameMissing()
     }
 
@@ -156,10 +161,10 @@ struct Marked: Equatable {
     // the list to a game, which hides one screen just before showing the next).
     func disappeared() {
         showing = max(0, showing - 1)
-        let id = run
+        let id = state.run
         Task {
             try? await Task.sleep(for: .seconds(1))
-            guard id == run, showing == 0 else { return }
+            guard id == state.run, showing == 0 else { return }
             stop()
         }
     }
@@ -174,23 +179,18 @@ struct Marked: Equatable {
 
     private func start(_ username: String) {
         loadTask?.cancel()
-        run += 1
-        let id = run
         holesDone = false
         marked = Marked()
-        switch status {
-        case .empty: status = .loading(games: 0, oldest: nil)
-        case .loading(let games, let oldest), .error(_, let games, let oldest):
-            status = .loading(games: games, oldest: oldest)
-        case .done(let games, _):
-            status = .loading(games: games, oldest: Self.oldestMonth(records))
-        }
+        let id = state.begin(games: records.count, oldest: Self.oldestMonth(records))
         loadTask = Task { await load(username, id) }
+        // The games already here don't wait for this run, which may fail.
+        analyseMissing()
+        nameMissing()
     }
 
     private func load(_ username: String, _ id: Int) async {
         defer {
-            if id == run {
+            if id == state.run {
                 loadTask = nil
                 wake()
             }
@@ -203,27 +203,23 @@ struct Marked: Equatable {
         } catch is CancellationError {
             return  // the screens went away: the next visit resumes from the cache
         } catch {
-            guard id == run else { return }
+            guard id == state.run else { return }
             let message = (error as? ChessComError ?? .failed).errorDescription ?? ""
-            if case .loading(let n, let oldest) = status {
-                status = .error(message: message, games: n, oldest: oldest)
-            } else {
-                status = .error(message: message, games: records.count, oldest: nil)
-            }
+            state.fail(message, games: records.count, oldest: Self.oldestMonth(records))
+            updateTally()
             Announce.say(message)
             return
         }
-        guard id == run, !Task.isCancelled else { return }
+        guard id == state.run, !Task.isCancelled else { return }
+        state.finish(games: games.count, marked: marked)
         show(games)
-        finished = true
-        status = games.isEmpty ? .empty : .done(games: games.count, marked: marked)
         Announce.say(GamesWords.status(status) ?? "")
     }
 
     private func progress(_ p: ChessComClient.LoadProgress, _ id: Int, _ username: String) {
-        guard id == run, !Task.isCancelled else { return }
+        guard id == state.run, !Task.isCancelled else { return }
+        state.progress(games: p.games.count, oldest: p.oldest)
         show(p.games)
-        status = .loading(games: p.games.count, oldest: p.oldest)
         // The holes are added once per run, as soon as the newest games are final.
         if !holesDone && (p.checked >= ChessComClient.recentGames || p.done) {
             holesDone = true
@@ -241,11 +237,9 @@ struct Marked: Equatable {
     private func stop() {
         loadTask?.cancel()
         loadTask = nil
-        verdictTask?.cancel()
-        verdictTask = nil
-        nameTask?.cancel()
-        nameTask = nil
-        run += 1
+        analyser.cancel()
+        namer.cancel()
+        state.stop()
         wake()
     }
 
@@ -261,10 +255,46 @@ struct Marked: Equatable {
             analyseMissing()
         }
         updateSummary()
+        updateTally()
         nameMissing()
     }
 
     private static let inlineVerdicts = 60
+
+    // What the record can say about the best and worst openings: waiting for games, then for their
+    // names, ready (there may be none yet), or the catalog of names is missing.
+    enum OpeningsState { case loading, naming, ready, unnamed }
+    var openingsState: OpeningsState {
+        if OpeningNames.shared == nil { return .unnamed }
+        if tally?.best != nil || (state.settled && !naming) { return .ready }
+        return state.settled ? .naming : .loading
+    }
+
+    // The record over every game known so far. The openings wait until the whole history is
+    // loaded (or the load failed) and named, so best and worst don't flicker as names arrive;
+    // until then the last settled ones stay, as during a refresh.
+    private func updateTally() {
+        guard !records.isEmpty else {
+            tally = nil
+            partial = false
+            return
+        }
+        let whole = state.settled && !naming
+        var next = GameInsights.record(
+            records.map { g in
+                RecordGame(
+                    color: g.color, result: g.result,
+                    family: whole ? names[g.id].map(OpeningNames.family(of:)) : nil)
+            })
+        if whole {
+            partial = !finished
+        } else {
+            if state.failed { partial = !finished }
+            next.best = tally?.best
+            next.worst = tally?.worst
+        }
+        tally = next
+    }
 
     // "What to work on", once every one of the newest 100 games has its verdict.
     private func updateSummary() {
@@ -280,20 +310,19 @@ struct Marked: Equatable {
     // Analyses the games without a verdict off the main actor, 200 at a time, newest first,
     // publishing each batch. One worker at a time; it picks up games that arrive meanwhile.
     private func analyseMissing() {
-        guard verdictTask == nil else { return }
-        let id = run
+        guard !analyser.running else { return }
         let book = self.book
-        verdictTask = Task {
-            defer { if id == run { verdictTask = nil } }
-            while id == run, !Task.isCancelled {
-                let batch = Array(records.lazy.filter { self.verdicts[$0.id] == nil }.prefix(200))
+        analyser.start { live in
+            while live() {
+                let batch = Array(
+                    self.records.lazy.filter { self.verdicts[$0.id] == nil }.prefix(200))
                 if batch.isEmpty { return }
                 let done = await Task.detached(priority: .userInitiated) {
                     batch.map { GameInsights.verdict($0.input, book) }
                 }.value
-                guard id == run, !Task.isCancelled else { return }
-                for v in done { verdicts[v.id] = v }
-                updateSummary()
+                guard live() else { return }
+                for v in done { self.verdicts[v.id] = v }
+                self.updateSummary()
             }
         }
     }
@@ -332,25 +361,23 @@ struct Marked: Equatable {
 
     private func reset() {
         loadTask?.cancel()
-        nameTask?.cancel()
         cacheTask?.cancel()
-        verdictTask?.cancel()
-        verdictTask = nil
+        analyser.cancel()
+        namer.cancel()
         loadTask = nil
-        nameTask = nil
         cacheTask = nil
-        run += 1
-        player = nil
+        state.forget()
         records = []
         byId = [:]
         summary = nil
+        tally = nil
+        partial = false
+        thumbs = [:]
         verdicts = [:]
         names = [:]
         nameless = []
-        finished = false
         holesDone = false
         marked = Marked()
-        status = .loading(games: 0, oldest: nil)
         query = GamesQuery()
         wake()
     }
@@ -400,10 +427,44 @@ struct Marked: Equatable {
         nameMissing()
     }
 
-    // "See these 4 games": every game in one of our openings.
-    func seeOpening(_ slug: String) {
-        query = GamesQuery(lesson: slug)
+    // Exactly these filters, from the first page: a line of the record, "See all your games", or
+    // none at all ("Clear filters").
+    func show(only query: GamesQuery) {
+        self.query = query
         nameMissing()
+    }
+
+    // The games beside `id` as the list has them, newest first: "Newer game" and "Older game"
+    // follow its filters, or the whole history when the filters leave this game out.
+    func neighbours(of id: String) -> (newer: String?, older: String?) {
+        var list = filtered
+        if !list.contains(where: { $0.id == id }) { list = records }
+        guard let i = list.firstIndex(where: { $0.id == id }) else { return (nil, nil) }
+        return (i > 0 ? list[i - 1].id : nil, i + 1 < list.count ? list[i + 1].id : nil)
+    }
+
+    // "No losses with Black in blitz yet.", or what that "no" rests on while older games may still
+    // come (the web's emptyText).
+    func emptyText(lessonName: String?) -> String {
+        if let opening = query.opening {
+            if OpeningNames.shared == nil {
+                return
+                    "Couldn't load the opening names, so your games can't be filtered by opening."
+            }
+            if naming { return "Looking for your games in the \(opening)…" }
+        }
+        let none = GamesWords.none(query, lessonName: lessonName)
+        if !finished {
+            return missingOlder
+                ? "\(none) among the games saved on this phone."
+                : "\(none) so far. Still loading older games…"
+        }
+        // These two filters read the verdicts, which follow the games.
+        let compared = query.lesson != nil || query.result == .left
+        if compared && records.contains(where: { verdicts[$0.id] == nil }) {
+            return "\(none) so far."
+        }
+        return "\(none) yet."
     }
 
     // The Opening filter's choices: the families named so far, most common first.
@@ -428,24 +489,24 @@ struct Marked: Equatable {
     // page on screen first and then 40 games at a time, reading the list afresh for each batch.
     // So a progress report or a page change never restarts it; it just picks them up.
     private func nameMissing() {
-        guard OpeningNames.shared != nil, showing > 0, nameTask == nil else { return }
-        let id = run
-        nameTask = Task { await nameLoop(id) }
+        guard let catalog = OpeningNames.shared, showing > 0 else { return }
+        namer.start { live in await self.nameLoop(catalog, live) }
     }
 
-    private func nameLoop(_ id: Int) async {
-        defer { if id == run { nameTask = nil } }
-        guard let catalog = OpeningNames.shared else { return }
+    private func nameLoop(_ catalog: OpeningNames, _ live: @MainActor () -> Bool) async {
         let unnamed = { (g: GameRecord) in self.names[g.id] == nil && !self.nameless.contains(g.id)
         }
-        while id == run, !Task.isCancelled {
+        while live() {
             let page = pageGames.filter(unnamed)
             let batch = page.isEmpty ? Array(records.lazy.filter(unnamed).prefix(40)) : page
-            if batch.isEmpty { return }
+            if batch.isEmpty {
+                updateTally()
+                return
+            }
             let named = await Task.detached(priority: .utility) {
                 batch.map { g -> (String, String?) in (g.id, Self.name(g, catalog)) }
             }.value
-            guard id == run, !Task.isCancelled else { return }
+            guard live() else { return }
             for (gid, name) in named {
                 if let name { names[gid] = name } else { nameless.insert(gid) }
             }
@@ -455,6 +516,43 @@ struct Marked: Equatable {
     nonisolated static func name(_ g: GameRecord, _ catalog: OpeningNames) -> String? {
         guard let plies = GameReplay.replay(Array(g.sans.prefix(namePlies))) else { return nil }
         return catalog.openingOf(plies: plies, upTo: namePlies)?.name
+    }
+
+    // MARK: - Row boards
+
+    // The games on screen still without their small board. One waits for its verdict, which says
+    // where it left our line.
+    var undrawn: [String] {
+        pageGames.map(\.id).filter { thumbs[$0] == nil && verdicts[$0] != nil }
+    }
+
+    // Draws them, off the main actor: only ever the page on screen.
+    func drawThumbs() async {
+        let who = state.player
+        let todo = undrawn.compactMap { id in byId[id].map { ($0, verdicts[id]?.leftPly) } }
+        guard !todo.isEmpty else { return }
+        let catalog = OpeningNames.shared
+        let drawn = await Task.detached(priority: .userInitiated) {
+            todo.map { g, left in (g.id, Self.thumb(g.sans, leftPly: left, catalog)) }
+        }.value
+        guard who == state.player else { return }
+        for (id, thumb) in drawn { thumbs[id] = thumb }
+    }
+
+    nonisolated private static func thumb(_ sans: [String], leftPly: Int?, _ catalog: OpeningNames?)
+        -> GameThumb
+    {
+        // The name is looked for only when the exit doesn't decide it, and as the list names a
+        // game: within its first 36 plies.
+        let named =
+            leftPly == nil
+            ? GameReplay.replay(Array(sans.prefix(namePlies)))
+                .flatMap { catalog?.openingOf(plies: $0, upTo: namePlies)?.ply } : nil
+        let ply = GameReplay.thumbPly(total: sans.count, leftPly: leftPly, namedPly: named)
+        guard let plies = GameReplay.replay(Array(sans.prefix(ply))) else {
+            return GameThumb(fen: nil)
+        }
+        return GameThumb(fen: plies.last?.fen ?? GameReplay.startFen)
     }
 
     // The page of games on screen.
@@ -509,6 +607,26 @@ enum GamesWords {
         return nil
     }
 
+    // "612 wins, 58 draws, 534 losses".
+    static func tally(_ t: Tally) -> String {
+        if t.games == 0 { return "No games" }
+        func n(_ count: Int, _ one: String, _ many: String) -> String {
+            "\(thousands(count)) \(count == 1 ? one : many)"
+        }
+        return [
+            n(t.wins, "win", "wins"), n(t.draws, "draw", "draws"), n(t.losses, "loss", "losses"),
+        ].joined(separator: ", ")
+    }
+
+    // "14 of 20 points", "14½ of 20 points": a win is a point, a draw half of one.
+    static func points(_ o: OpeningRecord) -> String {
+        let whole = o.wins + o.draws / 2
+        let score =
+            o.draws % 2 == 0
+            ? thousands(whole) : whole == 0 ? "\u{BD}" : "\(thousands(whole))\u{BD}"
+        return "\(score) of \(thousands(o.games)) points"
+    }
+
     // "1,240", as the web's toLocaleString("en-GB").
     static func thousands(_ n: Int) -> String {
         n.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_GB")))
@@ -532,8 +650,8 @@ enum GamesWords {
             : "\(thousands(filtered)) of \(thousands(total)) games, newest first."
     }
 
-    // "No losses with Black in blitz yet."
-    static func empty(_ q: GamesQuery, lessonName: String?) -> String {
+    // "No losses with Black in blitz"
+    static func none(_ q: GamesQuery, lessonName: String?) -> String {
         let what: String =
             switch q.result {
             case .all: "No games"
@@ -553,6 +671,6 @@ enum GamesWords {
         }
         if let opening = q.opening { parts.append("in the \(opening)") }
         if let lessonName, lessonName != q.opening { parts.append("in the \(lessonName)") }
-        return "\(parts.joined(separator: " ")) yet."
+        return parts.joined(separator: " ")
     }
 }

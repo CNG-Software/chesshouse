@@ -1,6 +1,6 @@
 "use client";
 
-// The top bar. From sm up it holds the three section links; on phones those move to the
+// The top bar. From sm up it holds the section links; on phones those move to the
 // bottom tab bar (bottom-nav.tsx) and the top bar keeps the wordmark, sound, theme and account.
 // On phones the bar is a glass strip (the glass utility) with only its bottom hairline.
 import Link from "next/link";

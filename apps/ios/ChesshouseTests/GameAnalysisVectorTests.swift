@@ -190,9 +190,12 @@ final class GameAnalysisVectorTests: XCTestCase {
         let sans = moves(
             "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 "
                 + "Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#")
-        let start = Date()
-        for _ in 0..<100 { XCTAssertNotNil(GameReplay.replay(sans)) }
-        let perGame = Date().timeIntervalSince(start) / 100
+        // The fastest of five rounds, so a busy machine can't fail the test.
+        let perGame = (0..<5).map { _ in
+            let start = Date()
+            for _ in 0..<20 { XCTAssertNotNil(GameReplay.replay(sans)) }
+            return Date().timeIntervalSince(start) / 20
+        }.min()!
         print("replay: \(Int(perGame * 1_000_000)) µs per 33-ply game")
         // About 2 ms in a debug build on a Mac; 10 ms leaves room for a slow CI runner while
         // still catching a return to scanning every move's legality.

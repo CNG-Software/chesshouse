@@ -1,7 +1,7 @@
-// The tab bar: Openings, Review (badged with the due count), Progress and iOS 26's separate
-// Search tab, each its own NavigationStack. iOS 26 draws the tab bar in Liquid Glass and shrinks
-// it on scroll. Settings opens as a sheet from the profile button on each tab's root screen, and
-// the first run (WelcomeView) covers the app once, after the launch king.
+// The tab bar: Openings, Review (badged with the due count), Games (only while GamesConfig.enabled)
+// and iOS 26's separate Search tab, each its own NavigationStack. iOS 26 draws the tab bar in
+// Liquid Glass and shrinks it on scroll. Settings opens as a sheet from the profile button on each
+// tab's root screen, and the first run (WelcomeView) covers the app once, after the launch king.
 import SwiftUI
 
 struct RootView: View {
@@ -26,8 +26,10 @@ struct RootView: View {
                 TabStack(nav: router.review) { ReviewView() }
             }
             .badge(store.dueKeys().filter { ContentStore.shared.line(forKey: $0) != nil }.count)
-            Tab("Progress", systemImage: "chart.bar", value: AppTab.progress) {
-                TabStack(nav: router.progress) { ProgressScreen() }
+            if GamesConfig.enabled {
+                Tab("Games", systemImage: "checkerboard.rectangle", value: AppTab.games) {
+                    TabStack(nav: router.games) { YourGamesView() }
+                }
             }
             Tab(value: AppTab.search, role: .search) {
                 TabStack(nav: router.search) { SearchView() }
@@ -235,10 +237,9 @@ struct RouteView: View {
             ReviewSessionView(queue: keys)
         case .repertoireDrill:
             RepertoireDrillView()
-        case .yourGames:
-            YourGamesView()
         case .chessComGame(let id):
-            GameReplayView(id: id)
+            // Its own state for each game: "Older game" replaces one with another in place.
+            GameReplayView(id: id).id(id)
         }
     }
 }

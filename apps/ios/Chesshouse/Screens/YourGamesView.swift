@@ -1,10 +1,11 @@
-// "Your games" (the site's components/review/your-games.tsx): the learner links a Chess.com
-// username, and the app reads their whole public history (Games/ChessComClient.swift), compares
-// the games with our lines as SAN text (Games/GameInsights.swift) and shows two things: what to
-// work on, opening by opening (the newest 100 games), and every game, 20 to a page with filters,
-// each opening on the board (GameReplayView). The state, the background load and the lazy
-// Lichess names live in YourGamesModel. Shown only when GamesConfig.enabled (off until
-// Chess.com agrees in writing).
+// "Your games", the Games tab's root (the site's components/games/your-games.tsx): the learner
+// links a Chess.com username, and the app reads their whole public history
+// (Games/ChessComClient.swift), compares the games with our lines as SAN text
+// (Games/GameInsights.swift) and shows their record (GamesRecordView), one sentence on what to
+// work on ("Show all" opens it up, opening by opening, from the newest 100 games), and every
+// game, 20 to a page with filters (GamesFilters), each opening on the board (GameReplayView). The
+// state, the background load, the lazy Lichess names and the row boards live in YourGamesModel.
+// Shown only when GamesConfig.enabled (off until Chess.com agrees in writing).
 import Observation
 import SwiftUI
 
@@ -21,6 +22,7 @@ struct YourGamesView: View {
         }
         .navigationTitle("Your games")
         .navigationBarTitleDisplayMode(.large)
+        .profileToolbar()
     }
 }
 
@@ -114,36 +116,24 @@ private struct LinkedGames: View {
     let username: String
     private let model = YourGamesModel.shared
     @State private var confirming = false
+    @State private var showAll = false  // all of "What to work on"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollViewReader { proxy in
             List {
-                Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(
-                            "Your Chess.com games, as \(Text(username).foregroundStyle(Color.ch(.foreground)))"
-                        )
-                        .font(.ui(16, relativeTo: .callout))
-                        .foregroundStyle(Color.ch(.mutedForeground))
-                        ActionRow {
-                            Button("Refresh") { Task { await model.refresh(username) } }
-                                .buttonStyle(.secondaryAction)
-                                .disabled(model.loading)
-                                .accessibilityIdentifier("chesscom-refresh")
-                            Button("Unlink") { confirming = true }
-                                .buttonStyle(.secondaryAction)
-                                .accessibilityIdentifier("chesscom-unlink")
-                        }
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
-                }
-                StatusSection()
+                AccountSection(
+                    username: username, refresh: { Task { await model.refresh(username) } },
+                    unlink: { confirming = true })
                 if let summary = model.summary {
-                    InsightSections(summary: summary) { slug in
-                        model.seeOpening(slug)
-                        scroll(proxy)
+                    if let tally = model.tally {
+                        GamesRecordSection(
+                            tally: tally, openings: model.openingsState,
+                            partial: model.partial, query: model.query
+                        ) { only($0, proxy) }
+                    }
+                    WorkOnSection(summary: summary, expanded: $showAll) {
+                        only(GamesQuery(lesson: $0), proxy)
                     }
                     AllGamesSection { scroll(proxy) }
                 }
@@ -153,6 +143,8 @@ private struct LinkedGames: View {
         .refreshable { await model.refresh(username) }
         .onAppear { model.appeared(username) }
         .onDisappear { model.disappeared() }
+        // The boards of the page on screen, drawn once their games have been compared.
+        .task(id: model.undrawn) { await model.drawThumbs() }
         .confirmationDialog(
             "Unlink \(username)?", isPresented: $confirming, titleVisibility: .visible
         ) {
@@ -166,6 +158,12 @@ private struct LinkedGames: View {
         }
     }
 
+    // A line of the record, or "See all your games": the list with exactly those filters.
+    private func only(_ query: GamesQuery, _ proxy: ScrollViewProxy) {
+        model.show(only: query)
+        scroll(proxy)
+    }
+
     private func scroll(_ proxy: ScrollViewProxy) {
         withAnimation(reduceMotion ? nil : .default) {
             proxy.scrollTo(AllGamesSection.anchor, anchor: .top)
@@ -173,10 +171,14 @@ private struct LinkedGames: View {
     }
 }
 
-// One quiet line for the load: "Loaded 1,240 games back to March 2022", "All 3,108 games
-// loaded.", an error, and what the holes changed in Review. VoiceOver hears the end and errors
-// (YourGamesModel announces them), not every month.
-private struct StatusSection: View {
+// One quiet line under the title: whose games these are and how the load is going ("Loaded 1,240
+// games back to March 2022", "All 3,108 games loaded.", an error), with Refresh and Unlink in a
+// menu (the list also pulls to refresh), and what the holes changed in Review. VoiceOver hears the
+// end and errors (YourGamesModel announces them), not every month.
+private struct AccountSection: View {
+    let username: String
+    let refresh: () -> Void
+    let unlink: () -> Void
     private let model = YourGamesModel.shared
 
     var body: some View {
@@ -186,13 +188,31 @@ private struct StatusSection: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 10) {
                     if model.loading && !hasData { ProgressView() }
-                    Text(GamesWords.status(status, hasData: hasData) ?? "")
-                        .font(.ui(15, relativeTo: .subheadline).monospacedDigit())
-                        .foregroundStyle(
-                            isError(status) && !hasData
-                                ? Color.ch(.destructive) : Color.ch(.mutedForeground)
+                    Text(
+                        "\(Text(username).foregroundStyle(Color.ch(.foreground))) on Chess.com. \(line(status, hasData))"
+                    )
+                    .font(.ui(15, relativeTo: .subheadline).monospacedDigit())
+                    .foregroundStyle(Color.ch(.mutedForeground))
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Menu {
+                        Button("Refresh", systemImage: "arrow.clockwise", action: refresh)
+                            .disabled(model.loading)
+                            .accessibilityIdentifier("chesscom-refresh")
+                        Button(
+                            "Unlink", systemImage: "xmark", role: .destructive,
+                            action: unlink
                         )
-                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("chesscom-unlink")
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Color.ch(.primary))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Chess.com account")
+                    .accessibilityIdentifier("chesscom-menu")
                 }
                 if case .done(_, let marked) = status, let text = GamesWords.marked(marked) {
                     Button {
@@ -214,48 +234,100 @@ private struct StatusSection: View {
         }
     }
 
-    private func isError(_ s: GamesStatus) -> Bool {
-        if case .error = s { return true }
-        return false
+    // An error with nothing on screen to fall back on is the only thing to read: say it in red.
+    private func line(_ status: GamesStatus, _ hasData: Bool) -> Text {
+        let text = Text(GamesWords.status(status, hasData: hasData) ?? "")
+        if case .error = status, !hasData {
+            return text.foregroundStyle(Color.ch(.destructive))
+        }
+        return text
     }
 }
 
-// "What to work on": the opening sentences, and the games outside our openings.
-private struct InsightSections: View {
+// "What to work on": one sentence, the first move the learner keeps missing, with "Show all" for
+// every opening and the games outside ours. The openings come most losses first.
+private struct WorkOnSection: View {
     let summary: GameSummary
+    @Binding var expanded: Bool
     let seeGames: (String) -> Void
 
     var body: some View {
-        if summary.openings.isEmpty {
-            Section {
+        Section {
+            if summary.openings.isEmpty {
                 Text(
                     "None of these games reached an opening you can learn here, on the side you played."
                 )
                 .font(.ui(16, relativeTo: .callout))
                 .foregroundStyle(Color.ch(.mutedForeground))
                 .warmRow()
-            } header: {
-                SectionHeading(title: "What to work on")
-            }
-        } else {
-            Section {
+            } else if expanded {
                 ForEach(summary.openings, id: \.slug) { o in
                     OpeningInsightRow(insight: o, seeGames: seeGames)
                 }
-            } header: {
+                if let outside {
+                    Text(outside)
+                        .font(.ui(15, relativeTo: .subheadline))
+                        .foregroundStyle(Color.ch(.mutedForeground))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .warmRow()
+                }
+            } else {
+                lead
+                    .prose(19)
+                    .foregroundStyle(Color.ch(.foreground))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 4)
+                    .warmRow()
+            }
+        } header: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 SectionHeading(title: "What to work on")
-            } footer: {
-                if summary.outside > 0 {
-                    Text(
-                        summary.outside == 1
-                            ? "1 game was in an opening Chesshouse doesn't teach yet."
-                            : "\(summary.outside) games were in openings Chesshouse doesn't teach yet."
-                    )
-                    .font(.ui(14, relativeTo: .footnote))
-                    .foregroundStyle(Color.ch(.mutedForeground))
-                    .padding(.top, 6)
+                Spacer(minLength: 0)
+                if !summary.openings.isEmpty {
+                    Button {
+                        expanded.toggle()
+                    } label: {
+                        Text(expanded ? "Show less" : "Show all")
+                            .font(.ui(15, relativeTo: .subheadline, weight: .medium))
+                            .foregroundStyle(Color.ch(.primary))
+                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .textCase(nil)
+                    .accessibilityIdentifier("work-on-toggle")
                 }
             }
+            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+        }
+    }
+
+    // "In the London System, play 5.c3 instead of 5.♗c4.", or else how the first opening is
+    // going.
+    @ViewBuilder private var lead: some View {
+        if let o = summary.openings.first(where: { !$0.holes.isEmpty }), let hole = o.holes.first {
+            FigurineText(size: 19, relativeTo: .body) { f in
+                let ours = InsightText.numbered(hole.ply, hole.expectedSan, f)
+                    .foregroundStyle(Color.ch(.primary))
+                return Text(
+                    "In the \(o.opening), play \(ours) instead of \(InsightText.numbered(hole.ply, hole.playedSan, f))."
+                )
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                "In the \(o.opening), play \(InsightText.spokenNumbered(hole.ply, hole.expectedSan)) instead of \(InsightText.spokenNumbered(hole.ply, hole.playedSan))."
+            )
+        } else if let o = summary.openings.first {
+            Text(InsightText.results(o))
+        }
+    }
+
+    private var outside: String? {
+        switch summary.outside {
+        case 0: nil
+        case 1: "1 game was in an opening Chesshouse doesn't teach yet."
+        default: "\(summary.outside) games were in openings Chesshouse doesn't teach yet."
         }
     }
 }
@@ -278,21 +350,22 @@ private struct AllGamesSection: View {
                 YourGamesModel.pageSize))
         let lessonName = model.query.lesson.flatMap { ContentStore.shared.opening($0)?.name }
         Section {
-            filters(lessonName)
+            GamesFilters(lessonName: lessonName)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
             if shown.isEmpty {
-                Text(
-                    model.query.opening != nil && model.naming
-                        ? "Looking for your games in the \(model.query.opening ?? "")…"
-                        : GamesWords.empty(model.query, lessonName: lessonName)
-                )
-                .font(.ui(16, relativeTo: .callout))
-                .foregroundStyle(Color.ch(.mutedForeground))
-                .frame(minHeight: 44, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .warmRow()
+                Text(model.emptyText(lessonName: lessonName))
+                    .font(.ui(16, relativeTo: .callout))
+                    .foregroundStyle(Color.ch(.mutedForeground))
+                    .frame(minHeight: 44, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .warmRow()
             } else {
                 ForEach(shown) { g in
-                    GameRow(game: g, verdict: model.verdict(g.id), name: model.names[g.id])
+                    GameRow(
+                        game: g, verdict: model.verdict(g.id), name: model.names[g.id],
+                        thumb: model.thumbs[g.id])
                 }
                 if pages > 1 { pager(page, pages) }
             }
@@ -303,71 +376,6 @@ private struct AllGamesSection: View {
             )
             .id(Self.anchor)
         }
-    }
-
-    // Result, Colour, Time control and Opening, as menu rows; "See these N games" adds the
-    // opening chip.
-    @ViewBuilder private func filters(_ lessonName: String?) -> some View {
-        let q = model.query
-        Picker("Result", selection: binding(\.result)) {
-            ForEach(GamesQuery.Result.allCases) { Text($0.label).tag($0) }
-        }
-        .pickerStyle(.menu)
-        .filterRow()
-        Picker("Colour", selection: binding(\.colour)) {
-            ForEach(GamesQuery.Colour.allCases) { Text($0.label).tag($0) }
-        }
-        .pickerStyle(.menu)
-        .filterRow()
-        Picker("Time control", selection: binding(\.time)) {
-            ForEach(GamesQuery.Time.allCases) { Text($0.label).tag($0) }
-        }
-        .pickerStyle(.menu)
-        .filterRow()
-        Picker("Opening", selection: binding(\.opening)) {
-            Text("Any opening").tag(String?.none)
-            ForEach(openingChoices(q.opening), id: \.name) { f in
-                Text(f.count.map { "\(f.name) (\(GamesWords.thousands($0)))" } ?? f.name)
-                    .tag(String?.some(f.name))
-            }
-        }
-        .pickerStyle(.menu)
-        .filterRow()
-        if let lessonName {
-            Button {
-                model.filter { $0.lesson = nil }
-            } label: {
-                HStack(spacing: 6) {
-                    Text(lessonName)
-                    Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .semibold))
-                        .accessibilityHidden(true)
-                }
-                .font(.ui(15, relativeTo: .subheadline, weight: .medium))
-                .foregroundStyle(Color.ch(.foreground))
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(Color.ch(.muted), in: Capsule())
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Show every opening, not only the \(lessonName)")
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-        }
-    }
-
-    // The families named so far, with the chosen one kept while its games are still being named.
-    private func openingChoices(_ chosen: String?) -> [(name: String, count: Int?)] {
-        let list = model.families.map { (name: $0.name, count: Optional($0.count)) }
-        guard let chosen, !list.contains(where: { $0.name == chosen }) else { return list }
-        return list + [(name: chosen, count: nil)]
-    }
-
-    private func binding<T>(_ key: WritableKeyPath<GamesQuery, T>) -> Binding<T> {
-        Binding(
-            get: { model.query[keyPath: key] },
-            set: { value in model.filter { $0[keyPath: key] = value } })
     }
 
     private func pager(_ page: Int, _ pages: Int) -> some View {
@@ -397,30 +405,34 @@ private struct AllGamesSection: View {
     }
 }
 
-extension View {
-    // A filter menu row: 44pt, the app's row surface.
-    fileprivate func filterRow() -> some View {
-        self
-            .font(.ui(16, relativeTo: .body))
-            .tint(Color.ch(.primary))
-            .frame(minHeight: 44)
-            .warmRow()
-    }
-}
-
-// One game: how it went and against whom, its opening (the Lichess name, else ours), where it
-// left the line, the time control and when.
+// One game: the position where it left our line (GameReplay.thumbPly) from the learner's side,
+// how it went and against whom, its opening (the Lichess name, else ours), where it left the line,
+// the time control and when.
 private struct GameRow: View {
     let game: GameRecord
     let verdict: GameVerdict?
     let name: String?
+    let thumb: GameThumb?
     @Environment(Navigator.self) private var nav
+    private static let board: CGFloat = 64
 
     var body: some View {
         Button {
             nav.push(.chessComGame(game.id))
         } label: {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                // The board's room is kept while it's being drawn, so no row moves.
+                ZStack {
+                    RoundedRectangle(cornerRadius: 3).fill(Color.ch(.muted))
+                    if let fen = thumb?.fen {
+                        MiniBoard(fen: fen, orientation: game.color)
+                    }
+                }
+                .frame(width: Self.board, height: Self.board)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3).stroke(Color.ch(.border), lineWidth: 1)
+                )
+                .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(
                         "\(Text(GameText.result(game)).font(.ui(17, relativeTo: .body, weight: .medium)).foregroundStyle(resultColor)) \(Text("against \(GameText.player(game.opponent))").foregroundStyle(Color.ch(.mutedForeground)))"
@@ -436,16 +448,16 @@ private struct GameRow: View {
                             .font(.ui(15, relativeTo: .subheadline))
                             .foregroundStyle(
                                 verdict?.leftBy == .you
-                                    ? Color.ch(.foreground) : Color.ch(.faintForeground))
+                                    ? Color.ch(.foreground) : Color.ch(.mutedForeground))
                     }
+                    Text(
+                        "\(GameText.timeClass(game)), \(GameText.whenPlayed(game.endTime, now: Clock.shared.now))"
+                    )
+                    .font(.ui(14, relativeTo: .footnote).monospacedDigit())
+                    .foregroundStyle(Color.ch(.mutedForeground))
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text(GameText.timeClass(game))
-                    Text(GameText.whenPlayed(game.endTime, now: Clock.shared.now))
-                }
-                .font(.ui(14, relativeTo: .footnote).monospacedDigit())
-                .foregroundStyle(Color.ch(.mutedForeground))
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color.ch(.faintForeground))
@@ -600,11 +612,11 @@ private struct OpeningInsightRow: View {
                     .accessibilityLabel(
                         "Practise move \(InsightText.moveNo(hole.ply)) of the \(o.opening)")
                 }
-                Button(o.games == 1 ? "See this game" : "See these \(o.games) games") {
+                Button("See all your games") {
                     seeGames(o.slug)
                 }
                 .buttonStyle(.secondaryAction)
-                .accessibilityHint("Shows only the \(o.opening) in your recent games")
+                .accessibilityLabel("See all your games in the \(o.opening)")
             }
             ForEach(Array(o.opponentExits.prefix(2).enumerated()), id: \.offset) { _, exit in
                 ExitLine(exit: exit)

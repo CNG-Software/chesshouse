@@ -3,13 +3,15 @@
 // The game viewer's evaluation bar: White's winning chance (lib/move-verdict.ts winChance) from
 // the best line of a Lichess cloud evaluation, as a flat bar in the board's own square colours
 // (White's share light, Black's dark; no gradient). Vertical beside the board from sm, with White
-// on the side White plays from; a slim horizontal bar under the board on phones. It keeps its
-// space when there's no evaluation (hidden, not removed), so nothing moves as evaluations arrive.
-// Screen readers get a meter with the evaluation in words. The fill's transition is off with
-// reduced motion.
+// on the side White plays from; a slim horizontal bar under the board on phones. With no
+// evaluation its track stays, empty and neutral, so nothing moves as evaluations arrive.
+// Screen readers get a meter with the evaluation in words, and nothing while it's empty.
+// The fill's transition is off with reduced motion.
 import type { EvalLine } from "@/lib/cloud-eval";
 import { evalText, winChance } from "@/lib/move-verdict";
 import { cn } from "@/lib/utils";
+
+const EMPTY = "bg-secondary ring-1 ring-inset ring-border";
 
 export function EvalBar({
     best,
@@ -17,7 +19,7 @@ export function EvalBar({
     layout,
     className,
 }: {
-    best: EvalLine | null; // the evaluation's best line; null hides the bar
+    best: EvalLine | null; // the evaluation's best line; null leaves the track empty
     orientation: "white" | "black"; // the board's: White's share starts from White's side
     layout: "vertical" | "horizontal";
     className?: string;
@@ -41,20 +43,20 @@ export function EvalBar({
 
     if (layout === "horizontal") {
         return (
-            <div
-                {...meter}
-                className={cn("flex items-center gap-2", !best && "invisible", className)}
-            >
+            <div {...meter} className={cn("flex items-center gap-2", className)}>
                 <div
                     className={cn(
-                        "relative h-1.5 flex-1 overflow-hidden rounded-full bg-square-dark",
+                        "relative h-1.5 flex-1 overflow-hidden rounded-full",
+                        best ? "bg-square-dark" : EMPTY,
                         !whiteFirst && "rotate-180",
                     )}
                 >
-                    <span
-                        className="absolute inset-y-0 left-0 bg-square-light transition-[width] duration-500 motion-reduce:transition-none"
-                        style={{ width: pct }}
-                    />
+                    {best && (
+                        <span
+                            className="absolute inset-y-0 left-0 bg-square-light transition-[width] duration-500 motion-reduce:transition-none"
+                            style={{ width: pct }}
+                        />
+                    )}
                 </div>
                 <span
                     aria-hidden
@@ -66,28 +68,24 @@ export function EvalBar({
         );
     }
     return (
-        <div
-            {...meter}
-            className={cn(
-                "flex w-8 flex-col items-center gap-1.5",
-                !best && "invisible",
-                className,
-            )}
-        >
+        <div {...meter} className={cn("flex w-8 flex-col items-center gap-1.5", className)}>
             <div
                 className={cn(
-                    "relative w-3 flex-1 overflow-hidden rounded-full bg-square-dark ring-1 ring-inset ring-border",
+                    "relative w-3 flex-1 overflow-hidden rounded-full",
+                    best ? "bg-square-dark ring-1 ring-inset ring-border" : EMPTY,
                     !whiteFirst && "rotate-180",
                 )}
             >
-                <span
-                    className="absolute inset-x-0 bottom-0 bg-square-light transition-[height] duration-500 motion-reduce:transition-none"
-                    style={{ height: pct }}
-                />
+                {best && (
+                    <span
+                        className="absolute inset-x-0 bottom-0 bg-square-light transition-[height] duration-500 motion-reduce:transition-none"
+                        style={{ height: pct }}
+                    />
+                )}
             </div>
             <span
                 aria-hidden
-                className="text-[11px] leading-none text-muted-foreground tabular-nums"
+                className="h-3 text-[11px] leading-3 text-muted-foreground tabular-nums"
             >
                 {label}
             </span>

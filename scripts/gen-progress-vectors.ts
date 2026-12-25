@@ -34,6 +34,10 @@
 // - evalText ({line, expect}).
 // - opening ({sans, upTo?, expect: {name, ply} | null}): openingOf over replay(sans), with the
 //   names of the real catalog ({epd: name}, the /data/catalog route and catalog-names.json).
+//
+// The games list: record ({games: [{color, result, family}], expect: GamesRecord}, best and worst
+// written as null when there are none; game-insights.ts) and thumb ({total, leftPly, namedPly,
+// expect}, the plies null when absent; thumbPly in game-replay.ts).
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -42,7 +46,7 @@ import * as progress from "../apps/web/lib/progress";
 import * as insights from "../apps/web/lib/game-insights";
 import { continuation, lineWeight, pickLine } from "../apps/web/lib/repertoire-drill";
 import { endState, epdOf, legalUcis, newGame, trySan, tryMove } from "../packages/shared/src/chess";
-import { line, placement, replay } from "../apps/web/lib/game-replay";
+import { line, placement, replay, thumbPly } from "../apps/web/lib/game-replay";
 import { normaliseLine } from "../apps/web/lib/cloud-eval";
 import type { CloudEval, EvalLine } from "../apps/web/lib/cloud-eval";
 import { chanceLost, evalText, verdict, winChance } from "../apps/web/lib/move-verdict";
@@ -61,7 +65,7 @@ import type {
 
 type Progress = typeof progress;
 type Insights = typeof insights;
-// The cloud-evaluation modules, one object so check-progress can swap in mutated copies.
+// The cloud-evaluation modules and thumbPly, one object so check-progress can swap in mutated copies.
 export type Analysis = {
     normaliseLine: typeof normaliseLine;
     line: typeof line;
@@ -71,6 +75,7 @@ export type Analysis = {
     evalText: typeof evalText;
     nameKey: typeof nameKey;
     openingOf: typeof openingOf;
+    thumbPly: typeof thumbPly;
 };
 export const analysis: Analysis = {
     normaliseLine,
@@ -81,6 +86,7 @@ export const analysis: Analysis = {
     evalText,
     nameKey,
     openingOf,
+    thumbPly,
 };
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 type Case = { [k: string]: Json };
@@ -606,6 +612,127 @@ export const OPENING_CASES: [string, string, number?][] = [
     ],
     ["a name whose key has an en-passant square (the Old Benoni)", "d4 c5 d5 e5 h3 h6"],
     ["the Czech Benoni by transposition, en-passant square and all", "c4 c5 d4 Nf6 d5 e5"],
+];
+
+// --- Games-list samples (also used by check-progress) ----------------------------------------
+
+type RecordGame = Parameters<typeof insights.record>[0][number];
+
+// Games in one opening and colour: `wins`, then `draws`, then `losses` of them.
+function played(
+    family: string | null,
+    color: Color,
+    wins: number,
+    draws: number,
+    losses: number,
+): RecordGame[] {
+    const some = (n: number, result: GameResult) =>
+        Array.from({ length: n }, () => ({ color, result, family }));
+    return [...some(wins, "win"), ...some(draws, "draw"), ...some(losses, "loss")];
+}
+
+export const RECORD_CASES: { name: string; games: RecordGame[] }[] = [
+    { name: "no games", games: [] },
+    {
+        name: "games without a name count in the totals only",
+        games: [...played(null, "white", 4, 1, 1), ...played(null, "black", 0, 2, 4)],
+    },
+    {
+        name: "four games are too few, five are enough",
+        games: [
+            ...played("Vienna Game", "white", 4, 0, 0),
+            ...played("Italian Game", "white", 3, 0, 2),
+            ...played("French Defense", "black", 2, 0, 3),
+            ...played("Dutch Defense", "black", 0, 0, 4),
+        ],
+    },
+    {
+        name: "a draw counts half",
+        games: [
+            ...played("Scotch Game", "white", 0, 5, 0),
+            ...played("Ruy Lopez", "white", 2, 0, 3),
+            ...played("Slav Defense", "black", 3, 0, 2),
+        ],
+    },
+    {
+        name: "one family with each colour is two openings",
+        games: [
+            ...played("Sicilian Defense", "black", 1, 0, 4),
+            ...played("Sicilian Defense", "white", 4, 0, 1),
+        ],
+    },
+    {
+        name: "equal scores go to more games",
+        games: [
+            ...played("Caro-Kann Defense", "black", 4, 0, 1),
+            ...played("Vienna Game", "white", 8, 0, 2),
+            ...played("Dutch Defense", "black", 1, 0, 4),
+            ...played("Scotch Game", "white", 1, 2, 7),
+        ],
+    },
+    {
+        name: "equal scores and games go to the first name, then White",
+        games: [
+            ...played("Vienna Game", "white", 4, 0, 1),
+            ...played("English Opening", "black", 4, 0, 1),
+            ...played("English Opening", "white", 3, 2, 0),
+            ...played("Scotch Game", "white", 1, 0, 4),
+            ...played("Dutch Defense", "black", 0, 2, 3),
+            ...played("Dutch Defense", "white", 1, 0, 4),
+        ],
+    },
+    {
+        name: "one opening with enough games is neither best nor worst",
+        games: [
+            ...played("Italian Game", "white", 5, 1, 1),
+            ...played("French Defense", "black", 0, 0, 3),
+        ],
+    },
+    {
+        name: "two openings with equal scores: neither best nor worst",
+        games: [
+            ...played("Italian Game", "white", 3, 0, 2),
+            ...played("French Defense", "black", 4, 4, 2),
+        ],
+    },
+    { name: "a mixed set of 160 random games", games: randomRecordGames(3000, 160) },
+];
+
+// Seeded random games over a few families, about one in eight without a name.
+function randomRecordGames(seed: number, count: number): RecordGame[] {
+    const rand = seeded(seed);
+    const pick = <T>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)]!;
+    const families = [
+        "Sicilian Defense",
+        "Italian Game",
+        "Caro-Kann Defense",
+        "Grünfeld Defense",
+        "Queen's Gambit Declined",
+        "King's Indian Defense",
+        "Ruy Lopez",
+        null,
+    ] as const;
+    return Array.from({ length: count }, () => ({
+        family: pick(families),
+        color: pick(["white", "black"] as const),
+        result: pick(["win", "win", "win", "draw", "loss", "loss"] as const),
+    }));
+}
+
+// [name, total, leftPly, namedPly].
+export const THUMB_CASES: [string, number, number | null, number | null][] = [
+    ["the move that left our line wins over a later name", 40, 6, 9],
+    ["the move that left our line wins over an earlier name", 40, 8, 5],
+    ["the first move left our line", 40, 0, 2],
+    ["left our line, no name", 40, 4, null],
+    ["the last move left our line", 9, 8, null],
+    ["a name only", 40, null, 5],
+    ["neither: the final position", 40, null, null],
+    ["an exit past the end", 5, 7, null],
+    ["a name past the end", 3, null, 6],
+    ["no moves", 0, null, null],
+    ["no moves, with an exit", 0, 0, null],
+    ["no moves, with a name", 0, null, 3],
 ];
 
 // Seeded random legal games through chess.ts (mulberry32): uniform, except that a castling,
@@ -2151,6 +2278,24 @@ export function buildVectors(
             expect: canon(a.openingOf(names, plies, upTo)),
         });
     }
+
+    // --- The games list: the learner's record and each row's position --------------------------
+    for (const { name, games } of RECORD_CASES)
+        cases.push({
+            name: `record: ${name}`,
+            kind: "record",
+            games: canon(games),
+            expect: canon(g.record(games)),
+        });
+    for (const [name, total, leftPly, namedPly] of THUMB_CASES)
+        cases.push({
+            name: `thumb: ${name}`,
+            kind: "thumb",
+            total,
+            leftPly,
+            namedPly,
+            expect: a.thumbPly(total, leftPly, namedPly),
+        });
 
     return { version: 1, generatedBy: "scripts/gen-progress-vectors.ts", cases };
 }

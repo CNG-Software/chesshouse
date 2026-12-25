@@ -1,7 +1,7 @@
 // Replays the "Your games" kinds of fixtures/progress-vectors.json (written by
 // scripts/gen-progress-vectors.ts from apps/web/lib/game-insights.ts) against GameInsights, so
 // the app and the site read Chess.com games the same way: movetext, resultOf, verdict,
-// summarise and newHoleSpots. Everything is compared exactly (decoded structs, Equatable).
+// summarise, newHoleSpots and record. Everything is compared exactly (decoded structs, Equatable).
 import XCTest
 
 @testable import ChesshouseCore
@@ -69,6 +69,27 @@ final class GameInsightsVectorTests: XCTestCase {
             let since = c["since"] as? String  // null or absent: every game
             let want = try decode([HoleSpot].self, c["expect"])
             XCTAssertEqual(GameInsights.newHoleSpots(verdicts, book, since: since), want, name(c))
+        }
+    }
+
+    // The keys a JSON object must carry, so a vector that lost one (an optional would decode as
+    // nil) fails instead of passing.
+    private func require(_ keys: [String], in any: Any?, _ name: String) throws {
+        let object = try XCTUnwrap(any as? [String: Any], "\(name): not an object")
+        for k in keys { XCTAssertNotNil(object[k], "\(name): no \(k)") }
+    }
+
+    func testRecord() throws {
+        for c in try cases("record") {
+            let n = name(c)
+            try require(["games", "expect"], in: c, n)
+            for g in c["games"] as? [Any] ?? [] {
+                try require(["color", "result", "family"], in: g, n)
+            }
+            try require(["all", "white", "black", "best", "worst"], in: c["expect"], n)
+            let games = try decode([RecordGame].self, c["games"])
+            let want = try decode(GamesRecord.self, c["expect"])
+            XCTAssertEqual(GameInsights.record(games), want, n)
         }
     }
 

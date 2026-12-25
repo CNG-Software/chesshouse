@@ -1,6 +1,6 @@
 "use client";
 
-// Phones only: the three sections as a floating glass capsule at the bottom of the screen,
+// Phones only: the sections as a floating glass capsule at the bottom of the screen,
 // where thumbs reach. From sm up the same links sit in the header. The capsule is 3.5rem tall
 // and sits --tabbar-offset above the bottom edge (into the home-indicator inset); the body
 // keeps room for it (--bottom-nav in globals.css).
@@ -23,7 +23,7 @@ export function BottomNav() {
             aria-label="Sections"
             className="glass-float fixed inset-x-4 bottom-[var(--tabbar-offset)] z-40 mx-auto h-14 max-w-md rounded-full sm:hidden"
         >
-            <div className="grid h-14 grid-cols-3">
+            <div className="grid h-14 auto-cols-fr grid-flow-col">
                 {NAV.map(({ href, label, icon: Icon }) => {
                     const active = isActive(pathname, href);
                     return (

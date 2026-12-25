@@ -38131,6 +38131,1965 @@
         "name": "Benoni Defense: Czech Benoni Defense",
         "ply": 6
       }
+    },
+    {
+      "name": "record: no games",
+      "kind": "record",
+      "games": [],
+      "expect": {
+        "all": {
+          "draws": 0,
+          "games": 0,
+          "losses": 0,
+          "wins": 0
+        },
+        "best": null,
+        "black": {
+          "draws": 0,
+          "games": 0,
+          "losses": 0,
+          "wins": 0
+        },
+        "white": {
+          "draws": 0,
+          "games": 0,
+          "losses": 0,
+          "wins": 0
+        },
+        "worst": null
+      }
+    },
+    {
+      "name": "record: games without a name count in the totals only",
+      "kind": "record",
+      "games": [
+        {
+          "color": "white",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 3,
+          "games": 12,
+          "losses": 5,
+          "wins": 4
+        },
+        "best": null,
+        "black": {
+          "draws": 2,
+          "games": 6,
+          "losses": 4,
+          "wins": 0
+        },
+        "white": {
+          "draws": 1,
+          "games": 6,
+          "losses": 1,
+          "wins": 4
+        },
+        "worst": null
+      }
+    },
+    {
+      "name": "record: four games are too few, five are enough",
+      "kind": "record",
+      "games": [
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 0,
+          "games": 18,
+          "losses": 9,
+          "wins": 9
+        },
+        "best": {
+          "color": "white",
+          "draws": 0,
+          "family": "Italian Game",
+          "games": 5,
+          "losses": 2,
+          "wins": 3
+        },
+        "black": {
+          "draws": 0,
+          "games": 9,
+          "losses": 7,
+          "wins": 2
+        },
+        "white": {
+          "draws": 0,
+          "games": 9,
+          "losses": 2,
+          "wins": 7
+        },
+        "worst": {
+          "color": "black",
+          "draws": 0,
+          "family": "French Defense",
+          "games": 5,
+          "losses": 3,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "name": "record: a draw counts half",
+      "kind": "record",
+      "games": [
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Slav Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Slav Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Slav Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Slav Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Slav Defense",
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 5,
+          "games": 15,
+          "losses": 5,
+          "wins": 5
+        },
+        "best": {
+          "color": "black",
+          "draws": 0,
+          "family": "Slav Defense",
+          "games": 5,
+          "losses": 2,
+          "wins": 3
+        },
+        "black": {
+          "draws": 0,
+          "games": 5,
+          "losses": 2,
+          "wins": 3
+        },
+        "white": {
+          "draws": 5,
+          "games": 10,
+          "losses": 3,
+          "wins": 2
+        },
+        "worst": {
+          "color": "white",
+          "draws": 0,
+          "family": "Ruy Lopez",
+          "games": 5,
+          "losses": 3,
+          "wins": 2
+        }
+      }
+    },
+    {
+      "name": "record: one family with each colour is two openings",
+      "kind": "record",
+      "games": [
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 0,
+          "games": 10,
+          "losses": 5,
+          "wins": 5
+        },
+        "best": {
+          "color": "white",
+          "draws": 0,
+          "family": "Sicilian Defense",
+          "games": 5,
+          "losses": 1,
+          "wins": 4
+        },
+        "black": {
+          "draws": 0,
+          "games": 5,
+          "losses": 4,
+          "wins": 1
+        },
+        "white": {
+          "draws": 0,
+          "games": 5,
+          "losses": 1,
+          "wins": 4
+        },
+        "worst": {
+          "color": "black",
+          "draws": 0,
+          "family": "Sicilian Defense",
+          "games": 5,
+          "losses": 4,
+          "wins": 1
+        }
+      }
+    },
+    {
+      "name": "record: equal scores go to more games",
+      "kind": "record",
+      "games": [
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 2,
+          "games": 30,
+          "losses": 14,
+          "wins": 14
+        },
+        "best": {
+          "color": "white",
+          "draws": 0,
+          "family": "Vienna Game",
+          "games": 10,
+          "losses": 2,
+          "wins": 8
+        },
+        "black": {
+          "draws": 0,
+          "games": 10,
+          "losses": 5,
+          "wins": 5
+        },
+        "white": {
+          "draws": 2,
+          "games": 20,
+          "losses": 9,
+          "wins": 9
+        },
+        "worst": {
+          "color": "white",
+          "draws": 2,
+          "family": "Scotch Game",
+          "games": 10,
+          "losses": 7,
+          "wins": 1
+        }
+      }
+    },
+    {
+      "name": "record: equal scores and games go to the first name, then White",
+      "kind": "record",
+      "games": [
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Vienna Game",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "English Opening",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "English Opening",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "English Opening",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "English Opening",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "English Opening",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "English Opening",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "English Opening",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "English Opening",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "English Opening",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "English Opening",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Scotch Game",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Dutch Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Dutch Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Dutch Defense",
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 4,
+          "games": 30,
+          "losses": 13,
+          "wins": 13
+        },
+        "best": {
+          "color": "white",
+          "draws": 2,
+          "family": "English Opening",
+          "games": 5,
+          "losses": 0,
+          "wins": 3
+        },
+        "black": {
+          "draws": 2,
+          "games": 10,
+          "losses": 4,
+          "wins": 4
+        },
+        "white": {
+          "draws": 2,
+          "games": 20,
+          "losses": 9,
+          "wins": 9
+        },
+        "worst": {
+          "color": "white",
+          "draws": 0,
+          "family": "Dutch Defense",
+          "games": 5,
+          "losses": 4,
+          "wins": 1
+        }
+      }
+    },
+    {
+      "name": "record: one opening with enough games is neither best nor worst",
+      "kind": "record",
+      "games": [
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 1,
+          "games": 10,
+          "losses": 4,
+          "wins": 5
+        },
+        "best": null,
+        "black": {
+          "draws": 0,
+          "games": 3,
+          "losses": 3,
+          "wins": 0
+        },
+        "white": {
+          "draws": 1,
+          "games": 7,
+          "losses": 1,
+          "wins": 5
+        },
+        "worst": null
+      }
+    },
+    {
+      "name": "record: two openings with equal scores: neither best nor worst",
+      "kind": "record",
+      "games": [
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "French Defense",
+          "result": "loss"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 4,
+          "games": 15,
+          "losses": 4,
+          "wins": 7
+        },
+        "best": null,
+        "black": {
+          "draws": 4,
+          "games": 10,
+          "losses": 2,
+          "wins": 4
+        },
+        "white": {
+          "draws": 0,
+          "games": 5,
+          "losses": 2,
+          "wins": 3
+        },
+        "worst": null
+      }
+    },
+    {
+      "name": "record: a mixed set of 160 random games",
+      "kind": "record",
+      "games": [
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Queen's Gambit Declined",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Italian Game",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Caro-Kann Defense",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Grünfeld Defense",
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "draw"
+        },
+        {
+          "color": "black",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Sicilian Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "Grünfeld Defense",
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "King's Indian Defense",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "draw"
+        },
+        {
+          "color": "white",
+          "family": "Ruy Lopez",
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": "Queen's Gambit Declined",
+          "result": "win"
+        },
+        {
+          "color": "black",
+          "family": null,
+          "result": "win"
+        },
+        {
+          "color": "white",
+          "family": null,
+          "result": "loss"
+        },
+        {
+          "color": "white",
+          "family": "Caro-Kann Defense",
+          "result": "loss"
+        },
+        {
+          "color": "black",
+          "family": "King's Indian Defense",
+          "result": "draw"
+        }
+      ],
+      "expect": {
+        "all": {
+          "draws": 29,
+          "games": 160,
+          "losses": 61,
+          "wins": 70
+        },
+        "best": {
+          "color": "black",
+          "draws": 1,
+          "family": "Grünfeld Defense",
+          "games": 13,
+          "losses": 2,
+          "wins": 10
+        },
+        "black": {
+          "draws": 12,
+          "games": 81,
+          "losses": 31,
+          "wins": 38
+        },
+        "white": {
+          "draws": 17,
+          "games": 79,
+          "losses": 30,
+          "wins": 32
+        },
+        "worst": {
+          "color": "white",
+          "draws": 2,
+          "family": "Queen's Gambit Declined",
+          "games": 11,
+          "losses": 6,
+          "wins": 3
+        }
+      }
+    },
+    {
+      "name": "thumb: the move that left our line wins over a later name",
+      "kind": "thumb",
+      "total": 40,
+      "leftPly": 6,
+      "namedPly": 9,
+      "expect": 7
+    },
+    {
+      "name": "thumb: the move that left our line wins over an earlier name",
+      "kind": "thumb",
+      "total": 40,
+      "leftPly": 8,
+      "namedPly": 5,
+      "expect": 9
+    },
+    {
+      "name": "thumb: the first move left our line",
+      "kind": "thumb",
+      "total": 40,
+      "leftPly": 0,
+      "namedPly": 2,
+      "expect": 1
+    },
+    {
+      "name": "thumb: left our line, no name",
+      "kind": "thumb",
+      "total": 40,
+      "leftPly": 4,
+      "namedPly": null,
+      "expect": 5
+    },
+    {
+      "name": "thumb: the last move left our line",
+      "kind": "thumb",
+      "total": 9,
+      "leftPly": 8,
+      "namedPly": null,
+      "expect": 9
+    },
+    {
+      "name": "thumb: a name only",
+      "kind": "thumb",
+      "total": 40,
+      "leftPly": null,
+      "namedPly": 5,
+      "expect": 5
+    },
+    {
+      "name": "thumb: neither: the final position",
+      "kind": "thumb",
+      "total": 40,
+      "leftPly": null,
+      "namedPly": null,
+      "expect": 40
+    },
+    {
+      "name": "thumb: an exit past the end",
+      "kind": "thumb",
+      "total": 5,
+      "leftPly": 7,
+      "namedPly": null,
+      "expect": 5
+    },
+    {
+      "name": "thumb: a name past the end",
+      "kind": "thumb",
+      "total": 3,
+      "leftPly": null,
+      "namedPly": 6,
+      "expect": 3
+    },
+    {
+      "name": "thumb: no moves",
+      "kind": "thumb",
+      "total": 0,
+      "leftPly": null,
+      "namedPly": null,
+      "expect": 0
+    },
+    {
+      "name": "thumb: no moves, with an exit",
+      "kind": "thumb",
+      "total": 0,
+      "leftPly": 0,
+      "namedPly": null,
+      "expect": 0
+    },
+    {
+      "name": "thumb: no moves, with a name",
+      "kind": "thumb",
+      "total": 0,
+      "leftPly": null,
+      "namedPly": 3,
+      "expect": 0
     }
   ]
 }

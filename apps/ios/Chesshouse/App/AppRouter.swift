@@ -4,7 +4,8 @@ import Observation
 import SwiftUI
 
 // Settings isn't a tab: it opens as a sheet from the profile button (`settingsShown`).
-enum AppTab: Hashable { case openings, review, progress, search }
+// Games is there only while GamesConfig.enabled.
+enum AppTab: Hashable { case openings, review, games, search }
 
 // A screen in a tab's NavigationStack. Lines are named by their progress key ("slug/line").
 enum Route: Hashable {
@@ -14,8 +15,7 @@ enum Route: Hashable {
     case practice(String, ply: Int)  // a trouble spot: line key and index into line.steps
     case reviewSession([String])  // the due queue, frozen when the review starts
     case repertoireDrill  // rounds over the starred openings' lines
-    case yourGames  // "Your games": the learner's Chess.com games against our lines
-    case chessComGame(String)  // one of those games on the board, by its id (the game URL)
+    case chessComGame(String)  // one of the learner's Chess.com games, by its id (its URL)
 }
 
 @MainActor @Observable final class Navigator {
@@ -24,6 +24,13 @@ enum Route: Hashable {
     func push(_ route: Route) { path.append(route) }
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path.removeAll() }
+    // Shows a route in place of the screen on top, so Back goes to what was under it.
+    func replaceTop(_ route: Route) {
+        guard !path.isEmpty else { return path.append(route) }
+        var still = Transaction()
+        still.disablesAnimations = true  // a push would look like going deeper
+        withTransaction(still) { path[path.count - 1] = route }
+    }
 
     // "Back to the Italian Game": unwind to that opening's page if it's on the stack,
     // otherwise show it in place of what's there.
@@ -41,7 +48,7 @@ enum Route: Hashable {
     var tab: AppTab = .openings
     let openings = Navigator()
     let review = Navigator()
-    let progress = Navigator()
+    let games = Navigator()
     let search = Navigator()
     // The Settings sheet, from the profile button on each tab's root screen (or the first run's
     // "I have an account").

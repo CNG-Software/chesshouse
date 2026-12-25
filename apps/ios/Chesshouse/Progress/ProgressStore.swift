@@ -77,11 +77,6 @@ import Observation
     func troubleSpots() -> [TroubleSpot] { ProgressRules.troubleSpots(state) }
     // The linked Chess.com account, if any (`username` nil after an unlink).
     var chessCom: ChessComLink? { state.chesscom }
-    // `known`: the line keys that still have a lesson (the content's), so the numbers agree
-    // with the Review badge.
-    func stats(days: Int = 14, known: Set<String>? = nil) -> ProgressStats {
-        ProgressStats.make(state, now: now(), days: days, known: known)
-    }
 
     // The repertoire drill's next line among `cands` (RepertoireDrill.targets), skipping the
     // previous round's when there's another.
