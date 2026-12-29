@@ -1,8 +1,8 @@
 // The Review tab (the site's components/review/review-view.tsx): the lines whose spaced-
 // repetition date has arrived, most overdue first, drilled one after another; what comes back
-// next; and the trouble spots. The queue is frozen when a review starts, so finishing a line
-// (which reschedules it) doesn't reshuffle what's left. With openings starred, the repertoire
-// drill starts here too.
+// next; the puzzles (missed ones that are back, and a mix); and the trouble spots. The queue is
+// frozen when a review starts, so finishing a line (which reschedules it) doesn't reshuffle
+// what's left. With openings starred, the repertoire drill starts here too.
 import SwiftUI
 
 struct ReviewView: View {
@@ -14,12 +14,16 @@ struct ReviewView: View {
     var body: some View {
         let now = clock.now
         let due = store.dueKeys().filter { ContentStore.shared.line(forKey: $0) != nil }
+        let puzzles = PuzzleSets.due(store).count
         let spots = Array(
             store.troubleSpots().filter { ContentStore.shared.line(forKey: $0.key) != nil }
                 .prefix(8))
         List {
+            // Due puzzles lead the page, unless there are lines due or only just finished.
+            let puzzlesFirst = due.isEmpty && puzzles > 0 && !router.reviewFinished
+            if puzzlesFirst { ReviewPuzzlesSection(due: puzzles) }
             if due.isEmpty {
-                emptyState(now: now)
+                emptyState(puzzles: puzzles)
             } else {
                 Section {
                     ForEach(due, id: \.self) { key in
@@ -55,6 +59,7 @@ struct ReviewView: View {
                         subtitle: "The lines you are due to review, most overdue first.")
                 }
             }
+            if !puzzlesFirst { ReviewPuzzlesSection(due: puzzles) }
             if !store.repertoireSlugs().isEmpty {
                 repertoireSection
             }
@@ -79,7 +84,8 @@ struct ReviewView: View {
         .onChange(of: due) { _, keys in if !keys.isEmpty { router.reviewFinished = false } }
     }
 
-    @ViewBuilder private func emptyState(now: Date) -> some View {
+    // No line is due. "Nothing due right now" only when no puzzle is either.
+    @ViewBuilder private func emptyState(puzzles: Int) -> some View {
         let finished = router.reviewFinished
         Section {
             HStack(alignment: .top, spacing: 16) {
@@ -89,13 +95,18 @@ struct ReviewView: View {
                         .font(.system(size: 30))
                         .foregroundStyle(Color.ch(.primary))
                         .accessibilityHidden(true)
-                    Text(finished ? "Review done" : "Nothing due right now")
-                        .font(.display(34, relativeTo: .largeTitle, weight: .medium))
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("review-empty-title")
+                    Text(
+                        puzzles == 0
+                            ? finished ? "Review done" : "Nothing due right now"
+                            : finished ? "Lines done" : "No lines due"
+                    )
+                    .font(.display(34, relativeTo: .largeTitle, weight: .medium))
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("review-empty-title")
                     Text(
                         finished
                             ? "Nice work. Each line is rescheduled based on how well you knew it."
+                                + (puzzles > 0 ? " Next, the puzzles you missed." : "")
                             : store.state.lines.isEmpty
                                 ? "Learn a line and drill it once. It will come back here when it's time to review."
                                 : "Lines come back here when they're due. Learn something new in the meantime."

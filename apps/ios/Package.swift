@@ -27,6 +27,8 @@ let package = Package(
             sources: [
                 "Content/Content.swift",
                 "Content/OpeningSearch.swift",
+                "Content/Puzzle.swift",
+                "Content/PuzzleSession.swift",
                 "Content/StarterRepertoire.swift",
                 "Games/GameInsights.swift",
                 "Games/GameReplay.swift",
@@ -40,6 +42,9 @@ let package = Package(
                 "Progress/ProgressState.swift",
                 "Progress/ProgressStore.swift",
                 "Progress/ProgressSync.swift",
+                "Progress/PuzzleRules.swift",
+                "Progress/PuzzleSync.swift",
+                "Progress/PuzzleText.swift",
                 "Progress/RepertoireDrill.swift",
             ]
         ),

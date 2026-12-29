@@ -2,8 +2,10 @@
 // packages/openings/content has an illegal move, a learner move without a comment, a bad tag,
 // a bad arrow, a duplicate line, or a line that never passes through its claimed opening in
 // the Lichess catalog, or when the iOS app's copy (src/app-json.ts) lacks a learner step's
-// legal moves. It then breaks a copy of the content on purpose and confirms each kind
-// of breakage is caught, so the check can't quietly go blind.
+// legal moves. The puzzles (src/build-puzzles.ts) must all be legal, on the learner's side, named
+// by an idea, and exactly 10 of each level for every opening. It then breaks a copy of the
+// content on purpose and confirms each kind of breakage is caught, so the check can't quietly go
+// blind.
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,9 +16,20 @@ import {
     type AppOpening,
     type AppStep,
 } from "../packages/openings/src/app-json";
-import { legalUcis } from "../packages/shared/src/chess";
-import { buildAll, type BuildResult } from "../packages/openings/src/build";
-import { SIDELINE_MAX_LEARNER_MOVES } from "../packages/openings/src/types";
+import { legalUcis, matingUcis } from "../packages/shared/src/chess";
+import { buildAll, PUZZLE_FILE, type BuildResult } from "../packages/openings/src/build";
+import {
+    buildPuzzles,
+    puzzleJsonProblems,
+    toAppPuzzles,
+} from "../packages/openings/src/build-puzzles";
+import { PUZZLE_THEMES } from "../packages/openings/src/puzzle-themes";
+import {
+    PUZZLE_LEVELS,
+    PUZZLES_PER_LEVEL,
+    SIDELINE_MAX_LEARNER_MOVES,
+    type Puzzle,
+} from "../packages/openings/src/types";
 
 let failed = false;
 const say = (ok: boolean, msg: string) => {
@@ -130,7 +143,7 @@ function mutated(edit: (pgn: string) => string): BuildResult {
         cpSync(CONTENT, dir, { recursive: true });
         const path = join(dir, sample!);
         writeFileSync(path, edit(readFileSync(path, "utf8")));
-        return buildAll(dir);
+        return buildAll(dir, null); // the lessons only
     } finally {
         rmSync(dir, { recursive: true, force: true });
     }
@@ -276,6 +289,217 @@ if (sample) {
         ),
         /leaves the main lines with the learner's own move/,
     );
+}
+
+// --- Puzzles -------------------------------------------------------------------------------------
+{
+    const list = Object.values(real.puzzles).flat();
+    say(
+        list.length === real.openings.length * PUZZLE_LEVELS.length * PUZZLES_PER_LEVEL,
+        `${list.length} puzzles found, ${PUZZLES_PER_LEVEL} of each level for every opening`,
+    );
+    const problems = [
+        ...puzzleJsonProblems(real.puzzles, false),
+        ...puzzleJsonProblems(toAppPuzzles(real.puzzles), true).map((p) => `app: ${p}`),
+    ];
+    say(problems.length === 0, "every puzzle has an idea and every checkmate");
+    for (const p of problems.slice(0, 10)) console.log(`         ${p}`);
+    say(
+        real.openings.every((o) =>
+            real.puzzles[o.slug]?.every(
+                (p, i, all) =>
+                    p.steps.length % 2 === 0 &&
+                    p.steps.every((s, j) => (s.color === o.side) === (j % 2 === 1)) &&
+                    (i === 0 || all[i - 1]!.rating <= p.rating),
+            ),
+        ),
+        "puzzles are easiest first, and the learner moves second and last",
+    );
+    // Counted by hand: queen and rook can each mate on the back rank, and a rook on the seventh
+    // leaves a pawn four ways to promote, two of them checkmate.
+    say(
+        matingUcis("6k1/5ppp/8/8/8/8/3Q4/4R1K1 w - - 0 1").join(" ") === "d2d8 e1e8" &&
+            matingUcis("7k/R7/8/8/8/8/8/K7 w - - 0 1").length === 0 &&
+            matingUcis("7k/R3P3/8/8/8/8/8/K7 w - - 0 1").join(" ") === "e7e8q e7e8r",
+        "finds every checkmating move",
+    );
+    say(
+        new Set(PUZZLE_THEMES.map((t) => t.theme)).size === PUZZLE_THEMES.length,
+        "every puzzle theme has one sentence",
+    );
+
+    // Break a copy of puzzles.tsv on purpose; each breakage must be reported.
+    const tsv = readFileSync(PUZZLE_FILE, "utf8");
+    // One opening's puzzles are enough, and quicker.
+    const rows = tsv
+        .trimEnd()
+        .split("\n")
+        .slice(0, 1 + PUZZLE_LEVELS.length * PUZZLES_PER_LEVEL);
+    const COLUMN = { id: 0, slug: 1, fen: 4, moves: 5, themes: 6 };
+    const caught = (label: string, edit: (rows: string[][]) => string[][], expect: RegExp) => {
+        const errors: string[] = [];
+        const cells = edit(rows.slice(1).map((r) => r.split("\t")));
+        buildPuzzles(
+            [rows[0]!, ...cells.map((c) => c.join("\t"))].join("\n"),
+            real.openings,
+            errors,
+        );
+        say(
+            errors.some((e) => expect.test(e)),
+            `catches ${label}`,
+        );
+    };
+    const set = (column: keyof typeof COLUMN, value: (old: string) => string) => (r: string[][]) =>
+        r.map((c, i) => (i === 0 ? c.map((x, j) => (j === COLUMN[column] ? value(x) : x)) : c));
+    const id = rows[1]!.split("\t")[0]!;
+    const about = (what: string) => new RegExp(`^puzzle ${id} .*${what}`);
+    caught(
+        "an illegal solution move",
+        // A piece can't move to the square it stands on.
+        set("moves", (m) => m.replace(/ (..)../, " $1$1")),
+        about("illegal move"),
+    );
+    caught(
+        "a malformed move",
+        set("moves", (m) => m.replace(/ ..../, " Nf3")),
+        about("malformed"),
+    );
+    caught(
+        "a solution that ends on the opponent's move",
+        set("moves", (m) => m.split(" ").slice(0, -1).join(" ")),
+        about("even number of moves"),
+    );
+    caught(
+        "a puzzle for the wrong side",
+        // Move it to an opening learned from the other side.
+        (r) => {
+            const side = real.openings.find((o) => o.slug === r[0]![COLUMN.slug])!.side;
+            const other = real.openings.find((o) => o.side !== side)!.slug;
+            return set("slug", () => other)(r);
+        },
+        about("wrong side"),
+    );
+    caught(
+        "a puzzle whose themes name no idea",
+        set("themes", () => "short middlegame advantage"),
+        about("no idea"),
+    );
+    caught(
+        "a checkmate before the last move",
+        // Two rooks against a bare king: 1...Kg8 allows Rb8 mate, but the solution waits a move.
+        (r) => {
+            const white = real.openings.find((o) => o.side === "white")!.slug;
+            const waits = set("moves", () => "h8g8 g1g2 g8h8 b1b8")(set("slug", () => white)(r));
+            return set("fen", () => "7k/R7/8/8/8/8/8/1R4K1 b - - 0 1")(waits);
+        },
+        about("a checkmate before the last move"),
+    );
+    caught(
+        "an unknown opening",
+        set("slug", () => "grob-opening"),
+        about("unknown opening"),
+    );
+    caught("a duplicate id", (r) => [r[0]!, ...r], about("duplicate id"));
+    caught(
+        "a repeated position",
+        (r) => [["zzzzz", ...r[0]!.slice(1)], ...r],
+        about("duplicate position"),
+    );
+    caught("29 puzzles for an opening", (r) => r.slice(1), /^puzzles for .*: 9 easy ones/);
+    {
+        const { errors } = buildAll(undefined, join(tmpdir(), "no-such-puzzles.tsv"));
+        say(
+            errors.some((e) => e.startsWith("puzzles")),
+            "catches a missing puzzles.tsv through the content build",
+        );
+    }
+
+    // And break the built JSON.
+    const mateIn = (ps: Puzzle[], mates: number) =>
+        ps.find((p) => (p.steps[p.steps.length - 1]!.mates?.length ?? 0) >= mates)!;
+    const jsonCaught = (
+        label: string,
+        app: boolean,
+        edit: (ps: Puzzle[]) => void,
+        expect: RegExp,
+    ) => {
+        const some = [mateIn(list, 2), ...list.slice(0, 20)];
+        const copy = structuredClone(app ? toAppPuzzles({ some }) : { some });
+        edit(copy.some!);
+        const found = puzzleJsonProblems(copy, app);
+        say(
+            found.some((e) => expect.test(e)),
+            `catches ${label}`,
+        );
+    };
+    const last = (ps: Puzzle[]) => ps[0]!.steps[ps[0]!.steps.length - 1]!;
+    jsonCaught("a missing idea", false, (ps) => (ps[0]!.idea = ""), /no idea/);
+    jsonCaught(
+        "a checkmate without mates",
+        false,
+        (ps) => delete last(ps).mates,
+        /mates lacks its own move/,
+    );
+    jsonCaught(
+        "an incomplete mates",
+        false,
+        (ps) => (last(ps).mates = [last(ps).uci]),
+        /mates isn't every checkmate/,
+    );
+    jsonCaught(
+        "legal that lacks the step's own move",
+        true,
+        (ps) => (last(ps).legal = last(ps).legal!.filter((u) => u !== last(ps).uci)),
+        /legal lacks its own move/,
+    );
+    jsonCaught(
+        "legal that lacks another move",
+        true,
+        (ps) => (last(ps).legal = [last(ps).uci]),
+        /legal isn't every legal move/,
+    );
+    jsonCaught(
+        "a second checkmate without its otherMates",
+        true,
+        (ps) => delete last(ps).otherMates,
+        /otherMates isn't every other checkmate/,
+    );
+    jsonCaught(
+        "a wrong position after another checkmate",
+        true,
+        (ps) => (Object.values(last(ps).otherMates!)[0]!.fenAfter = last(ps).fenAfter),
+        /otherMates isn't every other checkmate/,
+    );
+    jsonCaught(
+        "otherMates in the site's JSON",
+        false,
+        (ps) => (last(ps).otherMates = {}),
+        /otherMates isn't every other checkmate/,
+    );
+    jsonCaught(
+        "legal in the site's JSON",
+        false,
+        (ps) => (last(ps).legal = [last(ps).uci]),
+        /shouldn't carry legal/,
+    );
+
+    // The iPhone's copy is the site's plus legal and otherMates, and nothing else.
+    const withoutAppFields = (all: Record<string, Puzzle[]>) =>
+        Object.fromEntries(
+            Object.entries(all).map(([slug, ps]) => [
+                slug,
+                ps.map((p) => ({
+                    ...p,
+                    steps: p.steps.map(({ legal: _legal, otherMates: _others, ...s }) => s),
+                })),
+            ]),
+        );
+    const appPuzzles = toAppPuzzles(real.puzzles);
+    const inStep = () => isDeepStrictEqual(withoutAppFields(appPuzzles), real.puzzles);
+    say(inStep(), "the app's puzzles are the site's plus legal and otherMates");
+    const drifted = Object.values(appPuzzles).flat()[0]!;
+    drifted.rating++;
+    say(!inStep(), "catches app puzzles that drift from the site's");
 }
 
 if (failed) {

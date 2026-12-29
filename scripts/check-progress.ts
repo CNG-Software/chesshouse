@@ -1,7 +1,7 @@
 // Gate for apps/web/lib/progress.ts: grading, FSRS scheduling, due ordering, and that
 // unreadable storage starts fresh instead of crashing. Uses a fake clock and a memory store.
 // "Your games" (apps/web/lib/game-insights.ts and its progress.ts writers) is checked against a
-// sample book and the real one. The trouble-spot and "Your games" rules are also run against
+// sample book and the real one. The trouble-spot, puzzle and "Your games" rules also run against
 // mutated copies of progress.ts and game-insights.ts, to prove each rule's test fails when the
 // rule is broken. So are the game viewer's rules (components/games/judgements.ts, neighbours.ts).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -573,6 +573,190 @@ function troubleSuite(p: Progress): Result[] {
 
 for (const [ok, msg] of troubleSuite(progress)) say(ok, msg);
 
+// --- Opening puzzles (docs/decisions/learning.md): a missed one returns after a day, then three.
+// Also run against the mutants below. The clock starts on 1 March at 09:00 UTC.
+function puzzleSuite(p: Progress): Result[] {
+    const out: Result[] = [];
+    const check = (ok: boolean, msg: string) => void out.push([ok, `puzzles: ${msg}`]);
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    const empty: ProgressState = { version: 1, lines: {} };
+    const MAR = (d: number, time = "09:00:00.000") => `2026-03-0${d}T${time}Z`;
+    const go = (st: ProgressState, clean: boolean, when: string, id = "p1", slug = "a") =>
+        p.withPuzzle(st, { id, slug, clean }, new Date(when));
+    const marked = (st: ProgressState, solved: boolean, step: number, due: string | null) => {
+        const m = st.puzzles?.p1;
+        return m?.solved === solved && m.step === step && m.due === due;
+    };
+    const ids = (refs: { id: string }[]) => refs.map((x) => x.id).join(" ");
+
+    // One puzzle's way back.
+    const solved = go(empty, true, MAR(1));
+    check(
+        same(solved.puzzles, {
+            p1: { slug: "a", at: MAR(1), solved: true, step: 0, due: null },
+        }),
+        "a clean first solve is solved, with nothing scheduled",
+    );
+    const missed = go(empty, false, MAR(1));
+    check(marked(missed, false, 1, MAR(2)), "a miss returns a day later");
+    check(
+        go(missed, true, MAR(1, "09:01:00.000")) === missed &&
+            go(missed, true, MAR(2, "08:59:59.999")) === missed,
+        "a clean solve before it's due changes nothing",
+    );
+    const again = go(missed, true, MAR(2));
+    check(marked(again, true, 2, MAR(5)), "solved when due, it returns once more three days later");
+    check(marked(go(again, true, MAR(5)), true, 0, null), "a second clean solve clears it");
+    check(
+        marked(go(again, false, MAR(5)), true, 1, MAR(6)),
+        "a miss on the second return starts it over",
+    );
+    const slipped = go(solved, false, MAR(3));
+    check(marked(slipped, true, 1, MAR(4)), "a solved puzzle stays solved when missed later");
+    const both = go(withLearned(missed, "a/x", t0), true, MAR(1), "p2");
+    check(
+        both.lines["a/x"] !== undefined && ids(p.duePuzzles(both, new Date(MAR(2)))) === "p1",
+        "a try keeps the lines and the other puzzles",
+    );
+
+    // What's due, the counts, and what to play next. On 2 March at 12:00: m2 (missed at 09:00),
+    // m3 and M4 (both at 10:00) are due, m1 (missed on the 2nd) is waiting, s1 is solved.
+    let st = go(empty, false, MAR(1, "10:00:00.000"), "m3", "a");
+    st = go(st, false, MAR(1, "10:00:00.000"), "M4", "b");
+    st = go(st, false, MAR(1), "m2", "b");
+    st = go(st, false, MAR(2), "m1", "a");
+    st = go(st, true, MAR(1), "s1", "a");
+    const noon = new Date(MAR(2, "12:00:00.000"));
+    check(
+        same(p.duePuzzles(st, noon), [
+            { id: "m2", slug: "b" },
+            { id: "M4", slug: "b" },
+            { id: "m3", slug: "a" },
+        ]),
+        "most overdue first, then by id",
+    );
+    check(
+        ids(p.duePuzzles(st, new Date(MAR(2)))) === "m2" &&
+            ids(p.duePuzzles(st, new Date(MAR(2, "08:59:59.999")))) === "",
+        "a puzzle is due exactly on its date, not before",
+    );
+    check(
+        same(p.puzzleCounts(st, ["s1", "m1", "m2", "m3", "n1", "n2"], noon), {
+            total: 6,
+            solved: 1,
+            tried: 4,
+            due: 2,
+            waiting: 1,
+        }),
+        "a set's counts: total, solved, tried, due, waiting",
+    );
+    const setA = { slug: "a", ids: ["n1", "s1", "m1", "n2", "m3", "n3"] };
+    const setB = { slug: "b", ids: ["o1", "m2", "M4"] };
+    const setC = { slug: "c", ids: ["q1", "q2"] };
+    check(
+        ids(p.pickPuzzles(st, [setA], noon, Infinity)) === "m3 n1 n2 n3",
+        "one opening: due, then never tried; solved and waiting ones are left out",
+    );
+    check(
+        ids(p.pickPuzzles(st, [setA, setB, setC], noon, Infinity)) ===
+            "m2 M4 m3 q1 o1 n1 q2 n2 n3" &&
+            ids(p.pickPuzzles(st, [setA, setB, setC], noon, 5)) === "m2 M4 m3 q1 o1" &&
+            ids(p.pickPuzzles(st, [setA, setB, setC], noon, 2)) === "m2 M4",
+        "a mix takes the due ones, then one from each opening in turn, up to its size",
+    );
+    // Twelve openings, two puzzles each: the first mix of ten stops at the tenth opening, so the
+    // second starts with the last two, then comes back to the first eight.
+    const twelve = [..."abcdefghijkl"].map((slug) => ({ slug, ids: [`${slug}1`, `${slug}2`] }));
+    const mix = (state: ProgressState) => p.pickPuzzles(state, twelve, noon, 10);
+    const afterMix = mix(empty).reduce(
+        (state, ref) => p.withPuzzle(state, { ...ref, clean: true }, noon),
+        empty,
+    );
+    check(
+        ids(mix(empty)) === "a1 b1 c1 d1 e1 f1 g1 h1 i1 j1" &&
+            ids(mix(afterMix)) === "k1 l1 a2 b2 c2 d2 e2 f2 g2 h2",
+        "a mix starts with the openings tried least, so it reaches them all",
+    );
+    check(
+        same(p.pickPuzzles(st, [setC], noon, 1), [{ id: "q1", slug: "c" }]),
+        "due puzzles of other openings aren't picked",
+    );
+
+    // Merging devices, and what is pushed.
+    const mergedMark = (a: ProgressState, b: ProgressState) => p.mergeProgress(a, b).puzzles?.p1;
+    check(
+        mergedMark(missed, again)?.step === 2 && mergedMark(again, missed)?.step === 2,
+        "merge: the later try wins, either way round",
+    );
+    check(
+        mergedMark(solved, missed)?.step === 0 && mergedMark(missed, solved)?.step === 1,
+        "merge: equal times keep this device's mark",
+    );
+    const missedLater = go(empty, false, MAR(3));
+    check(
+        [mergedMark(solved, missedLater), mergedMark(missedLater, solved)].every((m) =>
+            same(m, { slug: "a", at: MAR(3), solved: true, step: 1, due: MAR(4) }),
+        ),
+        "merge: solved on either side stays solved, whichever try is later",
+    );
+    check(
+        same(p.mergeProgress(missed, empty).puzzles, missed.puzzles) &&
+            same(p.mergeProgress(empty, missed).puzzles, missed.puzzles) &&
+            !("puzzles" in p.mergeProgress(empty, empty)),
+        "merge: a side without puzzles never removes any",
+    );
+    check(
+        p.changedPuzzles(missed, both).join() === "p2" &&
+            p.changedPuzzles(both, both).length === 0 &&
+            p.changedKeys(missed, go(missed, true, MAR(2))).length === 0 &&
+            !p.learnerChanged(missed, again),
+        "only changed puzzles are pushed, and no lines",
+    );
+
+    // Storage and database rows.
+    check(
+        same(p.parse(JSON.stringify(st)).puzzles, st.puzzles),
+        "marks round-trip through storage",
+    );
+    const asPostgres = Object.entries(st.puzzles!).map(([id, m]) => {
+        const row = p.toPuzzleRow(id, m);
+        const pg = (d: string) => d.replace(".000Z", "+00:00");
+        return { ...row, at: pg(row.at), due: row.due && pg(row.due) };
+    });
+    check(
+        asPostgres[0]!.at === "2026-03-01T10:00:00+00:00" &&
+            same(p.fromPuzzleRows(asPostgres), st.puzzles),
+        "rows with Postgres dates read back as the same marks, so nothing is pushed again",
+    );
+    const good = { slug: "a", at: MAR(1), solved: false, step: 1, due: MAR(2) };
+    const junk: Record<string, unknown> = {
+        ok: good,
+        noDue: { ...good, due: null },
+        dueAtRest: { ...good, step: 0 },
+        step: { ...good, step: 3 },
+        solved: { ...good, solved: 1 },
+        slug: { ...good, slug: "" },
+        at: { ...good, at: "5" },
+        none: null,
+    };
+    check(
+        same(p.parse(JSON.stringify({ ...empty, puzzles: junk })).puzzles, { ok: good }) &&
+            same(
+                p.fromPuzzleRows([
+                    null,
+                    3,
+                    good,
+                    ...Object.entries(junk).map(([id, m]) => ({ puzzle_id: id, ...(m as object) })),
+                ]),
+                { ok: good },
+            ),
+        "malformed marks are dropped from storage and from rows",
+    );
+    return out;
+}
+
+for (const [ok, msg] of puzzleSuite(progress)) say(ok, msg);
+
 // --- "Your games": Chess.com games against our lines (lib/game-insights.ts), and the holes they
 // add as trouble spots (progress.ts). Also run against the mutants below.
 type Insights = typeof insights;
@@ -940,7 +1124,7 @@ const vectors = renderVectors(buildVectors(progress));
         rule: string;
         find: string;
         replace: string;
-        test: string; // the suite's message, "trouble: …" or "games: …"
+        test: string; // the suite's message, "trouble: …", "games: …" or "puzzles: …"
     };
     const mutants: Mutant[] = [
         {
@@ -1127,6 +1311,97 @@ const vectors = renderVectors(buildVectors(progress));
             replace: "score(best, worst) >= 0",
             test: "games: record: no best or worst from one opening, or from equal scores",
         },
+        {
+            rule: "a missed puzzle returns after one day",
+            find: "PUZZLE_DAYS = { 1: 1, 2: 3 }",
+            replace: "PUZZLE_DAYS = { 1: 2, 2: 3 }",
+            test: "puzzles: a miss returns a day later",
+        },
+        {
+            rule: "then after three days",
+            find: "PUZZLE_DAYS = { 1: 1, 2: 3 }",
+            replace: "PUZZLE_DAYS = { 1: 1, 2: 2 }",
+            test: "puzzles: solved when due, it returns once more three days later",
+        },
+        {
+            rule: "a puzzle miss starts over",
+            find: "const step = !result.clean ? 1 :",
+            replace: "const step = !result.clean ? old?.step || 1 :",
+            test: "puzzles: a miss on the second return starts it over",
+        },
+        {
+            rule: "an early clean solve doesn't advance a puzzle",
+            find: "if (result.clean && old && old.step !== 0 && !isPuzzleDue(old, now)) return state;",
+            replace: "",
+            test: "puzzles: a clean solve before it's due changes nothing",
+        },
+        {
+            rule: "a puzzle is due exactly on its date",
+            find: "new Date(m.due) <= now",
+            replace: "new Date(m.due) < now",
+            test: "puzzles: a puzzle is due exactly on its date, not before",
+        },
+        {
+            rule: "solved never goes back",
+            find: "solved: result.clean || old?.solved === true",
+            replace: "solved: result.clean",
+            test: "puzzles: a solved puzzle stays solved when missed later",
+        },
+        {
+            rule: "the later puzzle mark wins a merge",
+            find: "const won = !theirs || mine.at >= theirs.at",
+            replace: "const won = !theirs || mine.at <= theirs.at",
+            test: "puzzles: merge: the later try wins, either way round",
+        },
+        {
+            rule: "a tie keeps the local puzzle mark",
+            find: "const won = !theirs || mine.at >= theirs.at",
+            replace: "const won = !theirs || mine.at > theirs.at",
+            test: "puzzles: merge: equal times keep this device's mark",
+        },
+        {
+            rule: "a merge never takes a solve back",
+            find: "solved: mine.solved || theirs?.solved === true",
+            replace: "solved: won.solved",
+            test: "puzzles: merge: solved on either side stays solved, whichever try is later",
+        },
+        {
+            rule: "the least tried opening goes first in a mix",
+            find: ".sort((a, b) => a.tried - b.tried)",
+            replace: "",
+            test: "puzzles: a mix starts with the openings tried least, so it reaches them all",
+        },
+        {
+            rule: "waiting puzzles aren't picked",
+            find: "ids.filter((id) => !state.puzzles?.[id])",
+            replace:
+                "ids.filter((id) => { const m = state.puzzles?.[id]; return !m || (m.step !== 0 && !isPuzzleDue(m, now)); })",
+            test: "puzzles: one opening: due, then never tried; solved and waiting ones are left out",
+        },
+        {
+            rule: "the most overdue puzzle comes first",
+            find: "order(x.due!, y.due!)",
+            replace: "order(y.due!, x.due!)",
+            test: "puzzles: most overdue first, then by id",
+        },
+        {
+            rule: "a mix takes one from each opening in turn",
+            find: "const id = untried[i];\n            if (id !== undefined) picked",
+            replace: "if (i === 0) for (const id of untried) picked",
+            test: "puzzles: a mix takes the due ones, then one from each opening in turn, up to its size",
+        },
+        {
+            rule: "puzzle dates are normalised",
+            find: "shape.test(v) ? new Date(v).toISOString() : null",
+            replace: "shape.test(v) ? v : null",
+            test: "puzzles: rows with Postgres dates read back as the same marks, so nothing is pushed again",
+        },
+        {
+            rule: "due is set exactly when a step is",
+            find: "return m.due === null || m.due === undefined ? { slug, at, solved, step, due: null } : null;",
+            replace: "return { slug, at, solved, step, due: null };",
+            test: "puzzles: malformed marks are dropped from storage and from rows",
+        },
     ];
     mkdirSync(dir, { recursive: true });
     try {
@@ -1142,7 +1417,9 @@ const vectors = renderVectors(buildVectors(progress));
             writeFileSync(file, broken);
             const mod = (await import(file)) as Progress & Insights;
             const [p, g] = kind === "progress" ? [mod, insights] : [progress, mod];
-            const hit = [...troubleSuite(p), ...gamesSuite(p, g)].find(([, msg]) => msg === m.test);
+            const hit = [...troubleSuite(p), ...puzzleSuite(p), ...gamesSuite(p, g)].find(
+                ([, msg]) => msg === m.test,
+            );
             say(hit !== undefined && !hit[0], `breaking "${m.rule}" is caught`);
             // The vectors must pin the rule too, or the Swift twin could break it unnoticed.
             say(

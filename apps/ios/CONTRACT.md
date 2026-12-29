@@ -31,6 +31,7 @@ The native app's shared interfaces. Teammates build against this file and the le
 
 ## Generated inputs (`pnpm --filter @chesshouse/ios generate`, git-ignored)
 
+- **`Chesshouse/Resources/Generated/puzzles.json`:** the puzzles by opening (`Puzzle` in `packages/openings/src/types.ts`, with `legal` and `otherMates`), read off the main actor on first use; `puzzle-ids.json` holds just their ids, for counts and the badge.
 - **`Chesshouse/Resources/Generated/openings.json`:** the app JSON (`Opening[]` plus `legal` on learner steps).
 - **`Chesshouse/Resources/Generated/Pieces.xcassets/`:**
     - one imageset per piece, named `<set>-<key>` (keys `wK wQ wR wB wN wP bK bQ bR bB bN bP`), holding the SVG with `"preserves-vector-representation": true`;
@@ -220,4 +221,5 @@ struct RemindersSettingsSection: View { } // a Section for the Settings Form
 - **`Progress/RepertoireDrill.swift`:** `DrillTarget`, `targets`, `lineWeight`, `pickKey`/`pickLine`, `continuationIndex`/`continuation`; `ProgressStore.pickRepertoireLine(_:avoid:)` supplies the random numbers.
 - **`Games/GamesLoad.swift`:** when saved games are shown, and the workers that name and analyse games across a refresh. Only leaving or unlinking cancels them.
 - **`Games/OpeningReview.swift`:** the viewer's mistake stops and its "no evaluations after" and "no mistakes found up to" rules; the web's are in `components/games/judgements.ts`.
+- **Puzzles:** `Content/Puzzle.swift` (models, loading), `Content/PuzzleSession.swift` (one puzzle's moves, tries and hint), `Progress/PuzzleRules.swift` (the twins of `withPuzzle`, `duePuzzles`, `puzzleCounts`, `pickPuzzles`), `Progress/PuzzleSync.swift` (its own queue; lines sync without it), `Progress/PuzzleText.swift`. `ProgressStore` has `recordPuzzle(_:clean:)`, `duePuzzles()` and `pickPuzzles(_:size:)`; the route is `Route.puzzles(PuzzleSource)`.
 - **App-only:** `App/Prefs.swift`, `App/Site.swift`, `App/Spotlight.swift`; screens `WelcomeView`, `SearchView`, `RepertoireDrillView`, `ShareCard`.

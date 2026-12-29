@@ -16,6 +16,8 @@ import Observation
     // whether the account-wide row (lastOpened, repertoire, chesscom) changed.
     @ObservationIgnored var onLocalChange:
         ((_ changedKeys: [String], _ learnerChanged: Bool) -> Void)?
+    // The same for puzzles, with the ids that changed. Separate, because they sync on their own.
+    @ObservationIgnored var onPuzzleChange: ((_ changedIds: [String]) -> Void)?
     // For ProgressSync only: `reset()` also clears the account (the web's clearRemote).
     @ObservationIgnored var onReset: (() -> Void)?
 
@@ -61,6 +63,8 @@ import Observation
         save(next)
         onLocalChange?(
             ProgressRules.changedKeys(prev, next), ProgressRules.learnerChanged(prev, next))
+        let puzzles = ProgressRules.changedPuzzles(prev, next)
+        if !puzzles.isEmpty { onPuzzleChange?(puzzles) }
     }
 
     // MARK: - Reads
@@ -77,6 +81,12 @@ import Observation
     func troubleSpots() -> [TroubleSpot] { ProgressRules.troubleSpots(state) }
     // The linked Chess.com account, if any (`username` nil after an unlink).
     var chessCom: ChessComLink? { state.chesscom }
+
+    func duePuzzles() -> [PuzzleRef] { ProgressRules.duePuzzles(state, now: now()) }
+    // What to play next from some openings' puzzles; `size` nil for all of it.
+    func pickPuzzles(_ sets: [PuzzleSet], size: Int?) -> [PuzzleRef] {
+        ProgressRules.pickPuzzles(state, sets, now: now(), size: size)
+    }
 
     // The repertoire drill's next line among `cands` (RepertoireDrill.targets), skipping the
     // previous round's when there's another.
@@ -108,6 +118,12 @@ import Observation
 
     func dropTrouble(_ key: String, ply: Int) {
         write { ProgressRules.withoutTrouble($0, key, ply: ply, now: $1) }
+    }
+
+    // One try at a puzzle, recorded once it's decided: `clean` false at the first wrong move or
+    // shown answer, true when it's solved without either.
+    func recordPuzzle(_ ref: PuzzleRef, clean: Bool) {
+        write { ProgressRules.withPuzzle($0, ref, clean: clean, now: $1) }
     }
 
     // Links a Chess.com username ("Your games"); nil or empty unlinks, keeping any spots added.

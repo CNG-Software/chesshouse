@@ -73,11 +73,13 @@ enum ProgressRules {
     // Builds a state, leaving out empty optional parts so stored JSON stays minimal.
     private static func stateOf(
         _ lines: [String: LineProgress], _ lastOpened: LastOpened?,
-        _ repertoire: [String: RepertoireMark]?, _ chesscom: ChessComLink?
+        _ repertoire: [String: RepertoireMark]?, _ chesscom: ChessComLink?,
+        _ puzzles: [String: PuzzleMark]? = nil
     ) -> ProgressState {
         ProgressState(
             version: 1, lines: lines, lastOpened: lastOpened,
-            repertoire: (repertoire?.isEmpty ?? true) ? nil : repertoire, chesscom: chesscom)
+            repertoire: (repertoire?.isEmpty ?? true) ? nil : repertoire, chesscom: chesscom,
+            puzzles: (puzzles?.isEmpty ?? true) ? nil : puzzles)
     }
 
     static func cleanLastOpened(_ v: JSONValue?) -> LastOpened? {
@@ -251,7 +253,7 @@ enum ProgressRules {
         for (k, p) in entries { if let o = p.object { lines[k] = cleanLine(o) } }
         return stateOf(
             lines, cleanLastOpened(data["lastOpened"]), cleanRepertoire(data["repertoire"]),
-            cleanChessCom(data["chesscom"]))
+            cleanChessCom(data["chesscom"]), cleanPuzzles(data["puzzles"]))
     }
 
     // MARK: - Grading and status
@@ -625,7 +627,9 @@ enum ProgressRules {
             if same { won.through = later(c.through, d.through) }
             chesscom = won
         }
-        return stateOf(lines, lastOpened, repertoire, chesscom)
+        return stateOf(
+            lines, lastOpened, repertoire, chesscom,
+            mergePuzzles(local: local.puzzles, remote: remote.puzzles))
     }
 
     // Whether the account-wide row (last opening, repertoire, Chess.com link) changed.

@@ -4,7 +4,7 @@
 // server and on a first visit, so it never shifts the page for new visitors.
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { dueKeys, repertoireSlugs, useProgress } from "@/lib/progress";
+import { dueKeys, duePuzzles, repertoireSlugs, useProgress } from "@/lib/progress";
 import { useNow } from "@/lib/use-now";
 
 export function WelcomeBack({ names }: { names: Record<string, string> }) {
@@ -13,11 +13,23 @@ export function WelcomeBack({ names }: { names: Record<string, string> }) {
     const mine = repertoireSlugs(progress).flatMap((slug) => names[slug] ?? []);
     if (
         !now ||
-        (Object.keys(progress.lines).length === 0 && !progress.lastOpened && mine.length === 0)
+        (Object.keys(progress.lines).length === 0 &&
+            Object.keys(progress.puzzles ?? {}).length === 0 &&
+            !progress.lastOpened &&
+            mine.length === 0)
     )
         return null;
 
-    const due = dueKeys(progress, now).length;
+    const lines = dueKeys(progress, now).length;
+    const puzzles = duePuzzles(progress, now).length;
+    const due = lines + puzzles;
+    // "2 lines and 1 puzzle"
+    const what = [
+        lines > 0 ? `${lines} ${lines === 1 ? "line" : "lines"}` : [],
+        puzzles > 0 ? `${puzzles} ${puzzles === 1 ? "puzzle" : "puzzles"}` : [],
+    ]
+        .flat()
+        .join(" and ");
     const last = progress.lastOpened;
     const lastName = last ? names[last.slug] : undefined;
 
@@ -26,14 +38,14 @@ export function WelcomeBack({ names }: { names: Record<string, string> }) {
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
                 <p className="font-serif text-lg">
                     {due > 0
-                        ? `Welcome back. ${due} ${due === 1 ? "line is" : "lines are"} due for review.`
+                        ? `Welcome back. ${what} ${due === 1 ? "is" : "are"} due for review.`
                         : "Welcome back. Nothing is due right now."}
                 </p>
                 <div className="flex flex-wrap gap-2">
                     {due > 0 && (
                         <Button asChild size="sm">
-                            <Link href="/review">
-                                Review {due} {due === 1 ? "line" : "lines"}
+                            <Link href={lines > 0 ? "/review" : "/review/puzzles?due=1"}>
+                                Review {what}
                             </Link>
                         </Button>
                     )}

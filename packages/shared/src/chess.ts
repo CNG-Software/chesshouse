@@ -37,6 +37,21 @@ export function legalUcis(fen: string): string[] {
         .sort();
 }
 
+// Every move that gives checkmate in a position, as sorted UCI. Only moves whose SAN says mate are
+// played, which is several times faster than playing them all.
+export function matingUcis(fen: string): string[] {
+    const game = new Chess(fen);
+    return game
+        .moves()
+        .filter((san) => san.endsWith("#"))
+        .map((san) => {
+            const m = game.move(san);
+            game.undo();
+            return `${m.from}${m.to}${m.promotion ?? ""}`;
+        })
+        .sort();
+}
+
 // True if moving from -> to is a pawn reaching the last rank (the UI must ask for a piece).
 export function isPromotion(game: Chess, from: string, to: string): boolean {
     return game

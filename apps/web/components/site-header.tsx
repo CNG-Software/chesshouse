@@ -10,7 +10,7 @@ import { SoundToggle } from "@/components/sound-toggle";
 import { ThemePicker } from "@/components/theme-picker";
 import { Wordmark } from "@/components/wordmark";
 import { NAV, isActive } from "@/lib/nav";
-import { dueKeys, useProgress } from "@/lib/progress";
+import { dueKeys, duePuzzles, useProgress } from "@/lib/progress";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ export function SiteHeader() {
     const pathname = usePathname();
     const progress = useProgress();
     const now = useNow();
-    const due = now ? dueKeys(progress, now).length : 0;
+    const due = now ? dueKeys(progress, now).length + duePuzzles(progress, now).length : 0;
 
     return (
         <header

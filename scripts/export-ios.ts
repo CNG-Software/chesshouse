@@ -7,6 +7,9 @@
 //   - Chesshouse/Resources/Generated/PieceLicenses/<set>-LICENSE.txt
 //   - Chesshouse/Resources/Generated/openings.json: packages/openings/generated/app/openings.json
 //     (the content build writes it; run `pnpm content` first)
+//   - Chesshouse/Resources/Generated/puzzles.json: packages/openings/generated/app/puzzles.json
+//     (every opening's puzzles, from the content build), and puzzle-ids.json, {slug: [id]},
+//     easiest first: enough to count and pick with, so the app opens the large file only to play
 //   - Chesshouse/Resources/Generated/catalog-names.json: {epd: full Lichess name} from
 //     packages/openings/generated/catalog.json (CC0), for naming a game's positions
 //     (Games/OpeningNames.swift; later entries win, as catalog.ts's nameOf does)
@@ -46,6 +49,7 @@ const RESOURCES_OUT = join(IOS, "Chesshouse/Resources/Generated");
 const ACCOUNT_OUT = join(IOS, "Chesshouse/Account/Generated");
 const GAMES_OUT = join(IOS, "Chesshouse/Games/Generated");
 const APP_JSON = join(ROOT, "packages/openings/generated/app/openings.json");
+const PUZZLES_JSON = join(ROOT, "packages/openings/generated/app/puzzles.json");
 const CATALOG_JSON = join(ROOT, "packages/openings/generated/catalog.json");
 
 // Palette.swift's Token raw values: the CSS variables the app uses, without "--".
@@ -305,9 +309,23 @@ function catalogNames(): { json: string; count: number } {
     return { json: JSON.stringify(names), count: Object.keys(names).length };
 }
 
+// The puzzle ids of every opening, in the file's order (easiest first).
+function puzzleIds(): { json: string; count: number } {
+    const all = JSON.parse(readFileSync(PUZZLES_JSON, "utf8")) as Record<string, { id: string }[]>;
+    const ids = Object.fromEntries(
+        Object.entries(all).map(([slug, list]) => [slug, list.map((p) => p.id)]),
+    );
+    const count = Object.values(ids).flat().length;
+    if (count === 0) {
+        console.error(`export-ios: ${PUZZLES_JSON} has no puzzles; run \`pnpm content\` first`);
+        process.exit(1);
+    }
+    return { json: JSON.stringify(ids), count };
+}
+
 // --- Run ---------------------------------------------------------------------------------------
 
-for (const file of [APP_JSON, CATALOG_JSON]) {
+for (const file of [APP_JSON, PUZZLES_JSON, CATALOG_JSON]) {
     if (!existsSync(file)) {
         console.error(`export-ios: ${file} is missing; run \`pnpm content\` first`);
         process.exit(1);
@@ -317,6 +335,7 @@ const swift = themeSwift(readFileSync(join(WEB, "app/globals.css"), "utf8"));
 
 const supabase = supabaseSwift();
 const games = gamesSwift();
+const puzzles = puzzleIds();
 
 for (const dir of [DESIGN_OUT, RESOURCES_OUT, ACCOUNT_OUT, GAMES_OUT]) {
     rmSync(dir, { recursive: true, force: true });
@@ -327,12 +346,15 @@ writeFileSync(join(ACCOUNT_OUT, "SupabaseConfig.generated.swift"), supabase.swif
 writeFileSync(join(GAMES_OUT, "GamesConfig.generated.swift"), games.swift);
 const pieces = writePieces();
 copyFileSync(APP_JSON, join(RESOURCES_OUT, "openings.json"));
+copyFileSync(PUZZLES_JSON, join(RESOURCES_OUT, "puzzles.json"));
+writeFileSync(join(RESOURCES_OUT, "puzzle-ids.json"), puzzles.json);
 const names = catalogNames();
 writeFileSync(join(RESOURCES_OUT, "catalog-names.json"), names.json);
 const kb = Math.round(readFileSync(APP_JSON).length / 1024);
 console.log(
     `export-ios: theme (${TOKENS.length} tokens x 2 modes, ${BOARDS.length} boards, ` +
         `${PIECE_SETS.length} piece sets), ${pieces} piece images, openings.json (${kb} KB), ` +
+        `puzzles.json (${puzzles.count} puzzles), ` +
         `catalog-names.json (${names.count} positions), ` +
         `accounts ${supabase.configured ? "on" : "off (no Supabase config)"}, ` +
         `your games ${games.enabled ? "on" : "off"}`,

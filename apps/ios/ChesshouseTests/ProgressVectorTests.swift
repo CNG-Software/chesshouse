@@ -65,6 +65,10 @@ final class ProgressVectorTests: XCTestCase {
                 "chesscom \(String(describing: got.chesscom)) != \(String(describing: want.chesscom))"
             )
         }
+        if got.puzzles != want.puzzles {
+            out.append(
+                "puzzles \(String(describing: got.puzzles)) != \(String(describing: want.puzzles))")
+        }
         let keys = Set(got.lines.keys).union(want.lines.keys).sorted()
         for k in keys {
             guard let g = got.lines[k], let w = want.lines[k] else {
@@ -410,12 +414,13 @@ final class ProgressVectorTests: XCTestCase {
 
     // Every case in the file is of a kind replayed above, or (the "Your games" analysis, record,
     // replay, row boards, lines, move verdicts and opening names) in GameInsightsVectorTests,
-    // GameReplayVectorTests and GameAnalysisVectorTests.
+    // GameReplayVectorTests and GameAnalysisVectorTests; the puzzle kinds in PuzzleVectorTests.
     func testEveryVectorKindIsReplayed() throws {
         let known: Set = [
             "grade", "parse", "merge", "rows", "fromRows", "sequence", "repertoire",
             "movetext", "resultOf", "verdict", "summarise", "newHoleSpots", "replay", "line",
             "moveVerdict", "evalText", "opening", "record", "thumb",
+            "puzzle", "puzzlePick", "puzzleCounts", "puzzleDue", "puzzleRows",
         ]
         let all = try Self.loadVectors().cases
         XCTAssertGreaterThan(all.count, 0)

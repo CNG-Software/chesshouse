@@ -50,6 +50,8 @@ Review every explanation (start with the lines flagged in the pivot summary), ad
 
 - [x] "My repertoire": star openings into three slots (White, vs 1.e4, vs 1.d4), synced when signed in
 - [x] Repertoire drill (`/review/repertoire`): the opponent picks one of your starred lines; you recognise it
+- [x] Opening puzzles: 30 per opening from the Lichess puzzle database, on the opening pages and in Review; missed ones come back
+- [ ] Owner: apply the `puzzles` migration (`npx supabase db push`)
 - [x] Trouble spots: missed moves are tracked per line, listed on Review and practised in short drills (`?from=`)
 - More openings, in waves of about 8 (full lessons for the ~40 most-played openings; each wave audited with `pnpm audit:theory` and reviewed by the owner):
     - [x] Wave 1: Petrov's, Pirc, Queen's Gambit Declined, Slav, Grünfeld, Dutch, Catalan, Réti

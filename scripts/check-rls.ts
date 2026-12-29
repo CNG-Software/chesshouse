@@ -236,6 +236,47 @@ async function behaviourProblems(sql: string): Promise<string[]> {
         if (!(await fails(A, `update public.line_progress set user_id = '${B}'`)))
             problems.push("a user can hand their rows to someone else");
 
+        // Puzzles: A and B have both tried "both"; only A has tried "mine".
+        const puzzle = (user: string, id: string) =>
+            `insert into public.puzzle_progress (user_id, puzzle_id, slug, solved, step, due, at)
+                 values ('${user}', '${id}', 'italian-game', false, 1, now(), now())`;
+        await as(A, puzzle(A, "both"));
+        await as(A, puzzle(A, "mine"));
+        await as(B, puzzle(B, "both"));
+        const puzzles = await as<{ user_id: string }>(A, "select * from public.puzzle_progress");
+        if (puzzles.length !== 2 || puzzles.some((x) => x.user_id !== A))
+            problems.push("a user sees other users' puzzles");
+        if (!(await fails(A, puzzle(B, "new"))))
+            problems.push("a user can add puzzles as someone else");
+        const handOver = `update public.puzzle_progress set user_id = '${B}' where puzzle_id = 'mine'`;
+        if (!(await fails(A, handOver)))
+            problems.push("a user can hand their puzzles to someone else");
+        // No WHERE, so only the update and the delete policies stand in the way.
+        await as(A, "update public.puzzle_progress set solved = true").catch(() => []);
+        const bSolved = await as<{ solved: boolean }>(
+            B,
+            `select solved from public.puzzle_progress where puzzle_id = 'both'`,
+        );
+        if (bSolved.length !== 1 || bSolved[0]?.solved !== false)
+            problems.push("a user can change someone else's puzzles");
+        await as(A, "delete from public.puzzle_progress");
+        const bLeft = await as<unknown>(
+            B,
+            `select 1 from public.puzzle_progress where puzzle_id = 'both'`,
+        );
+        if (bLeft.length !== 1) problems.push("a user can delete someone else's puzzles");
+        const aLeft = await as<unknown>(
+            A,
+            `select 1 from public.puzzle_progress where user_id = '${A}'`,
+        );
+        if (aLeft.length !== 0) problems.push("a user can't delete their own puzzles");
+        const anonPuzzles = await as<unknown>(null, "select * from public.puzzle_progress").catch(
+            () => [],
+        );
+        if (anonPuzzles.length !== 0) problems.push("anonymous visitors can read puzzles");
+        if (!(await fails(null, puzzle(A, "anon"))))
+            problems.push("anonymous visitors can write puzzles");
+
         const anonRead = await as<unknown>(null, "select * from public.line_progress").catch(
             () => [],
         );
@@ -265,12 +306,12 @@ say(
 const b = await behaviourProblems(sql);
 say(b.length === 0, `users reach only their own rows${b.length ? `: ${b.join("; ")}` : ""}`);
 
-// --- Mutation tests: each breakage below must be reported. -----------------------------------
-const caught = async (what: string, edit: (sql: string) => string) => {
+// --- Mutation tests: each breakage below must be reported (as `problem`, when one is named). ---
+const caught = async (what: string, edit: (sql: string) => string, problem?: string) => {
     const broken = edit(sql);
     if (broken === sql) return say(false, `mutation "${what}" did not apply`);
-    const found = staticProblems(broken).length + (await behaviourProblems(broken)).length;
-    say(found > 0, `catches ${what}`);
+    const found = [...staticProblems(broken), ...(await behaviourProblems(broken))];
+    say(problem ? found.includes(problem) : found.length > 0, `catches ${what}`);
 };
 await caught("RLS left off", (q) =>
     q.replace(/alter table public\.line_progress enable row level security;/, ""),
@@ -300,6 +341,39 @@ await caught(
     "anonymous access granted",
     (q) => `${q}\ngrant all on public.line_progress to anon;
 create policy anon_read on public.line_progress for select to anon using (true);`,
+);
+
+await caught(
+    "RLS left off the puzzles",
+    (q) => q.replace(/alter table public\.puzzle_progress enable row level security;/, ""),
+    "a user sees other users' puzzles",
+);
+const OWN = String.raw`\(user_id = \(select auth\.uid\(\)\)\)`;
+for (const [policy, find, open, problem] of [
+    ["select", `using ${OWN}`, "using (true)", "a user sees other users' puzzles"],
+    ["insert", `with check ${OWN}`, "with check (true)", "a user can add puzzles as someone else"],
+    [
+        "update",
+        `using ${OWN} with check ${OWN}`,
+        "using (true) with check (true)",
+        "a user can change someone else's puzzles",
+    ],
+    ["delete", `using ${OWN}`, "using (true)", "a user can delete someone else's puzzles"],
+] as const)
+    await caught(
+        `a puzzle ${policy} without an owner check`,
+        (q) =>
+            q.replace(
+                new RegExp(`(create policy puzzle_progress_${policy} [^;]*?)${find}`),
+                `$1${open}`,
+            ),
+        problem,
+    );
+await caught(
+    "anonymous access to puzzles granted",
+    (q) => `${q}\ngrant all on public.puzzle_progress to anon;
+create policy anon_puzzles on public.puzzle_progress for select to anon using (true);`,
+    "anonymous visitors can read puzzles",
 );
 
 console.log(failed ? "check-rls: FAILED" : "check-rls: ok");

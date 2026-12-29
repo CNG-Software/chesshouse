@@ -25,7 +25,9 @@ struct RootView: View {
             Tab("Review", systemImage: "calendar.badge.checkmark", value: AppTab.review) {
                 TabStack(nav: router.review) { ReviewView() }
             }
-            .badge(store.dueKeys().filter { ContentStore.shared.line(forKey: $0) != nil }.count)
+            .badge(
+                store.dueKeys().filter { ContentStore.shared.line(forKey: $0) != nil }.count
+                    + PuzzleSets.due(store).count)
             if GamesConfig.enabled {
                 Tab("Games", systemImage: "checkerboard.rectangle", value: AppTab.games) {
                     TabStack(nav: router.games) { YourGamesView() }
@@ -47,7 +49,7 @@ struct RootView: View {
         .task { await checkWelcome() }
         // Progress arriving while the first run shows (a sign-in, or a sync that was slower
         // than the launch king) means it isn't a first run: close it, and any sheet on it.
-        .onChange(of: store.state.lines.isEmpty && store.repertoireSlugs().isEmpty) { _, empty in
+        .onChange(of: noProgress) { _, empty in
             if !empty && router.welcomeShown {
                 router.settingsShown = false
                 router.welcomeShown = false
@@ -60,14 +62,19 @@ struct RootView: View {
         }
     }
 
+    private var noProgress: Bool {
+        store.state.lines.isEmpty && store.repertoireSlugs().isEmpty
+            && (store.state.puzzles ?? [:]).isEmpty
+    }
+
     private func settingsBinding(whileWelcome: Bool) -> Binding<Bool> {
         Binding(
             get: { router.settingsShown && router.welcomeShown == whileWelcome },
             set: { router.settingsShown = $0 })
     }
 
-    // The first run: when it hasn't been seen and there's no progress at all (no lines, no
-    // stars), once the launch king has played (about 1.25s; skipped with Reduce Motion). Not when
+    // The first run: when it hasn't been seen and there's no progress at all (no lines, stars or
+    // puzzles), once the launch king has played (about 1.25s; skipped with Reduce Motion). Not when
     // the launch already went somewhere (a Spotlight result or a reminder tap), and not for a
     // signed-in learner (a reinstall keeps the session in the Keychain; their progress is on its
     // way).
@@ -76,7 +83,7 @@ struct RootView: View {
         Self.welcomeChecked = true
         if !reduceMotion { try? await Task.sleep(for: .milliseconds(1300)) }
         guard !UserDefaults.standard.bool(forKey: Prefs.welcomedKey),
-            store.state.lines.isEmpty, store.repertoireSlugs().isEmpty,
+            noProgress,
             router.tab == .openings, router.openings.path.isEmpty,
             !Self.signedIn
         else { return }
@@ -237,6 +244,8 @@ struct RouteView: View {
             ReviewSessionView(queue: keys)
         case .repertoireDrill:
             RepertoireDrillView()
+        case .puzzles(let source):
+            PuzzleRunView(source: source)
         case .chessComGame(let id):
             // Its own state for each game: "Older game" replaces one with another in place.
             GameReplayView(id: id).id(id)

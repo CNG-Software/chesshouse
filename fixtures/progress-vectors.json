@@ -40090,6 +40090,4803 @@
       "leftPly": null,
       "namedPly": 3,
       "expect": 0
+    },
+    {
+      "name": "puzzle: a clean first solve schedules nothing",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-01T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: a miss returns a day later",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: a clean solve right after a miss changes nothing",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-01T09:01:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T08:59:59.999Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: clean twice when due clears it",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-03T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-05T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-05T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-05T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: a miss at step 2 starts over",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-03T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-06T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-07T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-10T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-03T09:00:00.000Z",
+            "due": "2026-03-06T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-06T09:00:00.000Z",
+            "due": "2026-03-07T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-07T09:00:00.000Z",
+            "due": "2026-03-10T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-10T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-10T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: a miss before it's due moves the date on",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T10:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T10:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-02T11:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T10:00:00.000Z",
+            "due": "2026-03-05T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T11:00:00.000Z",
+            "due": "2026-03-03T11:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T11:00:00.000Z",
+            "due": "2026-03-03T11:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: solved, then missed later: solved stays true",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-04T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-04T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: solved again with nothing scheduled only moves at",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: due exactly at `due`, not a millisecond before",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T09:00:00.123Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T09:00:00.122Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T09:00:00.123Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-05T09:00:00.122Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-05T09:00:00.123Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.123Z",
+            "due": "2026-03-02T09:00:00.123Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.123Z",
+            "due": "2026-03-02T09:00:00.123Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.123Z",
+            "due": "2026-03-05T09:00:00.123Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.123Z",
+            "due": "2026-03-05T09:00:00.123Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-05T09:00:00.123Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-05T09:00:00.123Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: a try takes the slug it's given",
+      "kind": "puzzle",
+      "start": {
+        "lines": {},
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "id": "00sHx",
+          "slug": "evans-gambit",
+          "clean": true,
+          "now": "2026-03-02T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "evans-gambit",
+            "solved": true,
+            "step": 2
+          }
+        }
+      ],
+      "end": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "evans-gambit",
+            "solved": true,
+            "step": 2
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzle: the rest of the state, and other puzzles, are kept",
+      "kind": "puzzle",
+      "start": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "puzzles": {
+          "zz9Zz": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          }
+        },
+        "version": 1
+      },
+      "tries": [
+        {
+          "id": "00sHx",
+          "slug": "italian-game",
+          "clean": true,
+          "now": "2026-03-02T09:00:00.000Z"
+        },
+        {
+          "id": "01aBc",
+          "slug": "italian-game",
+          "clean": false,
+          "now": "2026-03-02T09:00:00.000Z"
+        }
+      ],
+      "expect": [
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "zz9Zz": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          }
+        },
+        {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "01aBc": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "zz9Zz": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          }
+        }
+      ],
+      "end": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 7.39450274,
+              "due": "2026-03-04T09:01:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-04T09:00:00.000Z",
+              "learning_steps": 0,
+              "reps": 2,
+              "scheduled_days": 0,
+              "stability": 0.63685069,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-04T09:00:00.000Z",
+              "mistakes": 2,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "01aBc": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "zz9Zz": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "repertoire": {
+          "italian-game": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "on": true
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "puzzleDue: no puzzles",
+      "kind": "puzzleDue",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "now": "2026-03-01T09:00:00.000Z",
+      "expect": []
+    },
+    {
+      "name": "puzzleDue: nothing due a millisecond before",
+      "kind": "puzzleDue",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "now": "2026-03-02T08:59:59.999Z",
+      "expect": []
+    },
+    {
+      "name": "puzzleDue: equal dates go by id, capitals first",
+      "kind": "puzzleDue",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "now": "2026-03-02T09:00:00.000Z",
+      "expect": [
+        {
+          "id": "Zz111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzleDue: most overdue first, up to exactly now",
+      "kind": "puzzleDue",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "now": "2026-03-02T10:00:00.000Z",
+      "expect": [
+        {
+          "id": "Zz111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ee555",
+          "slug": "italian-game"
+        },
+        {
+          "id": "bb222",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzleDue: all scheduled ones once overdue",
+      "kind": "puzzleDue",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "now": "2026-03-31T09:00:00.000Z",
+      "expect": [
+        {
+          "id": "Zz111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ee555",
+          "slug": "italian-game"
+        },
+        {
+          "id": "bb222",
+          "slug": "italian-game"
+        },
+        {
+          "id": "dd444",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzleCounts: nothing tried",
+      "kind": "puzzleCounts",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "ids": [
+        "aa111",
+        "bb222",
+        "cc333",
+        "dd444",
+        "ee555",
+        "ff666",
+        "gg777"
+      ],
+      "now": "2026-03-01T09:00:00.000Z",
+      "expect": {
+        "due": 0,
+        "solved": 0,
+        "total": 7,
+        "tried": 0,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "puzzleCounts: an empty set",
+      "kind": "puzzleCounts",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "ids": [],
+      "now": "2026-03-02T10:00:00.000Z",
+      "expect": {
+        "due": 0,
+        "solved": 0,
+        "total": 0,
+        "tried": 0,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "puzzleCounts: solved, tried, due and waiting; other puzzles don't count",
+      "kind": "puzzleCounts",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "ids": [
+        "aa111",
+        "bb222",
+        "cc333",
+        "dd444",
+        "ee555",
+        "ff666",
+        "gg777"
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "expect": {
+        "due": 3,
+        "solved": 2,
+        "total": 7,
+        "tried": 5,
+        "waiting": 1
+      }
+    },
+    {
+      "name": "puzzleCounts: all waiting before the first is due",
+      "kind": "puzzleCounts",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "ids": [
+        "aa111",
+        "bb222",
+        "cc333",
+        "dd444",
+        "ee555",
+        "ff666",
+        "gg777"
+      ],
+      "now": "2026-03-02T08:59:59.999Z",
+      "expect": {
+        "due": 0,
+        "solved": 2,
+        "total": 7,
+        "tried": 5,
+        "waiting": 4
+      }
+    },
+    {
+      "name": "puzzleCounts: all due later",
+      "kind": "puzzleCounts",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "ids": [
+        "aa111",
+        "bb222",
+        "cc333",
+        "dd444",
+        "ee555",
+        "ff666",
+        "gg777"
+      ],
+      "now": "2026-03-31T09:00:00.000Z",
+      "expect": {
+        "due": 4,
+        "solved": 2,
+        "total": 7,
+        "tried": 5,
+        "waiting": 0
+      }
+    },
+    {
+      "name": "puzzlePick: one set, no limit: everything untried, easiest first",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "aa111",
+            "bb222",
+            "cc333",
+            "dd444",
+            "ee555",
+            "ff666",
+            "gg777"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-01T09:00:00.000Z",
+      "size": null,
+      "expect": [
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        },
+        {
+          "id": "bb222",
+          "slug": "italian-game"
+        },
+        {
+          "id": "cc333",
+          "slug": "italian-game"
+        },
+        {
+          "id": "dd444",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ee555",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ff666",
+          "slug": "italian-game"
+        },
+        {
+          "id": "gg777",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: one set: due first, then untried; solved and waiting left out",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "aa111",
+            "bb222",
+            "cc333",
+            "dd444",
+            "ee555",
+            "ff666",
+            "gg777"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": null,
+      "expect": [
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ee555",
+          "slug": "italian-game"
+        },
+        {
+          "id": "bb222",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ff666",
+          "slug": "italian-game"
+        },
+        {
+          "id": "gg777",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: one from each set in turn, in set order",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "rr111",
+            "Zz111",
+            "rr222",
+            "rr333"
+          ],
+          "slug": "ruy-lopez"
+        },
+        {
+          "ids": [
+            "vv111"
+          ],
+          "slug": "vienna-game"
+        },
+        {
+          "ids": [
+            "aa111",
+            "bb222",
+            "cc333",
+            "dd444",
+            "ee555",
+            "ff666",
+            "gg777"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-01T09:00:00.000Z",
+      "size": null,
+      "expect": [
+        {
+          "id": "rr111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "vv111",
+          "slug": "vienna-game"
+        },
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        },
+        {
+          "id": "Zz111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "bb222",
+          "slug": "italian-game"
+        },
+        {
+          "id": "rr222",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "cc333",
+          "slug": "italian-game"
+        },
+        {
+          "id": "rr333",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "dd444",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ee555",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ff666",
+          "slug": "italian-game"
+        },
+        {
+          "id": "gg777",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: due across sets first, then in turn",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "rr111",
+            "Zz111",
+            "rr222",
+            "rr333"
+          ],
+          "slug": "ruy-lopez"
+        },
+        {
+          "ids": [
+            "vv111"
+          ],
+          "slug": "vienna-game"
+        },
+        {
+          "ids": [
+            "aa111",
+            "bb222",
+            "cc333",
+            "dd444",
+            "ee555",
+            "ff666",
+            "gg777"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": 10,
+      "expect": [
+        {
+          "id": "Zz111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        },
+        {
+          "id": "ee555",
+          "slug": "italian-game"
+        },
+        {
+          "id": "bb222",
+          "slug": "italian-game"
+        },
+        {
+          "id": "vv111",
+          "slug": "vienna-game"
+        },
+        {
+          "id": "rr111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "ff666",
+          "slug": "italian-game"
+        },
+        {
+          "id": "rr222",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "gg777",
+          "slug": "italian-game"
+        },
+        {
+          "id": "rr333",
+          "slug": "ruy-lopez"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: the size cuts a round short",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "rr111",
+            "Zz111",
+            "rr222",
+            "rr333"
+          ],
+          "slug": "ruy-lopez"
+        },
+        {
+          "ids": [
+            "vv111"
+          ],
+          "slug": "vienna-game"
+        },
+        {
+          "ids": [
+            "aa111",
+            "bb222",
+            "cc333",
+            "dd444",
+            "ee555",
+            "ff666",
+            "gg777"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-01T09:00:00.000Z",
+      "size": 5,
+      "expect": [
+        {
+          "id": "rr111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "vv111",
+          "slug": "vienna-game"
+        },
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        },
+        {
+          "id": "Zz111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "bb222",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: the size cuts the due ones",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "rr111",
+            "Zz111",
+            "rr222",
+            "rr333"
+          ],
+          "slug": "ruy-lopez"
+        },
+        {
+          "ids": [
+            "vv111"
+          ],
+          "slug": "vienna-game"
+        },
+        {
+          "ids": [
+            "aa111",
+            "bb222",
+            "cc333",
+            "dd444",
+            "ee555",
+            "ff666",
+            "gg777"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": 2,
+      "expect": [
+        {
+          "id": "Zz111",
+          "slug": "ruy-lopez"
+        },
+        {
+          "id": "aa111",
+          "slug": "italian-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: size 0",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "rr111",
+            "Zz111",
+            "rr222",
+            "rr333"
+          ],
+          "slug": "ruy-lopez"
+        },
+        {
+          "ids": [
+            "vv111"
+          ],
+          "slug": "vienna-game"
+        },
+        {
+          "ids": [
+            "aa111",
+            "bb222",
+            "cc333",
+            "dd444",
+            "ee555",
+            "ff666",
+            "gg777"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": 0,
+      "expect": []
+    },
+    {
+      "name": "puzzlePick: no sets",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": 10,
+      "expect": []
+    },
+    {
+      "name": "puzzlePick: a due puzzle outside the sets isn't picked",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "vv111"
+          ],
+          "slug": "vienna-game"
+        }
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": 10,
+      "expect": [
+        {
+          "id": "vv111",
+          "slug": "vienna-game"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: a due puzzle takes its set's slug",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "bb222",
+            "aa111"
+          ],
+          "slug": "evans-gambit"
+        }
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": 10,
+      "expect": [
+        {
+          "id": "aa111",
+          "slug": "evans-gambit"
+        },
+        {
+          "id": "bb222",
+          "slug": "evans-gambit"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: all solved or waiting: nothing",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "cc333",
+            "dd444"
+          ],
+          "slug": "italian-game"
+        }
+      ],
+      "now": "2026-03-02T10:00:00.000Z",
+      "size": 10,
+      "expect": []
+    },
+    {
+      "name": "puzzlePick: twelve openings, mix 1",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "opening-01-1",
+            "opening-01-2",
+            "opening-01-3"
+          ],
+          "slug": "opening-01"
+        },
+        {
+          "ids": [
+            "opening-02-1",
+            "opening-02-2",
+            "opening-02-3"
+          ],
+          "slug": "opening-02"
+        },
+        {
+          "ids": [
+            "opening-03-1",
+            "opening-03-2",
+            "opening-03-3"
+          ],
+          "slug": "opening-03"
+        },
+        {
+          "ids": [
+            "opening-04-1",
+            "opening-04-2",
+            "opening-04-3"
+          ],
+          "slug": "opening-04"
+        },
+        {
+          "ids": [
+            "opening-05-1",
+            "opening-05-2",
+            "opening-05-3"
+          ],
+          "slug": "opening-05"
+        },
+        {
+          "ids": [
+            "opening-06-1",
+            "opening-06-2",
+            "opening-06-3"
+          ],
+          "slug": "opening-06"
+        },
+        {
+          "ids": [
+            "opening-07-1",
+            "opening-07-2",
+            "opening-07-3"
+          ],
+          "slug": "opening-07"
+        },
+        {
+          "ids": [
+            "opening-08-1",
+            "opening-08-2",
+            "opening-08-3"
+          ],
+          "slug": "opening-08"
+        },
+        {
+          "ids": [
+            "opening-09-1",
+            "opening-09-2",
+            "opening-09-3"
+          ],
+          "slug": "opening-09"
+        },
+        {
+          "ids": [
+            "opening-10-1",
+            "opening-10-2",
+            "opening-10-3"
+          ],
+          "slug": "opening-10"
+        },
+        {
+          "ids": [
+            "opening-11-1",
+            "opening-11-2",
+            "opening-11-3"
+          ],
+          "slug": "opening-11"
+        },
+        {
+          "ids": [
+            "opening-12-1",
+            "opening-12-2",
+            "opening-12-3"
+          ],
+          "slug": "opening-12"
+        }
+      ],
+      "now": "2026-03-01T09:01:00.000Z",
+      "size": 10,
+      "expect": [
+        {
+          "id": "opening-01-1",
+          "slug": "opening-01"
+        },
+        {
+          "id": "opening-02-1",
+          "slug": "opening-02"
+        },
+        {
+          "id": "opening-03-1",
+          "slug": "opening-03"
+        },
+        {
+          "id": "opening-04-1",
+          "slug": "opening-04"
+        },
+        {
+          "id": "opening-05-1",
+          "slug": "opening-05"
+        },
+        {
+          "id": "opening-06-1",
+          "slug": "opening-06"
+        },
+        {
+          "id": "opening-07-1",
+          "slug": "opening-07"
+        },
+        {
+          "id": "opening-08-1",
+          "slug": "opening-08"
+        },
+        {
+          "id": "opening-09-1",
+          "slug": "opening-09"
+        },
+        {
+          "id": "opening-10-1",
+          "slug": "opening-10"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: twelve openings, mix 2",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "opening-01-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-09-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-09",
+            "solved": true,
+            "step": 0
+          },
+          "opening-10-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-10",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "opening-01-1",
+            "opening-01-2",
+            "opening-01-3"
+          ],
+          "slug": "opening-01"
+        },
+        {
+          "ids": [
+            "opening-02-1",
+            "opening-02-2",
+            "opening-02-3"
+          ],
+          "slug": "opening-02"
+        },
+        {
+          "ids": [
+            "opening-03-1",
+            "opening-03-2",
+            "opening-03-3"
+          ],
+          "slug": "opening-03"
+        },
+        {
+          "ids": [
+            "opening-04-1",
+            "opening-04-2",
+            "opening-04-3"
+          ],
+          "slug": "opening-04"
+        },
+        {
+          "ids": [
+            "opening-05-1",
+            "opening-05-2",
+            "opening-05-3"
+          ],
+          "slug": "opening-05"
+        },
+        {
+          "ids": [
+            "opening-06-1",
+            "opening-06-2",
+            "opening-06-3"
+          ],
+          "slug": "opening-06"
+        },
+        {
+          "ids": [
+            "opening-07-1",
+            "opening-07-2",
+            "opening-07-3"
+          ],
+          "slug": "opening-07"
+        },
+        {
+          "ids": [
+            "opening-08-1",
+            "opening-08-2",
+            "opening-08-3"
+          ],
+          "slug": "opening-08"
+        },
+        {
+          "ids": [
+            "opening-09-1",
+            "opening-09-2",
+            "opening-09-3"
+          ],
+          "slug": "opening-09"
+        },
+        {
+          "ids": [
+            "opening-10-1",
+            "opening-10-2",
+            "opening-10-3"
+          ],
+          "slug": "opening-10"
+        },
+        {
+          "ids": [
+            "opening-11-1",
+            "opening-11-2",
+            "opening-11-3"
+          ],
+          "slug": "opening-11"
+        },
+        {
+          "ids": [
+            "opening-12-1",
+            "opening-12-2",
+            "opening-12-3"
+          ],
+          "slug": "opening-12"
+        }
+      ],
+      "now": "2026-03-01T09:02:00.000Z",
+      "size": 10,
+      "expect": [
+        {
+          "id": "opening-11-1",
+          "slug": "opening-11"
+        },
+        {
+          "id": "opening-12-1",
+          "slug": "opening-12"
+        },
+        {
+          "id": "opening-01-2",
+          "slug": "opening-01"
+        },
+        {
+          "id": "opening-02-2",
+          "slug": "opening-02"
+        },
+        {
+          "id": "opening-03-2",
+          "slug": "opening-03"
+        },
+        {
+          "id": "opening-04-2",
+          "slug": "opening-04"
+        },
+        {
+          "id": "opening-05-2",
+          "slug": "opening-05"
+        },
+        {
+          "id": "opening-06-2",
+          "slug": "opening-06"
+        },
+        {
+          "id": "opening-07-2",
+          "slug": "opening-07"
+        },
+        {
+          "id": "opening-08-2",
+          "slug": "opening-08"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: twelve openings, mix 3",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "opening-01-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-01-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-09-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-09",
+            "solved": true,
+            "step": 0
+          },
+          "opening-10-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-10",
+            "solved": true,
+            "step": 0
+          },
+          "opening-11-1": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-11",
+            "solved": true,
+            "step": 0
+          },
+          "opening-12-1": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-12",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "opening-01-1",
+            "opening-01-2",
+            "opening-01-3"
+          ],
+          "slug": "opening-01"
+        },
+        {
+          "ids": [
+            "opening-02-1",
+            "opening-02-2",
+            "opening-02-3"
+          ],
+          "slug": "opening-02"
+        },
+        {
+          "ids": [
+            "opening-03-1",
+            "opening-03-2",
+            "opening-03-3"
+          ],
+          "slug": "opening-03"
+        },
+        {
+          "ids": [
+            "opening-04-1",
+            "opening-04-2",
+            "opening-04-3"
+          ],
+          "slug": "opening-04"
+        },
+        {
+          "ids": [
+            "opening-05-1",
+            "opening-05-2",
+            "opening-05-3"
+          ],
+          "slug": "opening-05"
+        },
+        {
+          "ids": [
+            "opening-06-1",
+            "opening-06-2",
+            "opening-06-3"
+          ],
+          "slug": "opening-06"
+        },
+        {
+          "ids": [
+            "opening-07-1",
+            "opening-07-2",
+            "opening-07-3"
+          ],
+          "slug": "opening-07"
+        },
+        {
+          "ids": [
+            "opening-08-1",
+            "opening-08-2",
+            "opening-08-3"
+          ],
+          "slug": "opening-08"
+        },
+        {
+          "ids": [
+            "opening-09-1",
+            "opening-09-2",
+            "opening-09-3"
+          ],
+          "slug": "opening-09"
+        },
+        {
+          "ids": [
+            "opening-10-1",
+            "opening-10-2",
+            "opening-10-3"
+          ],
+          "slug": "opening-10"
+        },
+        {
+          "ids": [
+            "opening-11-1",
+            "opening-11-2",
+            "opening-11-3"
+          ],
+          "slug": "opening-11"
+        },
+        {
+          "ids": [
+            "opening-12-1",
+            "opening-12-2",
+            "opening-12-3"
+          ],
+          "slug": "opening-12"
+        }
+      ],
+      "now": "2026-03-01T09:03:00.000Z",
+      "size": 10,
+      "expect": [
+        {
+          "id": "opening-09-2",
+          "slug": "opening-09"
+        },
+        {
+          "id": "opening-10-2",
+          "slug": "opening-10"
+        },
+        {
+          "id": "opening-11-2",
+          "slug": "opening-11"
+        },
+        {
+          "id": "opening-12-2",
+          "slug": "opening-12"
+        },
+        {
+          "id": "opening-01-3",
+          "slug": "opening-01"
+        },
+        {
+          "id": "opening-02-3",
+          "slug": "opening-02"
+        },
+        {
+          "id": "opening-03-3",
+          "slug": "opening-03"
+        },
+        {
+          "id": "opening-04-3",
+          "slug": "opening-04"
+        },
+        {
+          "id": "opening-05-3",
+          "slug": "opening-05"
+        },
+        {
+          "id": "opening-06-3",
+          "slug": "opening-06"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: twelve openings, mix 4",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "opening-01-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-01-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-01-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-09-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-09",
+            "solved": true,
+            "step": 0
+          },
+          "opening-09-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-09",
+            "solved": true,
+            "step": 0
+          },
+          "opening-10-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-10",
+            "solved": true,
+            "step": 0
+          },
+          "opening-10-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-10",
+            "solved": true,
+            "step": 0
+          },
+          "opening-11-1": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-11",
+            "solved": true,
+            "step": 0
+          },
+          "opening-11-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-11",
+            "solved": true,
+            "step": 0
+          },
+          "opening-12-1": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-12",
+            "solved": true,
+            "step": 0
+          },
+          "opening-12-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-12",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "opening-01-1",
+            "opening-01-2",
+            "opening-01-3"
+          ],
+          "slug": "opening-01"
+        },
+        {
+          "ids": [
+            "opening-02-1",
+            "opening-02-2",
+            "opening-02-3"
+          ],
+          "slug": "opening-02"
+        },
+        {
+          "ids": [
+            "opening-03-1",
+            "opening-03-2",
+            "opening-03-3"
+          ],
+          "slug": "opening-03"
+        },
+        {
+          "ids": [
+            "opening-04-1",
+            "opening-04-2",
+            "opening-04-3"
+          ],
+          "slug": "opening-04"
+        },
+        {
+          "ids": [
+            "opening-05-1",
+            "opening-05-2",
+            "opening-05-3"
+          ],
+          "slug": "opening-05"
+        },
+        {
+          "ids": [
+            "opening-06-1",
+            "opening-06-2",
+            "opening-06-3"
+          ],
+          "slug": "opening-06"
+        },
+        {
+          "ids": [
+            "opening-07-1",
+            "opening-07-2",
+            "opening-07-3"
+          ],
+          "slug": "opening-07"
+        },
+        {
+          "ids": [
+            "opening-08-1",
+            "opening-08-2",
+            "opening-08-3"
+          ],
+          "slug": "opening-08"
+        },
+        {
+          "ids": [
+            "opening-09-1",
+            "opening-09-2",
+            "opening-09-3"
+          ],
+          "slug": "opening-09"
+        },
+        {
+          "ids": [
+            "opening-10-1",
+            "opening-10-2",
+            "opening-10-3"
+          ],
+          "slug": "opening-10"
+        },
+        {
+          "ids": [
+            "opening-11-1",
+            "opening-11-2",
+            "opening-11-3"
+          ],
+          "slug": "opening-11"
+        },
+        {
+          "ids": [
+            "opening-12-1",
+            "opening-12-2",
+            "opening-12-3"
+          ],
+          "slug": "opening-12"
+        }
+      ],
+      "now": "2026-03-01T09:04:00.000Z",
+      "size": 10,
+      "expect": [
+        {
+          "id": "opening-07-3",
+          "slug": "opening-07"
+        },
+        {
+          "id": "opening-08-3",
+          "slug": "opening-08"
+        },
+        {
+          "id": "opening-09-3",
+          "slug": "opening-09"
+        },
+        {
+          "id": "opening-10-3",
+          "slug": "opening-10"
+        },
+        {
+          "id": "opening-11-3",
+          "slug": "opening-11"
+        },
+        {
+          "id": "opening-12-3",
+          "slug": "opening-12"
+        }
+      ]
+    },
+    {
+      "name": "puzzlePick: twelve openings, mix 5",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "opening-01-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-01-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-01-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-01",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-02-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-02",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-03-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-03",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-04-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-04",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-05-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-05",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-06-3": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-06",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-07-3": {
+            "at": "2026-03-01T09:04:00.000Z",
+            "due": null,
+            "slug": "opening-07",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-2": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-08-3": {
+            "at": "2026-03-01T09:04:00.000Z",
+            "due": null,
+            "slug": "opening-08",
+            "solved": true,
+            "step": 0
+          },
+          "opening-09-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-09",
+            "solved": true,
+            "step": 0
+          },
+          "opening-09-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-09",
+            "solved": true,
+            "step": 0
+          },
+          "opening-09-3": {
+            "at": "2026-03-01T09:04:00.000Z",
+            "due": null,
+            "slug": "opening-09",
+            "solved": true,
+            "step": 0
+          },
+          "opening-10-1": {
+            "at": "2026-03-01T09:01:00.000Z",
+            "due": null,
+            "slug": "opening-10",
+            "solved": true,
+            "step": 0
+          },
+          "opening-10-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-10",
+            "solved": true,
+            "step": 0
+          },
+          "opening-10-3": {
+            "at": "2026-03-01T09:04:00.000Z",
+            "due": null,
+            "slug": "opening-10",
+            "solved": true,
+            "step": 0
+          },
+          "opening-11-1": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-11",
+            "solved": true,
+            "step": 0
+          },
+          "opening-11-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-11",
+            "solved": true,
+            "step": 0
+          },
+          "opening-11-3": {
+            "at": "2026-03-01T09:04:00.000Z",
+            "due": null,
+            "slug": "opening-11",
+            "solved": true,
+            "step": 0
+          },
+          "opening-12-1": {
+            "at": "2026-03-01T09:02:00.000Z",
+            "due": null,
+            "slug": "opening-12",
+            "solved": true,
+            "step": 0
+          },
+          "opening-12-2": {
+            "at": "2026-03-01T09:03:00.000Z",
+            "due": null,
+            "slug": "opening-12",
+            "solved": true,
+            "step": 0
+          },
+          "opening-12-3": {
+            "at": "2026-03-01T09:04:00.000Z",
+            "due": null,
+            "slug": "opening-12",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "opening-01-1",
+            "opening-01-2",
+            "opening-01-3"
+          ],
+          "slug": "opening-01"
+        },
+        {
+          "ids": [
+            "opening-02-1",
+            "opening-02-2",
+            "opening-02-3"
+          ],
+          "slug": "opening-02"
+        },
+        {
+          "ids": [
+            "opening-03-1",
+            "opening-03-2",
+            "opening-03-3"
+          ],
+          "slug": "opening-03"
+        },
+        {
+          "ids": [
+            "opening-04-1",
+            "opening-04-2",
+            "opening-04-3"
+          ],
+          "slug": "opening-04"
+        },
+        {
+          "ids": [
+            "opening-05-1",
+            "opening-05-2",
+            "opening-05-3"
+          ],
+          "slug": "opening-05"
+        },
+        {
+          "ids": [
+            "opening-06-1",
+            "opening-06-2",
+            "opening-06-3"
+          ],
+          "slug": "opening-06"
+        },
+        {
+          "ids": [
+            "opening-07-1",
+            "opening-07-2",
+            "opening-07-3"
+          ],
+          "slug": "opening-07"
+        },
+        {
+          "ids": [
+            "opening-08-1",
+            "opening-08-2",
+            "opening-08-3"
+          ],
+          "slug": "opening-08"
+        },
+        {
+          "ids": [
+            "opening-09-1",
+            "opening-09-2",
+            "opening-09-3"
+          ],
+          "slug": "opening-09"
+        },
+        {
+          "ids": [
+            "opening-10-1",
+            "opening-10-2",
+            "opening-10-3"
+          ],
+          "slug": "opening-10"
+        },
+        {
+          "ids": [
+            "opening-11-1",
+            "opening-11-2",
+            "opening-11-3"
+          ],
+          "slug": "opening-11"
+        },
+        {
+          "ids": [
+            "opening-12-1",
+            "opening-12-2",
+            "opening-12-3"
+          ],
+          "slug": "opening-12"
+        }
+      ],
+      "now": "2026-03-01T09:05:00.000Z",
+      "size": 10,
+      "expect": []
+    },
+    {
+      "name": "puzzlePick: missed puzzles count as tried when choosing whose turn is first",
+      "kind": "puzzlePick",
+      "state": {
+        "lines": {},
+        "puzzles": {
+          "opening-01-1": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "opening-01",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "sets": [
+        {
+          "ids": [
+            "opening-01-1",
+            "opening-01-2",
+            "opening-01-3"
+          ],
+          "slug": "opening-01"
+        },
+        {
+          "ids": [
+            "opening-02-1",
+            "opening-02-2",
+            "opening-02-3"
+          ],
+          "slug": "opening-02"
+        },
+        {
+          "ids": [
+            "opening-03-1",
+            "opening-03-2",
+            "opening-03-3"
+          ],
+          "slug": "opening-03"
+        }
+      ],
+      "now": "2026-03-02T09:00:00.000Z",
+      "size": 5,
+      "expect": [
+        {
+          "id": "opening-01-1",
+          "slug": "opening-01"
+        },
+        {
+          "id": "opening-02-1",
+          "slug": "opening-02"
+        },
+        {
+          "id": "opening-03-1",
+          "slug": "opening-03"
+        },
+        {
+          "id": "opening-01-2",
+          "slug": "opening-01"
+        },
+        {
+          "id": "opening-02-2",
+          "slug": "opening-02"
+        }
+      ]
+    },
+    {
+      "name": "puzzleRows: none",
+      "kind": "puzzleRows",
+      "rows": [],
+      "expect": {},
+      "written": []
+    },
+    {
+      "name": "puzzleRows: each step",
+      "kind": "puzzleRows",
+      "rows": [
+        {
+          "puzzle_id": "00sHx",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "01aBc",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 2,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "02dEf",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0,
+          "due": null,
+          "at": "2026-03-01T09:00:00.000Z"
+        }
+      ],
+      "expect": {
+        "00sHx": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1
+        },
+        "01aBc": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 2
+        },
+        "02dEf": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": null,
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        }
+      },
+      "written": [
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "puzzle_id": "00sHx",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1
+        },
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "puzzle_id": "01aBc",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 2
+        },
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": null,
+          "puzzle_id": "02dEf",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        }
+      ]
+    },
+    {
+      "name": "puzzleRows: Postgres dates become toISOString's form",
+      "kind": "puzzleRows",
+      "rows": [
+        {
+          "puzzle_id": "00sHx",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00+00:00",
+          "at": "2026-03-01T09:00:00.12+00:00"
+        },
+        {
+          "puzzle_id": "01aBc",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0,
+          "due": null,
+          "at": "2026-03-01T09:00:00.123456+00:00"
+        },
+        {
+          "puzzle_id": "02dEf",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0,
+          "due": null,
+          "at": "2026-03-01T11:30:00.5+02:30"
+        },
+        {
+          "puzzle_id": "03gHi",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0,
+          "due": null,
+          "at": "2026-02-28T23:00:00-10:00"
+        }
+      ],
+      "expect": {
+        "00sHx": {
+          "at": "2026-03-01T09:00:00.120Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1
+        },
+        "01aBc": {
+          "at": "2026-03-01T09:00:00.123Z",
+          "due": null,
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        },
+        "02dEf": {
+          "at": "2026-03-01T09:00:00.500Z",
+          "due": null,
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        },
+        "03gHi": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": null,
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        }
+      },
+      "written": [
+        {
+          "at": "2026-03-01T09:00:00.120Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "puzzle_id": "00sHx",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1
+        },
+        {
+          "at": "2026-03-01T09:00:00.123Z",
+          "due": null,
+          "puzzle_id": "01aBc",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        },
+        {
+          "at": "2026-03-01T09:00:00.500Z",
+          "due": null,
+          "puzzle_id": "02dEf",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        },
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": null,
+          "puzzle_id": "03gHi",
+          "slug": "italian-game",
+          "solved": true,
+          "step": 0
+        }
+      ]
+    },
+    {
+      "name": "puzzleRows: malformed rows are dropped, good ones kept",
+      "kind": "puzzleRows",
+      "rows": [
+        null,
+        7,
+        "x",
+        [],
+        {},
+        {
+          "puzzle_id": "",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": 7,
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "slug-empty",
+          "slug": "",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "slug-number",
+          "slug": 7,
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "solved-string",
+          "slug": "italian-game",
+          "solved": "true",
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "solved-null",
+          "slug": "italian-game",
+          "solved": null,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "step-three",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 3,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "step-half",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1.5,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "step-string",
+          "slug": "italian-game",
+          "solved": false,
+          "step": "1",
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "step-negative",
+          "slug": "italian-game",
+          "solved": false,
+          "step": -1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "at-null",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": null
+        },
+        {
+          "puzzle_id": "at-word",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "nope"
+        },
+        {
+          "puzzle_id": "at-number",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": 5
+        },
+        {
+          "puzzle_id": "at-digits",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "5"
+        },
+        {
+          "puzzle_id": "at-day-only",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01"
+        },
+        {
+          "puzzle_id": "at-no-offset",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00"
+        },
+        {
+          "puzzle_id": "due-word",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "nope",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "due-missing",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": null,
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "due-without-step",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 0,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z"
+        },
+        {
+          "puzzle_id": "00sHx",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1,
+          "due": "2026-03-02T09:00:00.000Z",
+          "at": "2026-03-01T09:00:00.000Z",
+          "extra": 1
+        }
+      ],
+      "expect": {
+        "00sHx": {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1
+        }
+      },
+      "written": [
+        {
+          "at": "2026-03-01T09:00:00.000Z",
+          "due": "2026-03-02T09:00:00.000Z",
+          "puzzle_id": "00sHx",
+          "slug": "italian-game",
+          "solved": false,
+          "step": 1
+        }
+      ]
+    },
+    {
+      "name": "parse: puzzles round-trip",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"puzzles\":{\"bb222\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T10:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T10:00:00.000Z\"},\"aa111\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"Zz111\":{\"slug\":\"ruy-lopez\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"cc333\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":true,\"step\":0,\"due\":null},\"ee555\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:30:00.000Z\",\"solved\":true,\"step\":1,\"due\":\"2026-03-02T09:30:00.000Z\"},\"dd444\":{\"slug\":\"italian-game\",\"at\":\"2026-03-02T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-03T09:00:00.000Z\"}}}",
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: malformed puzzle marks are dropped, good ones kept; dates normalised",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"puzzles\":{\"\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"is-null\":null,\"an-array\":[],\"a-string\":\"x\",\"slug-empty\":{\"slug\":\"\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"slug-number\":{\"slug\":7,\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"solved-string\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":\"true\",\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"solved-null\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":null,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"step-three\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":3,\"due\":\"2026-03-02T09:00:00.000Z\"},\"step-half\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1.5,\"due\":\"2026-03-02T09:00:00.000Z\"},\"step-string\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":\"1\",\"due\":\"2026-03-02T09:00:00.000Z\"},\"step-negative\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":-1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"at-null\":{\"slug\":\"italian-game\",\"at\":null,\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"at-word\":{\"slug\":\"italian-game\",\"at\":\"nope\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"at-number\":{\"slug\":\"italian-game\",\"at\":5,\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"at-digits\":{\"slug\":\"italian-game\",\"at\":\"5\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"at-day-only\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"at-no-offset\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"},\"due-word\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"nope\"},\"due-missing\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":null},\"due-without-step\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":0,\"due\":\"2026-03-02T09:00:00.000Z\"},\"00sHx\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\",\"extra\":1},\"01aBc\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T10:00:00+01:00\"},\"02dEf\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":true,\"step\":0}}}",
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "01aBc": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "02dEf": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: puzzles an array is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"puzzles\":[{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":1,\"due\":\"2026-03-02T09:00:00.000Z\"}]}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: puzzles a string is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"puzzles\":\"x\"}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: puzzles null is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"puzzles\":null}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: puzzles empty is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"puzzles\":{}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "parse: puzzles all malformed is left out",
+      "kind": "parse",
+      "raw": "{\"version\":1,\"lines\":{},\"puzzles\":{\"00sHx\":{\"slug\":\"italian-game\",\"at\":\"2026-03-01T09:00:00.000Z\",\"solved\":false,\"step\":9,\"due\":\"2026-03-02T09:00:00.000Z\"}}}",
+      "expect": {
+        "lines": {},
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: puzzles, the later at wins (remote)",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: puzzles, the later at wins (local)",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-05T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 2
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: puzzles, a later miss sets the schedule but keeps the solve (remote)",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: puzzles, a later miss sets the schedule but keeps the solve (local)",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: puzzles, equal at keeps the local mark",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: puzzles on only one side are kept, both ways",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "01aBc": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "02dEf": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {},
+        "puzzles": {
+          "00sHx": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "01aBc": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "02dEf": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: a remote without puzzles keeps the local ones",
+      "kind": "merge",
+      "local": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "merge: a local without puzzles takes the remote ones",
+      "kind": "merge",
+      "local": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "version": 1
+      },
+      "remote": {
+        "lines": {},
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      },
+      "expect": {
+        "lines": {
+          "italian-game/main": {
+            "card": {
+              "difficulty": 2.11810397,
+              "due": "2026-03-01T10:10:00.000Z",
+              "lapses": 0,
+              "last_review": "2026-03-01T10:00:00.000Z",
+              "learning_steps": 1,
+              "reps": 1,
+              "scheduled_days": 0,
+              "stability": 2.3065,
+              "state": 1
+            },
+            "lastDrill": {
+              "at": "2026-03-01T10:00:00.000Z",
+              "mistakes": 0,
+              "revealed": 0
+            },
+            "learnedAt": "2026-03-01T09:00:00.000Z"
+          }
+        },
+        "puzzles": {
+          "Zz111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "ruy-lopez",
+            "solved": false,
+            "step": 1
+          },
+          "aa111": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": "2026-03-02T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "bb222": {
+            "at": "2026-03-01T10:00:00.000Z",
+            "due": "2026-03-02T10:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "cc333": {
+            "at": "2026-03-01T09:00:00.000Z",
+            "due": null,
+            "slug": "italian-game",
+            "solved": true,
+            "step": 0
+          },
+          "dd444": {
+            "at": "2026-03-02T09:00:00.000Z",
+            "due": "2026-03-03T09:00:00.000Z",
+            "slug": "italian-game",
+            "solved": false,
+            "step": 1
+          },
+          "ee555": {
+            "at": "2026-03-01T09:30:00.000Z",
+            "due": "2026-03-02T09:30:00.000Z",
+            "slug": "italian-game",
+            "solved": true,
+            "step": 1
+          }
+        },
+        "version": 1
+      }
     }
   ]
 }

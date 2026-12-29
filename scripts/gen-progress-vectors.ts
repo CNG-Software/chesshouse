@@ -38,6 +38,16 @@
 // The games list: record ({games: [{color, result, family}], expect: GamesRecord}, best and worst
 // written as null when there are none; game-insights.ts) and thumb ({total, leftPly, namedPly,
 // expect}, the plies null when absent; thumbPly in game-replay.ts).
+//
+// Puzzles (progress.ts), where a mark is {slug, at, solved, step, due}. States carry `puzzles`, in
+// merge and parse cases too.
+// - puzzle ({start, tries: [{id, slug, clean, now}], expect, end}: withPuzzle): expect[i] is the
+//   state's whole `puzzles` ({id: mark}) after try i; `end` is the whole state after the last.
+// - puzzlePick ({state, sets: [{slug, ids}], now, size, expect: [{id, slug}]}); size null: no limit.
+// - puzzleCounts ({state, ids, now, expect: {total, solved, tried, due, waiting}}).
+// - puzzleDue ({state, now, expect: [{id, slug}]}: duePuzzles).
+// - puzzleRows ({rows, expect: {id: mark}, written}): expect = fromPuzzleRows(rows), and written =
+//   toPuzzleRow of each mark, by puzzle_id.
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -53,7 +63,13 @@ import { chanceLost, evalText, verdict, winChance } from "../apps/web/lib/move-v
 import { nameKey, openingOf } from "../apps/web/lib/opening-names";
 import type { NameMap } from "../apps/web/lib/opening-names";
 import { catalog } from "../packages/openings/src/catalog";
-import type { DrillResult, MoveRef, PracticeResult, ProgressState } from "../apps/web/lib/progress";
+import type {
+    DrillResult,
+    MoveRef,
+    PracticeResult,
+    ProgressState,
+    PuzzleSet,
+} from "../apps/web/lib/progress";
 import type {
     BookLine,
     Color,
@@ -2296,6 +2312,320 @@ export function buildVectors(
             namedPly,
             expect: a.thumbPly(total, leftPly, namedPly),
         });
+
+    // --- Puzzles ----------------------------------------------------------------------------------
+    {
+        const A = "00sHx";
+        const IG = "italian-game";
+        type Try = [id: string, clean: boolean, ms: number, slug?: string];
+        const puzzle = (name: string, start: ProgressState, tries: Try[]) => {
+            let state = start;
+            const expect = tries.map(([id, clean, ms, slug = IG]) => {
+                state = p.withPuzzle(state, { id, slug, clean }, at(ms));
+                return canon(state.puzzles ?? {});
+            });
+            cases.push({
+                name: `puzzle: ${name}`,
+                kind: "puzzle",
+                start: canon(start),
+                tries: tries.map(([id, clean, ms, slug = IG]) => ({
+                    id,
+                    slug,
+                    clean,
+                    now: iso(ms),
+                })),
+                expect,
+                end: canon(state),
+            });
+        };
+        const after = (...tries: Try[]) =>
+            tries.reduce(
+                (state, [id, clean, ms, slug = IG]) =>
+                    p.withPuzzle(state, { id, slug, clean }, at(ms)),
+                EMPTY,
+            );
+
+        puzzle("a clean first solve schedules nothing", EMPTY, [[A, true, 0]]);
+        puzzle("a miss returns a day later", EMPTY, [[A, false, 0]]);
+        puzzle("a clean solve right after a miss changes nothing", EMPTY, [
+            [A, false, 0],
+            [A, true, MIN],
+            [A, true, DAY - 1],
+        ]);
+        puzzle("clean twice when due clears it", EMPTY, [
+            [A, false, 0],
+            [A, true, DAY],
+            [A, true, 2 * DAY], // early at step 2: no change
+            [A, true, 4 * DAY],
+        ]);
+        puzzle("a miss at step 2 starts over", EMPTY, [
+            [A, false, 0],
+            [A, true, 2 * DAY],
+            [A, false, 5 * DAY],
+            [A, true, 6 * DAY],
+            [A, true, 9 * DAY],
+        ]);
+        puzzle("a miss before it's due moves the date on", EMPTY, [
+            [A, false, 0],
+            [A, false, HOUR],
+            [A, true, DAY],
+            [A, true, DAY + HOUR],
+            [A, false, DAY + 2 * HOUR],
+        ]);
+        puzzle("solved, then missed later: solved stays true", EMPTY, [
+            [A, true, 0],
+            [A, false, 3 * DAY],
+        ]);
+        puzzle("solved again with nothing scheduled only moves at", EMPTY, [
+            [A, true, 0],
+            [A, true, DAY],
+        ]);
+        puzzle("due exactly at `due`, not a millisecond before", EMPTY, [
+            [A, false, 123],
+            [A, true, DAY + 122],
+            [A, true, DAY + 123],
+            [A, true, 4 * DAY + 122],
+            [A, true, 4 * DAY + 123],
+        ]);
+        puzzle("a try takes the slug it's given", EMPTY, [
+            [A, false, 0, "italian-game"],
+            [A, true, DAY, "evans-gambit"],
+        ]);
+        puzzle(
+            "the rest of the state, and other puzzles, are kept",
+            p.withRepertoire(
+                p.withPuzzle(late, { id: "zz9Zz", slug: "ruy-lopez", clean: false }, at()),
+                IG,
+                true,
+                at(),
+            ),
+            [
+                [A, true, DAY],
+                ["01aBc", false, DAY],
+            ],
+        );
+
+        // Due at 1 day: Zz111 and aa111 (equal dates: plain text order, capitals first); an hour
+        // later: bb222. cc333 solved; dd444 waiting; ee555 due and solved before.
+        const mixed = after(
+            ["bb222", false, HOUR],
+            ["aa111", false, 0],
+            ["Zz111", false, 0, "ruy-lopez"],
+            ["cc333", true, 0],
+            ["ee555", true, 0],
+            ["ee555", false, HOUR / 2],
+            ["dd444", false, DAY],
+        );
+        const NOW = DAY + HOUR;
+        const due = (name: string, state: ProgressState, ms: number) =>
+            cases.push({
+                name: `puzzleDue: ${name}`,
+                kind: "puzzleDue",
+                state: canon(state),
+                now: iso(ms),
+                expect: canon(p.duePuzzles(state, at(ms))),
+            });
+        due("no puzzles", EMPTY, 0);
+        due("nothing due a millisecond before", mixed, DAY - 1);
+        due("equal dates go by id, capitals first", mixed, DAY);
+        due("most overdue first, up to exactly now", mixed, NOW);
+        due("all scheduled ones once overdue", mixed, 30 * DAY);
+
+        const counts = (name: string, state: ProgressState, ids: string[], ms: number) =>
+            cases.push({
+                name: `puzzleCounts: ${name}`,
+                kind: "puzzleCounts",
+                state: canon(state),
+                ids,
+                now: iso(ms),
+                expect: canon(p.puzzleCounts(state, ids, at(ms))),
+            });
+        const ALL = ["aa111", "bb222", "cc333", "dd444", "ee555", "ff666", "gg777"];
+        counts("nothing tried", EMPTY, ALL, 0);
+        counts("an empty set", mixed, [], NOW);
+        counts("solved, tried, due and waiting; other puzzles don't count", mixed, ALL, NOW);
+        counts("all waiting before the first is due", mixed, ALL, DAY - 1);
+        counts("all due later", mixed, ALL, 30 * DAY);
+
+        const pick = (
+            name: string,
+            state: ProgressState,
+            sets: PuzzleSet[],
+            ms: number,
+            size: number,
+        ) =>
+            cases.push({
+                name: `puzzlePick: ${name}`,
+                kind: "puzzlePick",
+                state: canon(state),
+                sets: canon(sets),
+                now: iso(ms),
+                size: size === Infinity ? null : size,
+                expect: canon(p.pickPuzzles(state, sets, at(ms), size)),
+            });
+        const italian: PuzzleSet = { slug: IG, ids: ALL };
+        const ruy: PuzzleSet = { slug: "ruy-lopez", ids: ["rr111", "Zz111", "rr222", "rr333"] };
+        const vienna: PuzzleSet = { slug: "vienna-game", ids: ["vv111"] };
+        const sets = [ruy, vienna, italian];
+        pick("one set, no limit: everything untried, easiest first", EMPTY, [italian], 0, Infinity);
+        pick(
+            "one set: due first, then untried; solved and waiting left out",
+            mixed,
+            [italian],
+            NOW,
+            Infinity,
+        );
+        pick("one from each set in turn, in set order", EMPTY, sets, 0, Infinity);
+        pick("due across sets first, then in turn", mixed, sets, NOW, p.PUZZLE_MIX);
+        pick("the size cuts a round short", EMPTY, sets, 0, 5);
+        pick("the size cuts the due ones", mixed, sets, NOW, 2);
+        pick("size 0", mixed, sets, NOW, 0);
+        pick("no sets", mixed, [], NOW, p.PUZZLE_MIX);
+        pick("a due puzzle outside the sets isn't picked", mixed, [vienna], NOW, p.PUZZLE_MIX);
+        pick(
+            "a due puzzle takes its set's slug",
+            mixed,
+            [{ slug: "evans-gambit", ids: ["bb222", "aa111"] }],
+            NOW,
+            p.PUZZLE_MIX,
+        );
+        pick(
+            "all solved or waiting: nothing",
+            mixed,
+            [{ slug: IG, ids: ["cc333", "dd444"] }],
+            NOW,
+            p.PUZZLE_MIX,
+        );
+
+        {
+            // Twelve openings of three puzzles, more than one mix holds: each mix, solved, moves on
+            // to the openings with the fewest tried.
+            const twelve: PuzzleSet[] = Array.from({ length: 12 }, (_, i) => {
+                const slug = `opening-${String(i + 1).padStart(2, "0")}`;
+                return { slug, ids: [1, 2, 3].map((n) => `${slug}-${n}`) };
+            });
+            let state = EMPTY;
+            for (let mix = 1; mix <= 5; mix++) {
+                const ms = mix * MIN;
+                pick(`twelve openings, mix ${mix}`, state, twelve, ms, p.PUZZLE_MIX);
+                for (const ref of p.pickPuzzles(state, twelve, at(ms), p.PUZZLE_MIX))
+                    state = p.withPuzzle(state, { ...ref, clean: true }, at(ms));
+            }
+            pick(
+                "missed puzzles count as tried when choosing whose turn is first",
+                after(["opening-01-1", false, 0, "opening-01"]),
+                twelve.slice(0, 3),
+                DAY,
+                5,
+            );
+        }
+
+        const row = { puzzle_id: A, slug: IG, solved: false, step: 1, due: iso(DAY), at: iso() };
+        const done = { ...row, solved: true, step: 0, due: null };
+        const puzzleRows = (name: string, rows: unknown[]) => {
+            const marks = p.fromPuzzleRows(rows);
+            cases.push({
+                name: `puzzleRows: ${name}`,
+                kind: "puzzleRows",
+                rows: rows as Json[],
+                expect: canon(marks),
+                written: Object.keys(marks)
+                    .sort()
+                    .map((id) => canon(p.toPuzzleRow(id, marks[id]!))),
+            });
+        };
+        puzzleRows("none", []);
+        puzzleRows("each step", [
+            row,
+            { ...row, puzzle_id: "01aBc", solved: true, step: 2 },
+            { ...done, puzzle_id: "02dEf" },
+        ]);
+        puzzleRows("Postgres dates become toISOString's form", [
+            { ...row, due: "2026-03-02T09:00:00+00:00", at: "2026-03-01T09:00:00.12+00:00" },
+            { ...done, puzzle_id: "01aBc", at: "2026-03-01T09:00:00.123456+00:00" },
+            { ...done, puzzle_id: "02dEf", at: "2026-03-01T11:30:00.5+02:30" },
+            { ...done, puzzle_id: "03gHi", at: "2026-02-28T23:00:00-10:00" },
+        ]);
+        // What both readers (storage and rows) drop.
+        const BAD: [string, object][] = [
+            ["slug-empty", { slug: "" }],
+            ["slug-number", { slug: 7 }],
+            ["solved-string", { solved: "true" }],
+            ["solved-null", { solved: null }],
+            ["step-three", { step: 3 }],
+            ["step-half", { step: 1.5 }],
+            ["step-string", { step: "1" }],
+            ["step-negative", { step: -1 }],
+            ["at-null", { at: null }],
+            ["at-word", { at: "nope" }],
+            ["at-number", { at: 5 }],
+            ["at-digits", { at: "5" }],
+            ["at-day-only", { at: "2026-03-01" }],
+            ["at-no-offset", { at: "2026-03-01T09:00:00" }],
+            ["due-word", { due: "nope" }],
+            ["due-missing", { due: null }],
+            ["due-without-step", { step: 0 }],
+        ];
+        puzzleRows("malformed rows are dropped, good ones kept", [
+            null,
+            7,
+            "x",
+            [],
+            {},
+            { ...row, puzzle_id: "" },
+            { ...row, puzzle_id: 7 },
+            ...BAD.map(([id, bad]) => ({ ...row, puzzle_id: id, ...bad })),
+            { ...row, extra: 1 },
+        ]);
+
+        const mark = { slug: IG, at: iso(), solved: false, step: 1, due: iso(DAY) };
+        const stored = (puzzles: unknown) => J({ version: 1, lines: {}, puzzles });
+        parse("parse: puzzles round-trip", J(mixed));
+        parse(
+            "parse: malformed puzzle marks are dropped, good ones kept; dates normalised",
+            stored({
+                "": mark,
+                "is-null": null,
+                "an-array": [],
+                "a-string": "x",
+                ...Object.fromEntries(BAD.map(([id, bad]) => [id, { ...mark, ...bad }])),
+                [A]: { ...mark, extra: 1 },
+                "01aBc": { ...mark, at: "2026-03-01T09:00:00Z", due: "2026-03-02T10:00:00+01:00" },
+                "02dEf": { slug: IG, at: iso(), solved: true, step: 0 }, // no `due` key: null
+            }),
+        );
+        for (const [label, puzzles] of [
+            ["an array", [mark]],
+            ["a string", "x"],
+            ["null", null],
+            ["empty", {}],
+            ["all malformed", { [A]: { ...mark, step: 9 } }],
+        ] as const)
+            parse(`parse: puzzles ${label} is left out`, stored(puzzles));
+
+        const missed = after([A, false, 0]);
+        const back = after([A, false, 0], [A, true, DAY]);
+        merge("merge: puzzles, the later at wins (remote)", missed, back);
+        merge("merge: puzzles, the later at wins (local)", back, missed);
+        merge(
+            "merge: puzzles, a later miss sets the schedule but keeps the solve (remote)",
+            after([A, true, 0]),
+            after([A, false, HOUR]),
+        );
+        merge(
+            "merge: puzzles, a later miss sets the schedule but keeps the solve (local)",
+            after([A, false, HOUR]),
+            after([A, true, 0]),
+        );
+        merge("merge: puzzles, equal at keeps the local mark", after([A, true, 0]), missed);
+        merge(
+            "merge: puzzles on only one side are kept, both ways",
+            after(["01aBc", false, 0], [A, true, DAY]),
+            after(["02dEf", true, 0], [A, false, 0]),
+        );
+        merge("merge: a remote without puzzles keeps the local ones", mixed, early);
+        merge("merge: a local without puzzles takes the remote ones", early, mixed);
+    }
 
     return { version: 1, generatedBy: "scripts/gen-progress-vectors.ts", cases };
 }

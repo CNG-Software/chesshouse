@@ -1,5 +1,5 @@
 // One opening (the site's /openings/[slug]): what it is, the key position, the ideas behind it,
-// its lines and sidelines with Learn and Drill, and any trouble spots in it.
+// its lines and sidelines with Learn and Drill, its puzzles, and any trouble spots in it.
 import SwiftUI
 
 struct OpeningDetailView: View {
@@ -70,6 +70,8 @@ struct OpeningDetailView: View {
                         subtitle: "Short lines for the most common early surprises.")
                 }
             }
+
+            OpeningPuzzlesSection(opening: opening)
 
             if !spots.isEmpty {
                 Section {

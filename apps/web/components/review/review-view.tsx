@@ -4,11 +4,15 @@
 // drilled one after another. The queue is fixed when the page opens, so finishing a line
 // (which reschedules it) doesn't reshuffle what's left. The page ships only line names; the
 // lessons for the queue are fetched once it's known (lib/opening-lines.ts).
+//
+// Once no line is due, the page shows what's coming, the puzzles (missed ones that are back, and
+// a mix; components/puzzles/review-puzzles.tsx) and the trouble spots.
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
 import { Move } from "@/components/figurine";
 import { DrillView } from "@/components/lesson/drill-view";
+import { dueIn, ReviewPuzzlesSection } from "@/components/puzzles/review-puzzles";
 import { Button } from "@/components/ui/button";
 import {
     dueKeys,
@@ -17,6 +21,7 @@ import {
     troubleSpots,
     useProgress,
     type ProgressState,
+    type PuzzleSet,
 } from "@/lib/progress";
 import { useOpeningLines } from "@/lib/opening-lines";
 import { inTime } from "@/lib/status";
@@ -26,7 +31,7 @@ import { cn } from "@/lib/utils";
 // Line key -> the names shown in lists, for every lesson line.
 export type LineNames = Record<string, { openingName: string; lineName: string }>;
 
-export function ReviewView({ names }: { names: LineNames }) {
+export function ReviewView({ names, puzzles }: { names: LineNames; puzzles: PuzzleSet[] }) {
     const progress = useProgress();
     const now = useNow();
     const [queue, setQueue] = useState<string[] | null>(null);
@@ -76,6 +81,11 @@ export function ReviewView({ names }: { names: LineNames }) {
     }
 
     const finished = queue !== null;
+    const starred = repertoireSlugs(progress).length > 0;
+    const puzzlesDue = dueIn(progress, puzzles, now).length;
+    const puzzleSection = <ReviewPuzzlesSection sets={puzzles} now={now} />;
+    // Due puzzles lead the page, unless the lines were only just finished.
+    const puzzlesFirst = puzzlesDue > 0 && !finished;
     const upcoming = Object.entries(progress.lines)
         .map(([key, p]) => ({ key, status: statusOf(p, now) }))
         .filter(
@@ -92,14 +102,28 @@ export function ReviewView({ names }: { names: LineNames }) {
     return (
         <>
             <Heading />
-            <section className="mt-8 max-w-xl border-l-2 border-primary pl-6">
+            {puzzlesFirst && puzzleSection}
+            <section
+                className={cn(
+                    "max-w-xl border-l-2 border-primary pl-6",
+                    puzzlesFirst ? "mt-12" : "mt-8",
+                )}
+            >
                 <CalendarCheck className="size-8 text-primary" aria-hidden />
                 <h2 className="mt-3 font-display text-4xl">
-                    {finished ? "Review done" : "Nothing due right now"}
+                    {puzzlesDue === 0
+                        ? finished
+                            ? "Review done"
+                            : "Nothing due right now"
+                        : finished
+                          ? "Lines done"
+                          : "No lines due"}
                 </h2>
                 <p className="mt-2 leading-relaxed text-muted-foreground">
                     {finished
-                        ? "Nice work. Each line is rescheduled based on how well you knew it."
+                        ? `Nice work. Each line is rescheduled based on how well you knew it.${
+                              puzzlesDue > 0 ? " Next, the puzzles you missed." : ""
+                          }`
                         : Object.keys(progress.lines).length === 0
                           ? "Learn a line and drill it once. It will come back here when it's time to review."
                           : "Lines come back here when they're due. Learn something new in the meantime."}
@@ -123,19 +147,20 @@ export function ReviewView({ names }: { names: LineNames }) {
                     </ul>
                 )}
                 <div className="mt-6 flex flex-wrap gap-2">
-                    {repertoireSlugs(progress).length > 0 && (
-                        <Button asChild>
+                    {starred && (
+                        <Button asChild variant={puzzlesDue > 0 ? "secondary" : "default"}>
                             <Link href="/review/repertoire">Drill my repertoire</Link>
                         </Button>
                     )}
                     <Button
                         asChild
-                        variant={repertoireSlugs(progress).length > 0 ? "ghost" : "default"}
+                        variant={starred ? "ghost" : puzzlesDue > 0 ? "secondary" : "default"}
                     >
                         <Link href="/openings">Browse openings</Link>
                     </Button>
                 </div>
             </section>
+            {!puzzlesFirst && puzzleSection}
             <TroubleSpots progress={progress} names={names} />
         </>
     );
@@ -217,7 +242,7 @@ function Heading({ subtitle, compact = false }: { subtitle?: string; compact?: b
                     compact ? "mt-0.5 text-sm sm:mt-2 sm:text-base" : "mt-2",
                 )}
             >
-                {subtitle ?? "The lines you are due to review, most overdue first."}
+                {subtitle ?? "The lines and puzzles you are due to go over again."}
             </p>
         </div>
     );
