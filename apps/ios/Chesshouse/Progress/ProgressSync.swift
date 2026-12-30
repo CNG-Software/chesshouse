@@ -11,8 +11,6 @@
 //   - one request at a time, so an older push can't land after a newer one;
 //   - "Start over" during the pull skips the merge (the old rows would come back), and the clear
 //     is retried like a push and always runs before the next push.
-//
-// Puzzles sync on their own, in PuzzleSync, so nothing wrong there ever holds up the lines.
 import Foundation
 
 // The engine is plain Foundation, so apps/ios/Package.swift unit-tests it on Linux. The network
@@ -52,7 +50,6 @@ protocol SyncTransport: Sendable {
 
     private let store: ProgressStore
     private let transport: SyncTransport
-    private let puzzles: PuzzleSync?
     private let pushDelay: Duration
     private let retryDelay: Duration
 
@@ -72,15 +69,11 @@ protocol SyncTransport: Sendable {
     private var connected = false
 
     init(
-        store: ProgressStore, transport: SyncTransport, puzzles: PuzzleTransport? = nil,
+        store: ProgressStore, transport: SyncTransport,
         pushDelay: Duration = ProgressSync.pushDelay, retryDelay: Duration = ProgressSync.retryDelay
     ) {
         self.store = store
         self.transport = transport
-        self.puzzles = puzzles.map {
-            PuzzleSync(
-                store: store, transport: $0, pushDelay: pushDelay, retryDelay: retryDelay)
-        }
         self.pushDelay = pushDelay
         self.retryDelay = retryDelay
     }
@@ -90,7 +83,6 @@ protocol SyncTransport: Sendable {
         guard !connected else { return }
         connected = true
         store.onLocalChange = { [weak self] keys, learner in self?.queuePush(keys, learner) }
-        store.onPuzzleChange = { [weak self] ids in self?.puzzles?.changed(ids) }
         store.onReset = { [weak self] in self?.clearRemote() }
     }
 
@@ -99,7 +91,6 @@ protocol SyncTransport: Sendable {
     func userChanged(_ id: UUID?) {
         guard id != user else { return }
         user = id
-        puzzles?.userChanged(id)
         merged = false
         pullFailed = false
         pendingKeys.removeAll()
@@ -117,7 +108,6 @@ protocol SyncTransport: Sendable {
     // The network came back: retry whatever was waiting on it.
     func networkReturned() {
         guard let user else { return }
-        puzzles?.networkReturned()
         if pullFailed {
             pull(user)
         } else {
@@ -260,7 +250,6 @@ protocol SyncTransport: Sendable {
     // Retried like a push until it succeeds; pushes wait for it.
     private func clearRemote() {
         guard user != nil else { return }
-        puzzles?.clear()
         pendingKeys.removeAll()
         pendingLearner = false
         pendingClear = true
@@ -329,20 +318,6 @@ enum SyncRows {
         }
     }
 
-    struct PuzzleUpsert: Encodable {
-        let row: PuzzleRow
-        let user_id: String
-        let updated_at: String
-
-        enum CodingKeys: String, CodingKey { case user_id, updated_at }
-        func encode(to encoder: Encoder) throws {
-            try row.encode(to: encoder)
-            var c = encoder.container(keyedBy: CodingKeys.self)
-            try c.encode(user_id, forKey: .user_id)
-            try c.encode(updated_at, forKey: .updated_at)
-        }
-    }
-
     struct LearnerUpsert: Encodable {
         let user_id: String
         let last_opened: LastOpened?
@@ -372,7 +347,7 @@ enum SyncRows {
 
     // The same tables, columns and conflict targets as progress-sync.ts and supabase/migrations.
     // RLS is own-rows-only, so every row carries the signed-in user's id.
-    struct SupabaseSyncTransport: SyncTransport, PuzzleTransport {
+    struct SupabaseSyncTransport: SyncTransport {
         let client: SupabaseClient
         typealias LearnerSelect = SyncRows.LearnerSelect
         typealias LineUpsert = SyncRows.LineUpsert
@@ -427,27 +402,6 @@ enum SyncRows {
             try await client.from("line_progress").delete().eq("user_id", value: uid(user))
                 .execute()
             try await client.from("learner").delete().eq("user_id", value: uid(user)).execute()
-        }
-
-        func pullPuzzles(user: UUID, after: String?, limit: Int) async throws -> [JSONValue] {
-            var query = client.from("puzzle_progress")
-                .select("puzzle_id, slug, solved, step, due, at")
-                .eq("user_id", value: uid(user))
-            if let after { query = query.gt("puzzle_id", value: after) }
-            return try await query.order("puzzle_id").limit(limit).execute().value
-        }
-
-        func pushPuzzles(user: UUID, rows: [PuzzleRow], at: String) async throws {
-            let id = uid(user)
-            let body = rows.map { SyncRows.PuzzleUpsert(row: $0, user_id: id, updated_at: at) }
-            try await client.from("puzzle_progress")
-                .upsert(body, onConflict: "user_id,puzzle_id", returning: .minimal)
-                .execute()
-        }
-
-        func clearPuzzles(user: UUID) async throws {
-            try await client.from("puzzle_progress").delete().eq("user_id", value: uid(user))
-                .execute()
         }
     }
 #endif

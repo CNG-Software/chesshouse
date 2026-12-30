@@ -92,7 +92,7 @@ struct SettingsView: View {
             Section {
                 LabeledContent("Version", value: Self.version).warmRow()
                 Text(
-                    "Lessons are our own writing. Opening names come from the Lichess catalog and puzzles from its puzzle database (both CC0)."
+                    "Lessons are our own writing. Opening names come from the Lichess catalog (CC0)."
                 )
                 .warmRow()
                 Text("Fonts: Newsreader and Inter, SIL Open Font License.")

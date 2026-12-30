@@ -56,24 +56,7 @@ export type ProgressState = {
     // so no device adds them twice; a merge keeps the later `through`. `last` is the most recently
     // linked username, kept through an unlink, so relinking it keeps `through` (no double count).
     chesscom?: ChessComLink;
-    // Opening puzzles the learner has tried, by puzzle id.
-    puzzles?: Record<string, PuzzleMark>;
 };
-
-// solved: solved cleanly at least once (no wrong move, no shown answer); it never goes back.
-// step: where a missed puzzle is on its way back. 0: nothing scheduled. 1: missed, returns a day
-// later. 2: solved cleanly on that return, returns once more three days later. `due` is set
-// exactly when step isn't 0. `at` changes with every recorded try, and a merge keeps the later.
-export type PuzzleMark = {
-    slug: string;
-    at: string;
-    solved: boolean;
-    step: 0 | 1 | 2;
-    due: string | null;
-};
-export type PuzzleRef = { id: string; slug: string };
-// An opening's puzzle ids, easiest first.
-export type PuzzleSet = { slug: string; ids: string[] };
 
 export type RepertoireMark = { on: boolean; at: string };
 export type ChessComLink = {
@@ -107,13 +90,11 @@ function stateOf(
     lastOpened: ProgressState["lastOpened"],
     repertoire: ProgressState["repertoire"],
     chesscom: ProgressState["chesscom"],
-    puzzles?: ProgressState["puzzles"],
 ): ProgressState {
     const s: ProgressState = { version: 1, lines };
     if (lastOpened) s.lastOpened = lastOpened;
     if (repertoire && Object.keys(repertoire).length) s.repertoire = repertoire;
     if (chesscom) s.chesscom = chesscom;
-    if (puzzles && Object.keys(puzzles).length) s.puzzles = puzzles;
     return s;
 }
 
@@ -188,40 +169,6 @@ function cleanTrouble(v: unknown): Trouble | undefined {
     return { at: t.at, spots };
 }
 
-// A full date-time with its offset, in toISOString()'s form (milliseconds, "Z"), or null. Strict
-// about the shape, because Date.parse alone also takes "5" and reads dates without an offset in
-// the browser's own time zone.
-function isoOf(v: unknown): string | null {
-    const shape = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$/;
-    return isIso(v) && shape.test(v) ? new Date(v).toISOString() : null;
-}
-
-// An untrusted puzzle mark (storage or network): dropped whole when anything is malformed, or
-// when `due` is set without a step or missing with one.
-function cleanPuzzleMark(v: unknown): PuzzleMark | null {
-    if (!v || typeof v !== "object") return null;
-    const m = v as Partial<Record<keyof PuzzleMark, unknown>>;
-    if (typeof m.slug !== "string" || !m.slug || typeof m.solved !== "boolean") return null;
-    const { slug, solved, step } = m;
-    if (step !== 0 && step !== 1 && step !== 2) return null;
-    const at = isoOf(m.at);
-    if (!at) return null;
-    if (step === 0)
-        return m.due === null || m.due === undefined ? { slug, at, solved, step, due: null } : null;
-    const due = isoOf(m.due);
-    return due ? { slug, at, solved, step, due } : null;
-}
-
-function cleanPuzzles(v: unknown): Record<string, PuzzleMark> {
-    const out: Record<string, PuzzleMark> = {};
-    if (!v || typeof v !== "object" || Array.isArray(v)) return out;
-    for (const [id, m] of Object.entries(v)) {
-        const mark = cleanPuzzleMark(m);
-        if (id && mark) out[id] = mark;
-    }
-    return out;
-}
-
 // A stored line with its trouble cleaned; the rest of the line is kept as it is.
 function cleanLine(p: LineProgress): LineProgress {
     if (!p || typeof p !== "object" || !("trouble" in p)) return p;
@@ -243,7 +190,6 @@ export function parse(raw: string | null): ProgressState {
                 cleanLastOpened(data.lastOpened),
                 cleanRepertoire(data.repertoire),
                 cleanChessCom(data.chesscom),
-                cleanPuzzles(data.puzzles),
             );
         }
     } catch {
@@ -472,98 +418,6 @@ export function dueKeys(state: ProgressState, now: Date): string[] {
         .map(([k]) => k);
 }
 
-// --- Puzzles (docs/decisions/learning.md) --------------------------------------------------------
-
-// Days until a puzzle at step 1 or 2 comes back, in 24-hour days from the try.
-export const PUZZLE_DAYS = { 1: 1, 2: 3 } as const;
-export const PUZZLE_MIX = 10;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const isPuzzleDue = (m: PuzzleMark, now: Date) => m.due !== null && new Date(m.due) <= now;
-
-// Records one finished try. clean: solved without a wrong move or a shown answer.
-// - Not clean: step 1, due in PUZZLE_DAYS[1] days, whatever the step was; `solved` is kept.
-// - Clean with nothing scheduled: solved, and nothing is scheduled.
-// - Clean when due: solved; step 1 goes to step 2 (due in PUZZLE_DAYS[2] days), step 2 to step 0.
-// - Clean but scheduled and not due yet (retried right away): returns `state` itself.
-export function withPuzzle(
-    state: ProgressState,
-    result: PuzzleRef & { clean: boolean },
-    now: Date,
-): ProgressState {
-    const old = state.puzzles?.[result.id];
-    if (result.clean && old && old.step !== 0 && !isPuzzleDue(old, now)) return state;
-    const step = !result.clean ? 1 : old?.step === 1 ? 2 : 0;
-    const mark: PuzzleMark = {
-        slug: result.slug,
-        at: now.toISOString(),
-        solved: result.clean || old?.solved === true,
-        step,
-        due: step ? new Date(now.getTime() + PUZZLE_DAYS[step] * DAY_MS).toISOString() : null,
-    };
-    return { ...state, puzzles: { ...state.puzzles, [result.id]: mark } };
-}
-
-// Puzzles due now, most overdue first, then by id.
-export function duePuzzles(state: ProgressState, now: Date): PuzzleRef[] {
-    // Plain text order, not localeCompare: ids differ by case, and every device must agree.
-    const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-    return Object.entries(state.puzzles ?? {})
-        .filter(([, m]) => isPuzzleDue(m, now))
-        .sort(([a, x], [b, y]) => order(x.due!, y.due!) || order(a, b))
-        .map(([id, m]) => ({ id, slug: m.slug }));
-}
-
-// How a set stands. solved: marks with `solved`. tried: any mark. waiting: scheduled, not due yet.
-export function puzzleCounts(
-    state: ProgressState,
-    ids: string[],
-    now: Date,
-): { total: number; solved: number; tried: number; due: number; waiting: number } {
-    const counts = { total: ids.length, solved: 0, tried: 0, due: 0, waiting: 0 };
-    for (const id of ids) {
-        const mark = state.puzzles?.[id];
-        if (!mark) continue;
-        counts.tried++;
-        if (mark.solved) counts.solved++;
-        if (isPuzzleDue(mark, now)) counts.due++;
-        else if (mark.step !== 0) counts.waiting++;
-    }
-    return counts;
-}
-
-// What to play next from some sets, at most `size`: first their due puzzles (most overdue first,
-// then by id), then the ones never tried, taking one from each set in turn, easiest first. The
-// turns start with the set that has the fewest tried puzzles (ties in set order), so a mix over
-// many starred openings reaches all of them. A puzzle that is solved, or waiting for its date,
-// isn't picked. One opening's page passes its own set with size Infinity; Review's mix passes the
-// starred openings with PUZZLE_MIX.
-export function pickPuzzles(
-    state: ProgressState,
-    sets: PuzzleSet[],
-    now: Date,
-    size: number,
-): PuzzleRef[] {
-    const slugOf = new Map<string, string>();
-    for (const set of sets) for (const id of set.ids) slugOf.set(id, set.slug);
-    const picked: PuzzleRef[] = duePuzzles(state, now)
-        .filter(({ id }) => slugOf.has(id))
-        .map(({ id }) => ({ id, slug: slugOf.get(id)! }));
-    const turns = sets
-        .map(({ slug, ids }) => {
-            const untried = ids.filter((id) => !state.puzzles?.[id]);
-            return { slug, untried, tried: ids.length - untried.length };
-        })
-        .sort((a, b) => a.tried - b.tried);
-    const rounds = Math.max(0, ...turns.map((t) => t.untried.length));
-    for (let i = 0; i < rounds && picked.length < size; i++)
-        for (const { slug, untried } of turns) {
-            const id = untried[i];
-            if (id !== undefined) picked.push({ id, slug });
-        }
-    return picked.slice(0, size);
-}
-
 // --- Account sync (pure; ./progress-sync does the I/O) ---------------------------------------
 
 // One database row per line (supabase/migrations: public.line_progress).
@@ -621,32 +475,6 @@ export function toRow(key: string, p: LineProgress): LineRow {
     };
 }
 
-// One database row per puzzle (public.puzzle_progress). Postgres writes dates its own way
-// ("2026-12-26T10:00:00.12+00:00"), so reading rows normalises them to toISOString()'s form:
-// `at` is compared as text. Malformed rows are dropped.
-export type PuzzleRow = {
-    puzzle_id: string;
-    slug: string;
-    solved: boolean;
-    step: number;
-    due: string | null;
-    at: string;
-};
-
-export function toPuzzleRow(id: string, m: PuzzleMark): PuzzleRow {
-    return { puzzle_id: id, slug: m.slug, solved: m.solved, step: m.step, due: m.due, at: m.at };
-}
-
-export function fromPuzzleRows(rows: unknown[]): Record<string, PuzzleMark> {
-    const out: Record<string, PuzzleMark> = {};
-    for (const r of rows) {
-        const id = (r as Partial<PuzzleRow> | null)?.puzzle_id;
-        const mark = cleanPuzzleMark(r);
-        if (typeof id === "string" && id && mark) out[id] = mark;
-    }
-    return out;
-}
-
 const later = (a: string | null | undefined, b: string | null | undefined) =>
     (a ?? "") >= (b ?? "") ? a : b;
 const earlier = (a: string | null, b: string | null) => (!a ? b : !b ? a : a <= b ? a : b);
@@ -658,8 +486,6 @@ const earlier = (a: string | null, b: string | null) => (!a ? b : !b ? a : a <= 
 // resolved because resolving leaves a tombstone carrying its `at` (see nextTrouble). The Chess.com
 // link comes, whole, from the side with the later `at`; when both sides' `last` name the same
 // account (ignoring case) it takes the later of both sides' `through`, else it keeps its own.
-// Puzzles: per puzzle, the side with the later `at` wins, but `solved` is true if either side's is,
-// since it never goes back.
 export function mergeProgress(local: ProgressState, remote: ProgressState): ProgressState {
     const lines: Record<string, LineProgress> = { ...remote.lines };
     for (const [key, mine] of Object.entries(local.lines)) {
@@ -695,13 +521,7 @@ export function mergeProgress(local: ProgressState, remote: ProgressState): Prog
         const same = c.last !== null && c.last.toLowerCase() === d.last?.toLowerCase();
         chesscom = { ...won, through: same ? (later(c.through, d.through) ?? null) : won.through };
     }
-    const puzzles: Record<string, PuzzleMark> = { ...remote.puzzles };
-    for (const [id, mine] of Object.entries(local.puzzles ?? {})) {
-        const theirs = puzzles[id];
-        const won = !theirs || mine.at >= theirs.at ? mine : theirs;
-        puzzles[id] = { ...won, solved: mine.solved || theirs?.solved === true };
-    }
-    return stateOf(lines, lastOpened, repertoire, chesscom, puzzles);
+    return stateOf(lines, lastOpened, repertoire, chesscom);
 }
 
 // Whether the account-wide row (last opening, repertoire, Chess.com link) changed.
@@ -716,13 +536,6 @@ export function learnerChanged(prev: ProgressState, next: ProgressState): boolea
 // Keys whose progress changed between two states (for pushing only what changed).
 export function changedKeys(prev: ProgressState, next: ProgressState): string[] {
     return Object.keys(next.lines).filter((k) => next.lines[k] !== prev.lines[k]);
-}
-
-// The same for puzzles, by puzzle id.
-export function changedPuzzles(prev: ProgressState, next: ProgressState): string[] {
-    return Object.entries(next.puzzles ?? {})
-        .filter(([id, m]) => m !== prev.puzzles?.[id])
-        .map(([id]) => id);
 }
 
 function toCard(c: StoredCard): Card {
@@ -771,7 +584,7 @@ function write(update: (s: ProgressState) => ProgressState, store = browserStore
     const prev = readProgress(store);
     const next = update(prev);
     save(next, store);
-    queuePush(changedKeys(prev, next), learnerChanged(prev, next), changedPuzzles(prev, next));
+    queuePush(changedKeys(prev, next), learnerChanged(prev, next));
 }
 
 export function markLearned(key: string): void {
@@ -796,10 +609,6 @@ export function recordPractice(key: string, result: PracticeResult): void {
 
 export function dropTrouble(key: string, ply: number): void {
     write((s) => withoutTrouble(s, key, ply, new Date()));
-}
-
-export function recordPuzzle(result: PuzzleRef & { clean: boolean }): void {
-    write((s) => withPuzzle(s, result, new Date()));
 }
 
 export function linkChessCom(username: string | null): void {
@@ -827,8 +636,6 @@ function startSync(): void {
         merge: mergeProgress,
         fromRows,
         toRow,
-        fromPuzzleRows,
-        toPuzzleRow,
     });
 }
 

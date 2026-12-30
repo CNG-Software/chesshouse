@@ -10,13 +10,7 @@ enum RepoFiles {
         .deletingLastPathComponent()  // apps
         .deletingLastPathComponent()
 
-    static let vectorsJSON = root.appendingPathComponent("fixtures/progress-vectors.json")
-
     // Written by pnpm --filter @chesshouse/ios generate.
     static let openingsJSON = root.appendingPathComponent(
         "apps/ios/Chesshouse/Resources/Generated/openings.json")
-    static let puzzlesJSON = root.appendingPathComponent(
-        "apps/ios/Chesshouse/Resources/Generated/puzzles.json")
-    static let puzzleIdsJSON = root.appendingPathComponent(
-        "apps/ios/Chesshouse/Resources/Generated/puzzle-ids.json")
 }

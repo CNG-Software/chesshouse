@@ -14,8 +14,6 @@ struct ProgressState: Codable, Equatable, Sendable {
     // (a merge keeps the later). `last`: the most recently linked username, kept through an
     // unlink, so relinking it keeps `through` (no double count).
     var chesscom: ChessComLink?
-    // Opening puzzles the learner has tried, by puzzle id (PuzzleRules.swift).
-    var puzzles: [String: PuzzleMark]?
 
     static let empty = ProgressState()
 }

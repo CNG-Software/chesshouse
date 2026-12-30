@@ -298,14 +298,7 @@ private struct WelcomeBackSection: View {
 
     var body: some View {
         let _ = Clock.shared.now  // due counts follow the clock
-        let lines = store.dueKeys().filter { ContentStore.shared.line(forKey: $0) != nil }.count
-        let puzzles = PuzzleSets.due(store).count
-        let due = lines + puzzles
-        // "2 lines and 1 puzzle"
-        let what = [
-            lines > 0 ? StatusText.plural(lines, "line", "lines") : nil,
-            puzzles > 0 ? StatusText.plural(puzzles, "puzzle", "puzzles") : nil,
-        ].compactMap { $0 }.joined(separator: " and ")
+        let due = store.dueKeys().filter { ContentStore.shared.line(forKey: $0) != nil }.count
         let last = store.state.lastOpened.flatMap { ContentStore.shared.opening($0.slug) }
         if due > 0 || last != nil {
             Section {
@@ -319,10 +312,12 @@ private struct WelcomeBackSection: View {
                                 .foregroundStyle(Color.ch(.primary))
                                 .frame(width: 32)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(what) \(due == 1 ? "is" : "are") due for review.")
-                                    .font(.prose(19, relativeTo: .body))
-                                    .foregroundStyle(Color.ch(.foreground))
-                                Text("Review \(what)")
+                                Text(
+                                    "\(StatusText.plural(due, "line is", "lines are")) due for review."
+                                )
+                                .font(.prose(19, relativeTo: .body))
+                                .foregroundStyle(Color.ch(.foreground))
+                                Text("Review \(StatusText.plural(due, "line", "lines"))")
                                     .font(.ui(15, relativeTo: .subheadline, weight: .medium))
                                     .foregroundStyle(Color.ch(.primary))
                             }

@@ -15,7 +15,6 @@ enum Route: Hashable {
     case practice(String, ply: Int)  // a trouble spot: line key and index into line.steps
     case reviewSession([String])  // the due queue, frozen when the review starts
     case repertoireDrill  // rounds over the starred openings' lines
-    case puzzles(PuzzleSource)  // an opening's, the mix, or the missed ones that are back
     case chessComGame(String)  // one of the learner's Chess.com games, by its id (its URL)
 }
 

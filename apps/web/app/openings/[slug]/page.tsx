@@ -3,12 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { getOpening, openings } from "@chesshouse/openings";
-import { puzzleIds } from "@chesshouse/openings/puzzles";
 import { MiniBoard } from "@/components/board/mini-board";
 import { StarButton } from "@/components/openings/star-button";
 import { MoveLine } from "@/components/figurine";
 import { LineList } from "@/components/openings/line-list";
-import { PuzzleSection } from "@/components/puzzles/puzzle-section";
 import { ogAlt, shareMetadata } from "@/lib/share";
 import { summarize } from "@/lib/summaries";
 
@@ -41,7 +39,6 @@ export default async function OpeningPage({ params }: Params) {
     const summary = summarize(opening);
     const mainLines = summary.lines.filter((l) => l.kind !== "sideline");
     const sidelines = summary.lines.filter((l) => l.kind === "sideline");
-    const puzzles = puzzleIds(opening.slug);
     const role =
         opening.side === "white"
             ? "An opening for White"
@@ -118,9 +115,6 @@ export default async function OpeningPage({ params }: Params) {
                             </p>
                             <LineList slug={opening.slug} side={opening.side} lines={sidelines} />
                         </section>
-                    )}
-                    {puzzles.length > 0 && (
-                        <PuzzleSection slug={opening.slug} side={opening.side} ids={puzzles} />
                     )}
                 </div>
             </div>

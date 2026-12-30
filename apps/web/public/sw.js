@@ -4,26 +4,22 @@
 // - Navigations: network first, keyed by path (query dropped). With a cached copy, a network
 //   answer slower than 4s or a 5xx serves the copy instead (the network still updates it).
 //   Offline with no copy: /offline. Every page visited online is saved, with its assets and,
-//   for /openings/<slug>/..., that opening's lessons JSON (Review needs every due opening's);
-//   for /openings/<slug>/puzzles, its puzzles JSON too (/review/puzzles needs them).
+//   for /openings/<slug>/..., that opening's lessons JSON (Review needs every due opening's).
 // - /_next/static/* and /icon?<hash>, /apple-icon?<hash>: cache first (hashed).
 // - /manifest.webmanifest, /icons/*, /pieces/*, /data/openings/*: stale-while-revalidate.
 // - RSC requests (client-side navigation payloads): network only. Offline they fail with a
 //   network error, Next falls back to a full navigation, and that is served from the cache.
-//   One for an opening's puzzles page (a visit, or the prefetch it is served from) also saves
-//   the puzzles JSON.
 // - Never touched: other methods, other origins (Supabase), /auth/* (the old sign-in callback)
 //   and /sign-in.
 //
 // Saving a page saves the assets its HTML references and, recursively, the chunks those
 // chunks load lazily (the board, the explore catalog). Install saves the core pages. The
-// "cache-openings" message (lib/pwa.ts, type SwMessage) saves each starred opening's page, all
-// of its lines' learn and drill pages, and its puzzles page and puzzles JSON, re-saving any page
-// from an older build. Afterwards, and on activate, a sweep deletes hashed assets no saved page
-// needs any more.
+// "cache-openings" message (lib/pwa.ts, type SwMessage) saves each starred opening's page and
+// all of its lines' learn and drill pages, re-saving any page from an older build. Afterwards,
+// and on activate, a sweep deletes hashed assets no saved page needs any more.
 //
 // Bump VERSION whenever this file's logic changes: activate then deletes the old caches.
-const VERSION = "v2";
+const VERSION = "v3";
 const PAGES = `ch-pages-${VERSION}`;
 const STATIC = `ch-static-${VERSION}`;
 const DATA = `ch-data-${VERSION}`;
@@ -32,15 +28,7 @@ const MAX_IN_FLIGHT = 4;
 const MAX_SLUGS = 50;
 const NAV_TIMEOUT_MS = 4000;
 const BUILD_HEADER = "X-Chesshouse-Build";
-const CORE = [
-    "/",
-    "/openings",
-    "/review",
-    "/review/repertoire",
-    "/review/puzzles",
-    "/explore",
-    "/offline",
-];
+const CORE = ["/", "/openings", "/review", "/review/repertoire", "/explore", "/offline"];
 const ORIGIN = self.location.origin;
 const MATCH = { ignoreVary: true }; // Next sends Vary: RSC, ...; keys here are plain URLs
 
@@ -122,8 +110,6 @@ self.addEventListener("fetch", (event) => {
 
     if (isRsc(request, url)) {
         event.respondWith(fetch(request).catch(() => Response.error()));
-        const slug = puzzlesSlug(url.pathname);
-        if (slug) event.waitUntil(saveData(`${dataPath(slug)}/puzzles`).catch(() => {}));
     } else if (request.mode === "navigate") {
         event.respondWith(navigate(event, url));
     } else if (isHashed(url)) {
@@ -374,8 +360,7 @@ async function saveAssets(hrefs) {
 }
 
 // Stores a page fetched from the network (its build id in a header, so staleness checks
-// never re-read the HTML), then its assets and, for an opening's pages, its lessons JSON
-// (and its puzzles page's puzzles JSON).
+// never re-read the HTML), then its assets and, for an opening's pages, its lessons JSON.
 async function storePage(key, response) {
     const html = await response.text();
     const build = buildIdOf(html);
@@ -391,12 +376,7 @@ async function storePage(key, response) {
     });
     if (await put(PAGES, key, copy)) dirty = true;
     const slug = /^\/openings\/([a-z0-9-]+)/.exec(key)?.[1];
-    const puzzles = puzzlesSlug(key);
-    await Promise.allSettled([
-        saveAssets(assetsIn(html)),
-        slug ? saveData(dataPath(slug)) : null,
-        puzzles ? saveData(`${dataPath(puzzles)}/puzzles`) : null,
-    ]);
+    await Promise.allSettled([saveAssets(assetsIn(html)), slug ? saveOpeningData(slug) : null]);
 }
 
 // Saves a page unless a copy from the newest known build is already cached.
@@ -417,13 +397,9 @@ function dataPath(slug) {
     return `/data/openings/${encodeURIComponent(slug)}`;
 }
 
-// The opening whose puzzles page this is, or null.
-function puzzlesSlug(path) {
-    return /^\/openings\/([a-z0-9-]+)\/puzzles(?:$|[./])/.exec(path)?.[1] ?? null;
-}
-
-// Saves an opening's lessons or puzzles JSON if it isn't cached (Review needs it offline).
-function saveData(path) {
+// Saves an opening's lessons JSON if it isn't cached (navigations; Review needs it offline).
+function saveOpeningData(slug) {
+    const path = dataPath(slug);
     return once(`data:${path}`, async () => {
         if (await match(DATA, path)) return;
         const response = await limitedFetch(path);
@@ -459,12 +435,7 @@ async function cacheOpening(slug) {
         const id = encodeURIComponent(line.id);
         paths.push(`${base}/${id}/learn`, `${base}/${id}/drill`);
     }
-    // Settled, not all: a page or the puzzles failing doesn't stop the rest.
-    await Promise.allSettled([
-        ...paths.map((p) => savePage(p)),
-        savePage(`${base}/puzzles`),
-        saveData(`${dataPath(slug)}/puzzles`),
-    ]);
+    await Promise.allSettled(paths.map((p) => savePage(p)));
 }
 
 // Mark and sweep: every hashed asset reachable from a saved page stays, the rest goes.

@@ -63,38 +63,3 @@ export type CatalogEntry = {
     epd: string; // position after the last move
     plies: number;
 };
-
-// --- Puzzles (docs/decisions/content.md): tactics from games in an opening, chosen from the
-// Lichess puzzle database (CC0) by scripts/fetch-puzzles.ts and checked by src/build-puzzles.ts.
-
-export type PuzzleLevel = "easy" | "medium" | "hard";
-export const PUZZLE_LEVELS: readonly PuzzleLevel[] = ["easy", "medium", "hard"];
-export const PUZZLES_PER_LEVEL = 10; // of each level, for every opening
-
-export type PuzzleStep = {
-    san: string;
-    uci: string;
-    color: Side; // who makes this move
-    fenBefore: string;
-    fenAfter: string;
-    // The last step only, when it's checkmate: every move that mates here (its own included),
-    // sorted. All of them are accepted.
-    mates?: string[];
-    // The iPhone's JSON only, on the learner's steps: every legal move, sorted.
-    legal?: string[];
-    // The iPhone's JSON only, beside `mates` when it lists more than this step's own move: how each
-    // other mate is written and the position after it, by uci. The app never plays a move itself.
-    otherMates?: Record<string, { san: string; fenAfter: string }>;
-};
-
-export type Puzzle = {
-    id: string; // the Lichess puzzle id, unique across the app
-    slug: string; // the opening it belongs to
-    level: PuzzleLevel;
-    rating: number; // Lichess's difficulty rating
-    idea: string; // our own sentence about the tactic (src/puzzle-themes.ts)
-    gameUrl: string; // the Lichess game it comes from
-    // Step 0 is the opponent's move that sets the puzzle up; then the learner and the opponent
-    // alternate, and the last step is the learner's. The learner always plays the opening's side.
-    steps: PuzzleStep[];
-};

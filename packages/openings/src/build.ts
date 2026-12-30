@@ -1,15 +1,13 @@
-// Content build: content/*.pgn + data/lichess/*.tsv + data/puzzles/puzzles.tsv ->
-// generated/{openings,catalog,puzzles}.json, plus generated/app/{openings,puzzles}.json for the
-// iOS app (src/app-json.ts). The puzzles are built by src/build-puzzles.ts.
+// Content build: content/*.pgn + data/lichess/*.tsv -> generated/{openings,catalog}.json, plus
+// generated/app/openings.json for the iOS app (src/app-json.ts).
 // `pnpm --filter @chesshouse/openings build` runs it; dev, build and typecheck run it first,
 // and scripts/check-openings.ts calls buildAll() to fail on any error.
 // Authoring rules (tags, comments, arrows): docs/decisions/content.md.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseGames } from "@mliebelt/pgn-parser";
 import { toAppOpenings } from "./app-json";
-import { buildPuzzles, toAppPuzzles } from "./build-puzzles";
 import { epdOf, isSquare, newGame, trySan } from "@chesshouse/shared/chess";
 import {
     LEVELS,
@@ -23,26 +21,15 @@ import {
     type Line,
     type LineKind,
     type Opening,
-    type Puzzle,
     type Side,
     type Step,
 } from "./types";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-export type BuildResult = {
-    openings: Opening[];
-    catalog: CatalogEntry[];
-    puzzles: Record<string, Puzzle[]>; // by opening slug, easiest first
-    errors: string[];
-};
+export type BuildResult = { openings: Opening[]; catalog: CatalogEntry[]; errors: string[] };
 
-export const PUZZLE_FILE = join(ROOT, "data", "puzzles", "puzzles.tsv");
-
-export function buildAll(
-    contentDir = join(ROOT, "content"),
-    puzzleFile: string | null = PUZZLE_FILE, // null: the lessons only
-): BuildResult {
+export function buildAll(contentDir = join(ROOT, "content")): BuildResult {
     const errors: string[] = [];
     const catalog = buildCatalog(errors);
     const byEpd = new Map<string, CatalogEntry>();
@@ -58,9 +45,7 @@ export function buildAll(
         if (opening) openings.push(opening);
     }
     openings.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
-    const tsv = puzzleFile && existsSync(puzzleFile) ? readFileSync(puzzleFile, "utf8") : "";
-    const puzzles = puzzleFile ? buildPuzzles(tsv, openings, errors) : {};
-    return { openings, catalog, puzzles, errors };
+    return { openings, catalog, errors };
 }
 
 // --- Lichess catalog ---------------------------------------------------------------------------
@@ -434,7 +419,7 @@ export function slugify(s: string): string {
 // --- CLI ---------------------------------------------------------------------------------------
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-    const { openings, catalog, puzzles, errors } = buildAll();
+    const { openings, catalog, errors } = buildAll();
     if (errors.length > 0) {
         console.error(`content build: ${errors.length} error(s)\n  ${errors.join("\n  ")}`);
         process.exit(1);
@@ -443,14 +428,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, "openings.json"), JSON.stringify(openings));
     writeFileSync(join(out, "catalog.json"), JSON.stringify(catalog));
-    writeFileSync(join(out, "puzzles.json"), JSON.stringify(puzzles));
     mkdirSync(join(out, "app"), { recursive: true });
     writeFileSync(join(out, "app", "openings.json"), JSON.stringify(toAppOpenings(openings)));
-    writeFileSync(join(out, "app", "puzzles.json"), JSON.stringify(toAppPuzzles(puzzles)));
     const lineCount = openings.reduce((n, o) => n + o.lines.length, 0);
-    const puzzleCount = Object.values(puzzles).flat().length;
     console.log(
-        `content build: ${openings.length} openings, ${lineCount} lines, ` +
-            `${puzzleCount} puzzles, ${catalog.length} catalog positions`,
+        `content build: ${openings.length} openings, ${lineCount} lines, ${catalog.length} catalog positions`,
     );
 }

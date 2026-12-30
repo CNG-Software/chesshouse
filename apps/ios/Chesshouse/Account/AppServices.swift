@@ -13,8 +13,8 @@ enum AppServices {
         account.start()
         // A guest-only build (no Supabase config) has no client and no sync.
         if let client = account.client {
-            let transport = SupabaseSyncTransport(client: client)
-            let sync = ProgressSync(store: .shared, transport: transport, puzzles: transport)
+            let sync = ProgressSync(
+                store: .shared, transport: SupabaseSyncTransport(client: client))
             self.sync = sync
             sync.connect()
             sync.startNetworkMonitor()
