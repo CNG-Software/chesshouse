@@ -8,8 +8,12 @@ const version = readFileSync(join(__dirname, "../../VERSION"), "utf8").trim();
 
 const nextConfig: NextConfig = {
     env: { NEXT_PUBLIC_APP_VERSION: version },
-    // packages/shared and packages/openings ship TypeScript source.
-    transpilePackages: ["@chesshouse/shared", "@chesshouse/openings"],
+    // The packages ship TypeScript source.
+    transpilePackages: ["@chesshouse/shared", "@chesshouse/openings", "@chesshouse/scan"],
+    // Explore became Analysis (v1.08).
+    async redirects() {
+        return [{ source: "/explore", destination: "/analysis", permanent: true }];
+    },
     async headers() {
         return [
             {

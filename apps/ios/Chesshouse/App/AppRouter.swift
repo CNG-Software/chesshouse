@@ -5,7 +5,7 @@ import SwiftUI
 
 // Settings isn't a tab: it opens as a sheet from the profile button (`settingsShown`).
 // Games is there only while GamesConfig.enabled.
-enum AppTab: Hashable { case openings, review, games, search }
+enum AppTab: Hashable { case openings, review, games, analysis, search }
 
 // A screen in a tab's NavigationStack. Lines are named by their progress key ("slug/line").
 enum Route: Hashable {
@@ -49,6 +49,7 @@ enum Route: Hashable {
     let openings = Navigator()
     let review = Navigator()
     let games = Navigator()
+    let analysis = Navigator()
     let search = Navigator()
     // The Settings sheet, from the profile button on each tab's root screen (or the first run's
     // "I have an account").

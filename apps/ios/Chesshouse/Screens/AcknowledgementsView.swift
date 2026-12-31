@@ -1,7 +1,7 @@
-// Acknowledgements, from Settings > About: every Swift package in the built app, the fonts and
-// the piece sets, each with its licence text as shipped in the bundle. The package licences are
-// copied from the SPM checkouts into Resources/Licenses/<package>.txt; the piece-set and font
-// licences ship beside their files.
+// Acknowledgements, from Settings > About: every Swift package in the built app, the diagram
+// reader's networks, the fonts and the piece sets, each with its licence text as shipped in the bundle. The package licences are
+// copied from the SPM checkouts into Resources/Licenses/<package>.txt; the other licences ship
+// beside their files (the reader's as Resources/Generated/ScanLicenses/fenshot.txt).
 import SwiftUI
 
 struct AcknowledgementsView: View {
@@ -32,6 +32,12 @@ struct AcknowledgementsView: View {
                 }
             } header: {
                 SettingsHeader("Software")
+            }
+            Section {
+                // fenshot's networks, which name the piece on each square of a diagram.
+                row("fenshot", detail: "Danubian Research AG, MIT", file: "fenshot")
+            } header: {
+                SettingsHeader("Diagram reader")
             }
             Section {
                 row("Newsreader", detail: "SIL Open Font License", file: "OFL-Newsreader")

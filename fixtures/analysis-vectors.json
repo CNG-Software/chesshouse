@@ -1,0 +1,4006 @@
+{
+    "version": 1,
+    "generatedBy": "scripts/gen-analysis-vectors.ts",
+    "cases": [
+        {
+            "kind": "moves",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "epd": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a2a3",
+                    "san": "a3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "a2a4",
+                    "san": "a4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "b1a3",
+                    "san": "Na3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BQKBNR b KQkq - 1 1"
+                },
+                {
+                    "uci": "b1c3",
+                    "san": "Nc3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq - 1 1"
+                },
+                {
+                    "uci": "b2b3",
+                    "san": "b3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/1P6/P1PPPPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "b2b4",
+                    "san": "b4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/1P6/8/P1PPPPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "c2c3",
+                    "san": "c3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/2P5/PP1PPPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "c2c4",
+                    "san": "c4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "d2d3",
+                    "san": "d3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "d2d4",
+                    "san": "d4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "e2e3",
+                    "san": "e3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "e2e4",
+                    "san": "e4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "f2f3",
+                    "san": "f3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "f2f4",
+                    "san": "f4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/5P2/8/PPPPP1PP/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "g1f3",
+                    "san": "Nf3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1"
+                },
+                {
+                    "uci": "g1h3",
+                    "san": "Nh3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBQKB1R b KQkq - 1 1"
+                },
+                {
+                    "uci": "g2g3",
+                    "san": "g3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/6P1/PPPPPP1P/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "g2g4",
+                    "san": "g4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/6P1/8/PPPPPP1P/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "h2h3",
+                    "san": "h3",
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/7P/PPPPPPP1/RNBQKBNR b KQkq - 0 1"
+                },
+                {
+                    "uci": "h2h4",
+                    "san": "h4",
+                    "fen": "rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBQKBNR b KQkq - 0 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            "epd": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a1b1",
+                    "san": "Rb1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/1R2K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1c1",
+                    "san": "Rc1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/2R1K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1d1",
+                    "san": "Rd1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/3RK2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a2a3",
+                    "san": "a3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/P1N2Q1p/1PPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "a2a4",
+                    "san": "a4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/Pp2P3/2N2Q1p/1PPBBPPP/R3K2R b KQkq a3 0 1"
+                },
+                {
+                    "uci": "b2b3",
+                    "san": "b3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/1PN2Q1p/P1PBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "c3a4",
+                    "san": "Na4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/Np2P3/5Q1p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "c3b1",
+                    "san": "Nb1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/5Q1p/PPPBBPPP/RN2K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "c3b5",
+                    "san": "Nb5",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/1N1PN3/1p2P3/5Q1p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "c3d1",
+                    "san": "Nd1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/5Q1p/PPPBBPPP/R2NK2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "d2c1",
+                    "san": "Bc1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPP1BPPP/R1B1K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "d2e3",
+                    "san": "Be3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N1BQ1p/PPP1BPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "d2f4",
+                    "san": "Bf4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2PB2/2N2Q1p/PPP1BPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "d2g5",
+                    "san": "Bg5",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN1B1/1p2P3/2N2Q1p/PPP1BPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "d2h6",
+                    "san": "Bh6",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnpB/3PN3/1p2P3/2N2Q1p/PPP1BPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "d5d6",
+                    "san": "d6",
+                    "fen": "r3k2r/p1ppqpb1/bn1Ppnp1/4N3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "d5e6",
+                    "san": "dxe6",
+                    "fen": "r3k2r/p1ppqpb1/bn2Pnp1/4N3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "e1c1",
+                    "san": "O-O-O",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/2KR3R b kq - 1 1"
+                },
+                {
+                    "uci": "e1d1",
+                    "san": "Kd1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R2K3R b kq - 1 1"
+                },
+                {
+                    "uci": "e1f1",
+                    "san": "Kf1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R4K1R b kq - 1 1"
+                },
+                {
+                    "uci": "e1g1",
+                    "san": "O-O",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R4RK1 b kq - 1 1"
+                },
+                {
+                    "uci": "e2a6",
+                    "san": "Bxa6",
+                    "fen": "r3k2r/p1ppqpb1/Bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "e2b5",
+                    "san": "Bb5",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/1B1PN3/1p2P3/2N2Q1p/PPPB1PPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e2c4",
+                    "san": "Bc4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1pB1P3/2N2Q1p/PPPB1PPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e2d1",
+                    "san": "Bd1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R2BK2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e2d3",
+                    "san": "Bd3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2NB1Q1p/PPPB1PPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e2f1",
+                    "san": "Bf1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPB1PPP/R3KB1R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e5c4",
+                    "san": "Nc4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3P4/1pN1P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e5c6",
+                    "san": "Nc6",
+                    "fen": "r3k2r/p1ppqpb1/bnN1pnp1/3P4/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e5d3",
+                    "san": "Nd3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3P4/1p2P3/2NN1Q1p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e5d7",
+                    "san": "Nxd7",
+                    "fen": "r3k2r/p1pNqpb1/bn2pnp1/3P4/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "e5f7",
+                    "san": "Nxf7",
+                    "fen": "r3k2r/p1ppqNb1/bn2pnp1/3P4/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "e5g4",
+                    "san": "Ng4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3P4/1p2P1N1/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "e5g6",
+                    "san": "Nxg6",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnN1/3P4/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "f3d3",
+                    "san": "Qd3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2NQ3p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "f3e3",
+                    "san": "Qe3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N1Q2p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "f3f4",
+                    "san": "Qf4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2PQ2/2N4p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "f3f5",
+                    "san": "Qf5",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PNQ2/1p2P3/2N4p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "f3f6",
+                    "san": "Qxf6",
+                    "fen": "r3k2r/p1ppqpb1/bn2pQp1/3PN3/1p2P3/2N4p/PPPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "f3g3",
+                    "san": "Qg3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N3Qp/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "f3g4",
+                    "san": "Qg4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P1Q1/2N4p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "f3h3",
+                    "san": "Qxh3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N4Q/PPPBBPPP/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "f3h5",
+                    "san": "Qh5",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN2Q/1p2P3/2N4p/PPPBBPPP/R3K2R b KQkq - 1 1"
+                },
+                {
+                    "uci": "g2g3",
+                    "san": "g3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2QPp/PPPBBP1P/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "g2g4",
+                    "san": "g4",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P1P1/2N2Q1p/PPPBBP1P/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "g2h3",
+                    "san": "gxh3",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1P/PPPBBP1P/R3K2R b KQkq - 0 1"
+                },
+                {
+                    "uci": "h1f1",
+                    "san": "Rf1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3KR2 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1g1",
+                    "san": "Rg1",
+                    "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K1R1 b Qkq - 1 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+            "epd": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a5a4",
+                    "san": "Ka4",
+                    "fen": "8/2p5/3p4/1P5r/KR3p1k/8/4P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "a5a6",
+                    "san": "Ka6",
+                    "fen": "8/2p5/K2p4/1P5r/1R3p1k/8/4P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "b4a4",
+                    "san": "Ra4",
+                    "fen": "8/2p5/3p4/KP5r/R4p1k/8/4P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "b4b1",
+                    "san": "Rb1",
+                    "fen": "8/2p5/3p4/KP5r/5p1k/8/4P1P1/1R6 b - - 1 1"
+                },
+                {
+                    "uci": "b4b2",
+                    "san": "Rb2",
+                    "fen": "8/2p5/3p4/KP5r/5p1k/8/1R2P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "b4b3",
+                    "san": "Rb3",
+                    "fen": "8/2p5/3p4/KP5r/5p1k/1R6/4P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "b4c4",
+                    "san": "Rc4",
+                    "fen": "8/2p5/3p4/KP5r/2R2p1k/8/4P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "b4d4",
+                    "san": "Rd4",
+                    "fen": "8/2p5/3p4/KP5r/3R1p1k/8/4P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "b4e4",
+                    "san": "Re4",
+                    "fen": "8/2p5/3p4/KP5r/4Rp1k/8/4P1P1/8 b - - 1 1"
+                },
+                {
+                    "uci": "b4f4",
+                    "san": "Rxf4+",
+                    "fen": "8/2p5/3p4/KP5r/5R1k/8/4P1P1/8 b - - 0 1"
+                },
+                {
+                    "uci": "e2e3",
+                    "san": "e3",
+                    "fen": "8/2p5/3p4/KP5r/1R3p1k/4P3/6P1/8 b - - 0 1"
+                },
+                {
+                    "uci": "e2e4",
+                    "san": "e4",
+                    "fen": "8/2p5/3p4/KP5r/1R2Pp1k/8/6P1/8 b - - 0 1"
+                },
+                {
+                    "uci": "g2g3",
+                    "san": "g3+",
+                    "fen": "8/2p5/3p4/KP5r/1R3p1k/6P1/4P3/8 b - - 0 1"
+                },
+                {
+                    "uci": "g2g4",
+                    "san": "g4",
+                    "fen": "8/2p5/3p4/KP5r/1R3pPk/8/4P3/8 b - - 0 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+            "epd": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "b4c5",
+                    "san": "Bc5",
+                    "fen": "r3k2r/Pppp1ppp/1b3nbN/nPB5/B1P1P3/q4N2/Pp1P2PP/R2Q1RK1 b kq - 1 1"
+                },
+                {
+                    "uci": "c4c5",
+                    "san": "c5",
+                    "fen": "r3k2r/Pppp1ppp/1b3nbN/nPP5/BB2P3/q4N2/Pp1P2PP/R2Q1RK1 b kq - 0 1"
+                },
+                {
+                    "uci": "d2d4",
+                    "san": "d4",
+                    "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBPPP3/q4N2/Pp4PP/R2Q1RK1 b kq - 0 1"
+                },
+                {
+                    "uci": "f1f2",
+                    "san": "Rf2",
+                    "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P1RPP/R2Q2K1 b kq - 1 1"
+                },
+                {
+                    "uci": "f3d4",
+                    "san": "Nd4",
+                    "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBPNP3/q7/Pp1P2PP/R2Q1RK1 b kq - 1 1"
+                },
+                {
+                    "uci": "g1h1",
+                    "san": "Kh1",
+                    "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1R1K b kq - 1 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+            "epd": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a2a3",
+                    "san": "a3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/P7/1PP1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "a2a4",
+                    "san": "a4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/P1B5/8/1PP1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "b1a3",
+                    "san": "Na3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/N7/PPP1NnPP/R1BQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "b1c3",
+                    "san": "Nbc3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/2N5/PPP1NnPP/R1BQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "b1d2",
+                    "san": "Nd2",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPPNNnPP/R1BQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "b2b3",
+                    "san": "b3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/1P6/P1P1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "b2b4",
+                    "san": "b4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/1PB5/8/P1P1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "c1d2",
+                    "san": "Bd2",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPPBNnPP/RN1QK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c1e3",
+                    "san": "Be3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/4B3/PPP1NnPP/RN1QK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c1f4",
+                    "san": "Bf4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B2B2/8/PPP1NnPP/RN1QK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c1g5",
+                    "san": "Bg5",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/6B1/2B5/8/PPP1NnPP/RN1QK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c1h6",
+                    "san": "Bh6",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p4B/8/2B5/8/PPP1NnPP/RN1QK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c2c3",
+                    "san": "c3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/2P5/PP2NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "c4a6",
+                    "san": "Ba6",
+                    "fen": "rnbq1k1r/pp1Pbppp/B1p5/8/8/8/PPP1NnPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c4b3",
+                    "san": "Bb3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/8/1B6/PPP1NnPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c4b5",
+                    "san": "Bb5",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/1B6/8/8/PPP1NnPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c4d3",
+                    "san": "Bd3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/8/3B4/PPP1NnPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c4d5",
+                    "san": "Bd5",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/3B4/8/8/PPP1NnPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c4e6",
+                    "san": "Be6",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p1B3/8/8/8/PPP1NnPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "c4f7",
+                    "san": "Bxf7",
+                    "fen": "rnbq1k1r/pp1PbBpp/2p5/8/8/8/PPP1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "d1d2",
+                    "san": "Qd2",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPPQNnPP/RNB1K2R b KQ - 2 8"
+                },
+                {
+                    "uci": "d1d3",
+                    "san": "Qd3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/3Q4/PPP1NnPP/RNB1K2R b KQ - 2 8"
+                },
+                {
+                    "uci": "d1d4",
+                    "san": "Qd4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2BQ4/8/PPP1NnPP/RNB1K2R b KQ - 2 8"
+                },
+                {
+                    "uci": "d1d5",
+                    "san": "Qd5",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/3Q4/2B5/8/PPP1NnPP/RNB1K2R b KQ - 2 8"
+                },
+                {
+                    "uci": "d1d6",
+                    "san": "Qd6",
+                    "fen": "rnbq1k1r/pp1Pbppp/2pQ4/8/2B5/8/PPP1NnPP/RNB1K2R b KQ - 2 8"
+                },
+                {
+                    "uci": "d7c8b",
+                    "san": "dxc8=B",
+                    "fen": "rnBq1k1r/pp2bppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "d7c8n",
+                    "san": "dxc8=N",
+                    "fen": "rnNq1k1r/pp2bppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "d7c8q",
+                    "san": "dxc8=Q",
+                    "fen": "rnQq1k1r/pp2bppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "d7c8r",
+                    "san": "dxc8=R",
+                    "fen": "rnRq1k1r/pp2bppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "e1d2",
+                    "san": "Kd2",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPPKNnPP/RNBQ3R b - - 2 8"
+                },
+                {
+                    "uci": "e1f1",
+                    "san": "Kf1",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQ1K1R b - - 2 8"
+                },
+                {
+                    "uci": "e1f2",
+                    "san": "Kxf2",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NKPP/RNBQ3R b - - 0 8"
+                },
+                {
+                    "uci": "e1g1",
+                    "san": "O-O",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQ1RK1 b - - 2 8"
+                },
+                {
+                    "uci": "e2c3",
+                    "san": "Nec3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/2N5/PPP2nPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "e2d4",
+                    "san": "Nd4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2BN4/8/PPP2nPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "e2f4",
+                    "san": "Nf4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B2N2/8/PPP2nPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "e2g1",
+                    "san": "Ng1",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP2nPP/RNBQK1NR b KQ - 2 8"
+                },
+                {
+                    "uci": "e2g3",
+                    "san": "Ng3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/6N1/PPP2nPP/RNBQK2R b KQ - 2 8"
+                },
+                {
+                    "uci": "g2g3",
+                    "san": "g3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/6P1/PPP1Nn1P/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "g2g4",
+                    "san": "g4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B3P1/8/PPP1Nn1P/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "h1f1",
+                    "san": "Rf1",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQKR2 b Q - 2 8"
+                },
+                {
+                    "uci": "h1g1",
+                    "san": "Rg1",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK1R1 b Q - 2 8"
+                },
+                {
+                    "uci": "h2h3",
+                    "san": "h3",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/7P/PPP1NnP1/RNBQK2R b KQ - 0 8"
+                },
+                {
+                    "uci": "h2h4",
+                    "san": "h4",
+                    "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B4P/8/PPP1NnP1/RNBQK2R b KQ - 0 8"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3",
+            "epd": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a2a3",
+                    "san": "a3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/P7/1PPP1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "a2a4",
+                    "san": "a4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/P7/8/1PPP1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "b1a3",
+                    "san": "Na3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/N7/PPPP1PPP/R1BQKBNR b KQkq - 1 3"
+                },
+                {
+                    "uci": "b1c3",
+                    "san": "Nc3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 3"
+                },
+                {
+                    "uci": "b2b3",
+                    "san": "b3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/1P6/P1PP1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "b2b4",
+                    "san": "b4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/1P6/8/P1PP1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "c2c3",
+                    "san": "c3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/2P5/PP1P1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "c2c4",
+                    "san": "c4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/2P5/8/PP1P1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "d1e2",
+                    "san": "Qe2",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPPQPPP/RNB1KBNR b KQkq - 1 3"
+                },
+                {
+                    "uci": "d1f3",
+                    "san": "Qf3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 3"
+                },
+                {
+                    "uci": "d1g4",
+                    "san": "Qg4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/6Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3"
+                },
+                {
+                    "uci": "d1h5",
+                    "san": "Qh5+",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp1Q/8/8/PPPP1PPP/RNB1KBNR b KQkq - 1 3"
+                },
+                {
+                    "uci": "d2d3",
+                    "san": "d3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/3P4/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "d2d4",
+                    "san": "d4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "e1e2",
+                    "san": "Ke2",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPPKPPP/RNBQ1BNR b kq - 1 3"
+                },
+                {
+                    "uci": "e5e6",
+                    "san": "e6",
+                    "fen": "rnbqkbnr/ppp1p1pp/4P3/3p1p2/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "e5f6",
+                    "san": "exf6",
+                    "fen": "rnbqkbnr/ppp1p1pp/5P2/3p4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "f1a6",
+                    "san": "Ba6",
+                    "fen": "rnbqkbnr/ppp1p1pp/B7/3pPp2/8/8/PPPP1PPP/RNBQK1NR b KQkq - 1 3"
+                },
+                {
+                    "uci": "f1b5",
+                    "san": "Bb5+",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/1B1pPp2/8/8/PPPP1PPP/RNBQK1NR b KQkq - 1 3"
+                },
+                {
+                    "uci": "f1c4",
+                    "san": "Bc4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/2B5/8/PPPP1PPP/RNBQK1NR b KQkq - 1 3"
+                },
+                {
+                    "uci": "f1d3",
+                    "san": "Bd3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/3B4/PPPP1PPP/RNBQK1NR b KQkq - 1 3"
+                },
+                {
+                    "uci": "f1e2",
+                    "san": "Be2",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPPBPPP/RNBQK1NR b KQkq - 1 3"
+                },
+                {
+                    "uci": "f2f3",
+                    "san": "f3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/5P2/PPPP2PP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "f2f4",
+                    "san": "f4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/5P2/8/PPPP2PP/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "g1e2",
+                    "san": "Ne2",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPPNPPP/RNBQKB1R b KQkq - 1 3"
+                },
+                {
+                    "uci": "g1f3",
+                    "san": "Nf3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 3"
+                },
+                {
+                    "uci": "g1h3",
+                    "san": "Nh3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/7N/PPPP1PPP/RNBQKB1R b KQkq - 1 3"
+                },
+                {
+                    "uci": "g2g3",
+                    "san": "g3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/6P1/PPPP1P1P/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "g2g4",
+                    "san": "g4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/6P1/8/PPPP1P1P/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "h2h3",
+                    "san": "h3",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/8/7P/PPPP1PP1/RNBQKBNR b KQkq - 0 3"
+                },
+                {
+                    "uci": "h2h4",
+                    "san": "h4",
+                    "fen": "rnbqkbnr/ppp1p1pp/8/3pPp2/7P/8/PPPP1PP1/RNBQKBNR b KQkq - 0 3"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "8/8/8/K2pP2r/8/8/8/7k w - d6 0 1",
+            "epd": "8/8/8/K2pP2r/8/8/8/7k w - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a5a4",
+                    "san": "Ka4",
+                    "fen": "8/8/8/3pP2r/K7/8/8/7k b - - 1 1"
+                },
+                {
+                    "uci": "a5a6",
+                    "san": "Ka6",
+                    "fen": "8/8/K7/3pP2r/8/8/8/7k b - - 1 1"
+                },
+                {
+                    "uci": "a5b4",
+                    "san": "Kb4",
+                    "fen": "8/8/8/3pP2r/1K6/8/8/7k b - - 1 1"
+                },
+                {
+                    "uci": "a5b5",
+                    "san": "Kb5",
+                    "fen": "8/8/8/1K1pP2r/8/8/8/7k b - - 1 1"
+                },
+                {
+                    "uci": "a5b6",
+                    "san": "Kb6",
+                    "fen": "8/8/1K6/3pP2r/8/8/8/7k b - - 1 1"
+                },
+                {
+                    "uci": "e5e6",
+                    "san": "e6",
+                    "fen": "8/8/4P3/K2p3r/8/8/8/7k b - - 0 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "8/8/8/2k5/3Pp3/8/8/4K3 b - d3 0 1",
+            "epd": "8/8/8/2k5/3Pp3/8/8/4K3 b - d3",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "c5b4",
+                    "san": "Kb4",
+                    "fen": "8/8/8/8/1k1Pp3/8/8/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "c5b5",
+                    "san": "Kb5",
+                    "fen": "8/8/8/1k6/3Pp3/8/8/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "c5b6",
+                    "san": "Kb6",
+                    "fen": "8/8/1k6/8/3Pp3/8/8/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "c5c4",
+                    "san": "Kc4",
+                    "fen": "8/8/8/8/2kPp3/8/8/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "c5c6",
+                    "san": "Kc6",
+                    "fen": "8/8/2k5/8/3Pp3/8/8/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "c5d4",
+                    "san": "Kxd4",
+                    "fen": "8/8/8/8/3kp3/8/8/4K3 w - - 0 2"
+                },
+                {
+                    "uci": "c5d5",
+                    "san": "Kd5",
+                    "fen": "8/8/8/3k4/3Pp3/8/8/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "c5d6",
+                    "san": "Kd6",
+                    "fen": "8/8/3k4/8/3Pp3/8/8/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "e4d3",
+                    "san": "exd3",
+                    "fen": "8/8/8/2k5/8/3p4/8/4K3 w - - 0 2"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "r3k2r/8/8/8/4r3/8/8/R3K2R w KQkq - 0 1",
+            "epd": "r3k2r/8/8/8/4r3/8/8/R3K2R w KQkq -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "e1d1",
+                    "san": "Kd1",
+                    "fen": "r3k2r/8/8/8/4r3/8/8/R2K3R b kq - 1 1"
+                },
+                {
+                    "uci": "e1d2",
+                    "san": "Kd2",
+                    "fen": "r3k2r/8/8/8/4r3/8/3K4/R6R b kq - 1 1"
+                },
+                {
+                    "uci": "e1f1",
+                    "san": "Kf1",
+                    "fen": "r3k2r/8/8/8/4r3/8/8/R4K1R b kq - 1 1"
+                },
+                {
+                    "uci": "e1f2",
+                    "san": "Kf2",
+                    "fen": "r3k2r/8/8/8/4r3/8/5K2/R6R b kq - 1 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "r3k2r/8/8/8/8/5r2/8/R3K2R w KQkq - 0 1",
+            "epd": "r3k2r/8/8/8/8/5r2/8/R3K2R w KQkq -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a1a2",
+                    "san": "Ra2",
+                    "fen": "r3k2r/8/8/8/8/5r2/R7/4K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1a3",
+                    "san": "Ra3",
+                    "fen": "r3k2r/8/8/8/8/R4r2/8/4K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1a4",
+                    "san": "Ra4",
+                    "fen": "r3k2r/8/8/8/R7/5r2/8/4K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1a5",
+                    "san": "Ra5",
+                    "fen": "r3k2r/8/8/R7/8/5r2/8/4K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1a6",
+                    "san": "Ra6",
+                    "fen": "r3k2r/8/R7/8/8/5r2/8/4K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1a7",
+                    "san": "Ra7",
+                    "fen": "r3k2r/R7/8/8/8/5r2/8/4K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1a8",
+                    "san": "Rxa8+",
+                    "fen": "R3k2r/8/8/8/8/5r2/8/4K2R b Kk - 0 1"
+                },
+                {
+                    "uci": "a1b1",
+                    "san": "Rb1",
+                    "fen": "r3k2r/8/8/8/8/5r2/8/1R2K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1c1",
+                    "san": "Rc1",
+                    "fen": "r3k2r/8/8/8/8/5r2/8/2R1K2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "a1d1",
+                    "san": "Rd1",
+                    "fen": "r3k2r/8/8/8/8/5r2/8/3RK2R b Kkq - 1 1"
+                },
+                {
+                    "uci": "e1c1",
+                    "san": "O-O-O",
+                    "fen": "r3k2r/8/8/8/8/5r2/8/2KR3R b kq - 1 1"
+                },
+                {
+                    "uci": "e1d1",
+                    "san": "Kd1",
+                    "fen": "r3k2r/8/8/8/8/5r2/8/R2K3R b kq - 1 1"
+                },
+                {
+                    "uci": "e1d2",
+                    "san": "Kd2",
+                    "fen": "r3k2r/8/8/8/8/5r2/3K4/R6R b kq - 1 1"
+                },
+                {
+                    "uci": "e1e2",
+                    "san": "Ke2",
+                    "fen": "r3k2r/8/8/8/8/5r2/4K3/R6R b kq - 1 1"
+                },
+                {
+                    "uci": "h1f1",
+                    "san": "Rf1",
+                    "fen": "r3k2r/8/8/8/8/5r2/8/R3KR2 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1g1",
+                    "san": "Rg1",
+                    "fen": "r3k2r/8/8/8/8/5r2/8/R3K1R1 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1h2",
+                    "san": "Rh2",
+                    "fen": "r3k2r/8/8/8/8/5r2/7R/R3K3 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1h3",
+                    "san": "Rh3",
+                    "fen": "r3k2r/8/8/8/8/5r1R/8/R3K3 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1h4",
+                    "san": "Rh4",
+                    "fen": "r3k2r/8/8/8/7R/5r2/8/R3K3 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1h5",
+                    "san": "Rh5",
+                    "fen": "r3k2r/8/8/7R/8/5r2/8/R3K3 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1h6",
+                    "san": "Rh6",
+                    "fen": "r3k2r/8/7R/8/8/5r2/8/R3K3 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1h7",
+                    "san": "Rh7",
+                    "fen": "r3k2r/7R/8/8/8/5r2/8/R3K3 b Qkq - 1 1"
+                },
+                {
+                    "uci": "h1h8",
+                    "san": "Rxh8+",
+                    "fen": "r3k2R/8/8/8/8/5r2/8/R3K3 b Qq - 0 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "r3k2r/8/8/8/1R6/8/8/R3K2R b Kq - 0 1",
+            "epd": "r3k2r/8/8/8/1R6/8/8/R3K2R b Kq -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a8a1",
+                    "san": "Rxa1+",
+                    "fen": "4k2r/8/8/8/1R6/8/8/r3K2R w K - 0 2"
+                },
+                {
+                    "uci": "a8a2",
+                    "san": "Ra2",
+                    "fen": "4k2r/8/8/8/1R6/8/r7/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8a3",
+                    "san": "Ra3",
+                    "fen": "4k2r/8/8/8/1R6/r7/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8a4",
+                    "san": "Ra4",
+                    "fen": "4k2r/8/8/8/rR6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8a5",
+                    "san": "Ra5",
+                    "fen": "4k2r/8/8/r7/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8a6",
+                    "san": "Ra6",
+                    "fen": "4k2r/8/r7/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8a7",
+                    "san": "Ra7",
+                    "fen": "4k2r/r7/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8b8",
+                    "san": "Rb8",
+                    "fen": "1r2k2r/8/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8c8",
+                    "san": "Rc8",
+                    "fen": "2r1k2r/8/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "a8d8",
+                    "san": "Rd8",
+                    "fen": "3rk2r/8/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "e8c8",
+                    "san": "O-O-O",
+                    "fen": "2kr3r/8/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "e8d7",
+                    "san": "Kd7",
+                    "fen": "r6r/3k4/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "e8d8",
+                    "san": "Kd8",
+                    "fen": "r2k3r/8/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "e8e7",
+                    "san": "Ke7",
+                    "fen": "r6r/4k3/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "e8f7",
+                    "san": "Kf7",
+                    "fen": "r6r/5k2/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "e8f8",
+                    "san": "Kf8",
+                    "fen": "r4k1r/8/8/8/1R6/8/8/R3K2R w K - 1 2"
+                },
+                {
+                    "uci": "h8f8",
+                    "san": "Rf8",
+                    "fen": "r3kr2/8/8/8/1R6/8/8/R3K2R w Kq - 1 2"
+                },
+                {
+                    "uci": "h8g8",
+                    "san": "Rg8",
+                    "fen": "r3k1r1/8/8/8/1R6/8/8/R3K2R w Kq - 1 2"
+                },
+                {
+                    "uci": "h8h1",
+                    "san": "Rxh1+",
+                    "fen": "r3k3/8/8/8/1R6/8/8/R3K2r w q - 0 2"
+                },
+                {
+                    "uci": "h8h2",
+                    "san": "Rh2",
+                    "fen": "r3k3/8/8/8/1R6/8/7r/R3K2R w Kq - 1 2"
+                },
+                {
+                    "uci": "h8h3",
+                    "san": "Rh3",
+                    "fen": "r3k3/8/8/8/1R6/7r/8/R3K2R w Kq - 1 2"
+                },
+                {
+                    "uci": "h8h4",
+                    "san": "Rh4",
+                    "fen": "r3k3/8/8/8/1R5r/8/8/R3K2R w Kq - 1 2"
+                },
+                {
+                    "uci": "h8h5",
+                    "san": "Rh5",
+                    "fen": "r3k3/8/8/7r/1R6/8/8/R3K2R w Kq - 1 2"
+                },
+                {
+                    "uci": "h8h6",
+                    "san": "Rh6",
+                    "fen": "r3k3/8/7r/8/1R6/8/8/R3K2R w Kq - 1 2"
+                },
+                {
+                    "uci": "h8h7",
+                    "san": "Rh7",
+                    "fen": "r3k3/7r/8/8/1R6/8/8/R3K2R w Kq - 1 2"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "1n2k3/P6P/8/8/8/8/p6p/1N2K3 w - - 0 1",
+            "epd": "1n2k3/P6P/8/8/8/8/p6p/1N2K3 w - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a7a8b",
+                    "san": "a8=B",
+                    "fen": "Bn2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "a7a8n",
+                    "san": "a8=N",
+                    "fen": "Nn2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "a7a8q",
+                    "san": "a8=Q",
+                    "fen": "Qn2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "a7a8r",
+                    "san": "a8=R",
+                    "fen": "Rn2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "a7b8b",
+                    "san": "axb8=B",
+                    "fen": "1B2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "a7b8n",
+                    "san": "axb8=N",
+                    "fen": "1N2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "a7b8q",
+                    "san": "axb8=Q+",
+                    "fen": "1Q2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "a7b8r",
+                    "san": "axb8=R+",
+                    "fen": "1R2k3/7P/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "b1a3",
+                    "san": "Na3",
+                    "fen": "1n2k3/P6P/8/8/8/N7/p6p/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b1c3",
+                    "san": "Nc3",
+                    "fen": "1n2k3/P6P/8/8/8/2N5/p6p/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b1d2",
+                    "san": "Nd2",
+                    "fen": "1n2k3/P6P/8/8/8/8/p2N3p/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "e1d1",
+                    "san": "Kd1",
+                    "fen": "1n2k3/P6P/8/8/8/8/p6p/1N1K4 b - - 1 1"
+                },
+                {
+                    "uci": "e1d2",
+                    "san": "Kd2",
+                    "fen": "1n2k3/P6P/8/8/8/8/p2K3p/1N6 b - - 1 1"
+                },
+                {
+                    "uci": "e1e2",
+                    "san": "Ke2",
+                    "fen": "1n2k3/P6P/8/8/8/8/p3K2p/1N6 b - - 1 1"
+                },
+                {
+                    "uci": "e1f1",
+                    "san": "Kf1",
+                    "fen": "1n2k3/P6P/8/8/8/8/p6p/1N3K2 b - - 1 1"
+                },
+                {
+                    "uci": "e1f2",
+                    "san": "Kf2",
+                    "fen": "1n2k3/P6P/8/8/8/8/p4K1p/1N6 b - - 1 1"
+                },
+                {
+                    "uci": "h7h8b",
+                    "san": "h8=B",
+                    "fen": "1n2k2B/P7/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "h7h8n",
+                    "san": "h8=N",
+                    "fen": "1n2k2N/P7/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "h7h8q",
+                    "san": "h8=Q+",
+                    "fen": "1n2k2Q/P7/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                },
+                {
+                    "uci": "h7h8r",
+                    "san": "h8=R+",
+                    "fen": "1n2k2R/P7/8/8/8/8/p6p/1N2K3 b - - 0 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "1n2k3/P6P/8/8/8/8/p6p/1N2K3 b - - 0 1",
+            "epd": "1n2k3/P6P/8/8/8/8/p6p/1N2K3 b - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a2a1b",
+                    "san": "a1=B",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/bN2K3 w - - 0 2"
+                },
+                {
+                    "uci": "a2a1n",
+                    "san": "a1=N",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/nN2K3 w - - 0 2"
+                },
+                {
+                    "uci": "a2a1q",
+                    "san": "a1=Q",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/qN2K3 w - - 0 2"
+                },
+                {
+                    "uci": "a2a1r",
+                    "san": "a1=R",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/rN2K3 w - - 0 2"
+                },
+                {
+                    "uci": "a2b1b",
+                    "san": "axb1=B",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/1b2K3 w - - 0 2"
+                },
+                {
+                    "uci": "a2b1n",
+                    "san": "axb1=N",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/1n2K3 w - - 0 2"
+                },
+                {
+                    "uci": "a2b1q",
+                    "san": "axb1=Q+",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/1q2K3 w - - 0 2"
+                },
+                {
+                    "uci": "a2b1r",
+                    "san": "axb1=R+",
+                    "fen": "1n2k3/P6P/8/8/8/8/7p/1r2K3 w - - 0 2"
+                },
+                {
+                    "uci": "b8a6",
+                    "san": "Na6",
+                    "fen": "4k3/P6P/n7/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "b8c6",
+                    "san": "Nc6",
+                    "fen": "4k3/P6P/2n5/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "b8d7",
+                    "san": "Nd7",
+                    "fen": "4k3/P2n3P/8/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "e8d7",
+                    "san": "Kd7",
+                    "fen": "1n6/P2k3P/8/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "e8d8",
+                    "san": "Kd8",
+                    "fen": "1n1k4/P6P/8/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "e8e7",
+                    "san": "Ke7",
+                    "fen": "1n6/P3k2P/8/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "e8f7",
+                    "san": "Kf7",
+                    "fen": "1n6/P4k1P/8/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "e8f8",
+                    "san": "Kf8",
+                    "fen": "1n3k2/P6P/8/8/8/8/p6p/1N2K3 w - - 1 2"
+                },
+                {
+                    "uci": "h2h1b",
+                    "san": "h1=B",
+                    "fen": "1n2k3/P6P/8/8/8/8/p7/1N2K2b w - - 0 2"
+                },
+                {
+                    "uci": "h2h1n",
+                    "san": "h1=N",
+                    "fen": "1n2k3/P6P/8/8/8/8/p7/1N2K2n w - - 0 2"
+                },
+                {
+                    "uci": "h2h1q",
+                    "san": "h1=Q+",
+                    "fen": "1n2k3/P6P/8/8/8/8/p7/1N2K2q w - - 0 2"
+                },
+                {
+                    "uci": "h2h1r",
+                    "san": "h1=R+",
+                    "fen": "1n2k3/P6P/8/8/8/8/p7/1N2K2r w - - 0 2"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "7k/P5pp/8/8/8/8/8/K7 w - - 0 1",
+            "epd": "7k/P5pp/8/8/8/8/8/K7 w - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a1a2",
+                    "san": "Ka2",
+                    "fen": "7k/P5pp/8/8/8/8/K7/8 b - - 1 1"
+                },
+                {
+                    "uci": "a1b1",
+                    "san": "Kb1",
+                    "fen": "7k/P5pp/8/8/8/8/8/1K6 b - - 1 1"
+                },
+                {
+                    "uci": "a1b2",
+                    "san": "Kb2",
+                    "fen": "7k/P5pp/8/8/8/8/1K6/8 b - - 1 1"
+                },
+                {
+                    "uci": "a7a8b",
+                    "san": "a8=B",
+                    "fen": "B6k/6pp/8/8/8/8/8/K7 b - - 0 1"
+                },
+                {
+                    "uci": "a7a8n",
+                    "san": "a8=N",
+                    "fen": "N6k/6pp/8/8/8/8/8/K7 b - - 0 1"
+                },
+                {
+                    "uci": "a7a8q",
+                    "san": "a8=Q#",
+                    "fen": "Q6k/6pp/8/8/8/8/8/K7 b - - 0 1"
+                },
+                {
+                    "uci": "a7a8r",
+                    "san": "a8=R#",
+                    "fen": "R6k/6pp/8/8/8/8/8/K7 b - - 0 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "4k3/8/8/1Q3Q2/8/8/1Q6/4K3 w - - 0 1",
+            "epd": "4k3/8/8/1Q3Q2/8/8/1Q6/4K3 w - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "b2a1",
+                    "san": "Qa1+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/8/Q3K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2a2",
+                    "san": "Qa2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/Q7/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2a3",
+                    "san": "Qa3+",
+                    "fen": "4k3/8/8/1Q3Q2/8/Q7/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2b1",
+                    "san": "Qbb1+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/8/1Q2K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2b3",
+                    "san": "Q2b3+",
+                    "fen": "4k3/8/8/1Q3Q2/8/1Q6/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2b4",
+                    "san": "Q2b4+",
+                    "fen": "4k3/8/8/1Q3Q2/1Q6/8/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2c1",
+                    "san": "Qc1+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/8/2Q1K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2c2",
+                    "san": "Qbc2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/2Q5/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2c3",
+                    "san": "Qc3+",
+                    "fen": "4k3/8/8/1Q3Q2/8/2Q5/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2d2",
+                    "san": "Qd2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/3Q4/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2d4",
+                    "san": "Qd4+",
+                    "fen": "4k3/8/8/1Q3Q2/3Q4/8/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2e2",
+                    "san": "Q2e2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/4Q3/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2e5",
+                    "san": "Q2e5+",
+                    "fen": "4k3/8/8/1Q2QQ2/8/8/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2f2",
+                    "san": "Qbf2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/5Q2/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2f6",
+                    "san": "Qbf6#",
+                    "fen": "4k3/8/5Q2/1Q3Q2/8/8/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2g2",
+                    "san": "Qg2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/6Q1/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2g7",
+                    "san": "Qg7+",
+                    "fen": "4k3/6Q1/8/1Q3Q2/8/8/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2h2",
+                    "san": "Qh2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/7Q/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b2h8",
+                    "san": "Qh8+",
+                    "fen": "4k2Q/8/8/1Q3Q2/8/8/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5a4",
+                    "san": "Qa4+",
+                    "fen": "4k3/8/8/5Q2/Q7/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5a5",
+                    "san": "Qa5",
+                    "fen": "4k3/8/8/Q4Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5a6",
+                    "san": "Qa6",
+                    "fen": "4k3/8/Q7/5Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5b3",
+                    "san": "Q5b3",
+                    "fen": "4k3/8/8/5Q2/8/1Q6/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5b4",
+                    "san": "Q5b4",
+                    "fen": "4k3/8/8/5Q2/1Q6/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5b6",
+                    "san": "Qb6",
+                    "fen": "4k3/8/1Q6/5Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5b7",
+                    "san": "Qb7",
+                    "fen": "4k3/1Q6/8/5Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5b8",
+                    "san": "Qb8+",
+                    "fen": "1Q2k3/8/8/5Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5c4",
+                    "san": "Qc4",
+                    "fen": "4k3/8/8/5Q2/2Q5/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5c5",
+                    "san": "Qbc5",
+                    "fen": "4k3/8/8/2Q2Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5c6",
+                    "san": "Qc6+",
+                    "fen": "4k3/8/2Q5/5Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5d3",
+                    "san": "Qbd3",
+                    "fen": "4k3/8/8/5Q2/8/3Q4/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5d5",
+                    "san": "Qbd5",
+                    "fen": "4k3/8/8/3Q1Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5d7",
+                    "san": "Qbd7#",
+                    "fen": "4k3/3Q4/8/5Q2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5e2",
+                    "san": "Q5e2+",
+                    "fen": "4k3/8/8/5Q2/8/8/1Q2Q3/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5e5",
+                    "san": "Qb5e5+",
+                    "fen": "4k3/8/8/4QQ2/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "b5e8",
+                    "san": "Qxe8",
+                    "fen": "4Q3/8/8/5Q2/8/8/1Q6/4K3 b - - 0 1"
+                },
+                {
+                    "uci": "b5f1",
+                    "san": "Qbf1",
+                    "fen": "4k3/8/8/5Q2/8/8/1Q6/4KQ2 b - - 1 1"
+                },
+                {
+                    "uci": "e1d1",
+                    "san": "Kd1+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/1Q6/3K4 b - - 1 1"
+                },
+                {
+                    "uci": "e1d2",
+                    "san": "Kd2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/1Q1K4/8 b - - 1 1"
+                },
+                {
+                    "uci": "e1e2",
+                    "san": "Ke2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/1Q2K3/8 b - - 1 1"
+                },
+                {
+                    "uci": "e1f1",
+                    "san": "Kf1+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/1Q6/5K2 b - - 1 1"
+                },
+                {
+                    "uci": "e1f2",
+                    "san": "Kf2+",
+                    "fen": "4k3/8/8/1Q3Q2/8/8/1Q3K2/8 b - - 1 1"
+                },
+                {
+                    "uci": "f5b1",
+                    "san": "Qfb1+",
+                    "fen": "4k3/8/8/1Q6/8/8/1Q6/1Q2K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5c2",
+                    "san": "Qfc2+",
+                    "fen": "4k3/8/8/1Q6/8/8/1QQ5/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5c5",
+                    "san": "Qfc5+",
+                    "fen": "4k3/8/8/1QQ5/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5c8",
+                    "san": "Qc8+",
+                    "fen": "2Q1k3/8/8/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5d3",
+                    "san": "Qfd3+",
+                    "fen": "4k3/8/8/1Q6/8/3Q4/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5d5",
+                    "san": "Qfd5+",
+                    "fen": "4k3/8/8/1Q1Q4/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5d7",
+                    "san": "Qfd7+",
+                    "fen": "4k3/3Q4/8/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5e4",
+                    "san": "Qe4+",
+                    "fen": "4k3/8/8/1Q6/4Q3/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5e5",
+                    "san": "Qfe5+",
+                    "fen": "4k3/8/8/1Q2Q3/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5e6",
+                    "san": "Qe6+",
+                    "fen": "4k3/8/4Q3/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5f1",
+                    "san": "Qff1+",
+                    "fen": "4k3/8/8/1Q6/8/8/1Q6/4KQ2 b - - 1 1"
+                },
+                {
+                    "uci": "f5f2",
+                    "san": "Qff2+",
+                    "fen": "4k3/8/8/1Q6/8/8/1Q3Q2/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5f3",
+                    "san": "Qf3+",
+                    "fen": "4k3/8/8/1Q6/8/5Q2/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5f4",
+                    "san": "Qf4+",
+                    "fen": "4k3/8/8/1Q6/5Q2/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5f6",
+                    "san": "Qff6#",
+                    "fen": "4k3/8/5Q2/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5f7",
+                    "san": "Qf7+",
+                    "fen": "4k3/5Q2/8/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5f8",
+                    "san": "Qf8+",
+                    "fen": "4kQ2/8/8/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5g4",
+                    "san": "Qg4+",
+                    "fen": "4k3/8/8/1Q6/6Q1/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5g5",
+                    "san": "Qg5+",
+                    "fen": "4k3/8/8/1Q4Q1/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5g6",
+                    "san": "Qg6+",
+                    "fen": "4k3/8/6Q1/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5h3",
+                    "san": "Qh3+",
+                    "fen": "4k3/8/8/1Q6/8/7Q/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5h5",
+                    "san": "Qh5+",
+                    "fen": "4k3/8/8/1Q5Q/8/8/1Q6/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "f5h7",
+                    "san": "Qh7+",
+                    "fen": "4k3/7Q/8/1Q6/8/8/1Q6/4K3 b - - 1 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "4k3/8/8/N3N3/8/8/8/N3K3 w - - 0 1",
+            "epd": "4k3/8/8/N3N3/8/8/8/N3K3 w - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "a1b3",
+                    "san": "N1b3",
+                    "fen": "4k3/8/8/N3N3/8/1N6/8/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "a1c2",
+                    "san": "Nc2",
+                    "fen": "4k3/8/8/N3N3/8/8/2N5/4K3 b - - 1 1"
+                },
+                {
+                    "uci": "a5b3",
+                    "san": "N5b3",
+                    "fen": "4k3/8/8/4N3/8/1N6/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "a5b7",
+                    "san": "Nb7",
+                    "fen": "4k3/1N6/8/4N3/8/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "a5c4",
+                    "san": "Nac4",
+                    "fen": "4k3/8/8/4N3/2N5/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "a5c6",
+                    "san": "Nac6",
+                    "fen": "4k3/8/2N5/4N3/8/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e1d1",
+                    "san": "Kd1",
+                    "fen": "4k3/8/8/N3N3/8/8/8/N2K4 b - - 1 1"
+                },
+                {
+                    "uci": "e1d2",
+                    "san": "Kd2",
+                    "fen": "4k3/8/8/N3N3/8/8/3K4/N7 b - - 1 1"
+                },
+                {
+                    "uci": "e1e2",
+                    "san": "Ke2",
+                    "fen": "4k3/8/8/N3N3/8/8/4K3/N7 b - - 1 1"
+                },
+                {
+                    "uci": "e1f1",
+                    "san": "Kf1",
+                    "fen": "4k3/8/8/N3N3/8/8/8/N4K2 b - - 1 1"
+                },
+                {
+                    "uci": "e1f2",
+                    "san": "Kf2",
+                    "fen": "4k3/8/8/N3N3/8/8/5K2/N7 b - - 1 1"
+                },
+                {
+                    "uci": "e5c4",
+                    "san": "Nec4",
+                    "fen": "4k3/8/8/N7/2N5/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e5c6",
+                    "san": "Nec6",
+                    "fen": "4k3/8/2N5/N7/8/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e5d3",
+                    "san": "Nd3",
+                    "fen": "4k3/8/8/N7/8/3N4/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e5d7",
+                    "san": "Nd7",
+                    "fen": "4k3/3N4/8/N7/8/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e5f3",
+                    "san": "Nf3",
+                    "fen": "4k3/8/8/N7/8/5N2/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e5f7",
+                    "san": "Nf7",
+                    "fen": "4k3/5N2/8/N7/8/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e5g4",
+                    "san": "Ng4",
+                    "fen": "4k3/8/8/N7/6N1/8/8/N3K3 b - - 1 1"
+                },
+                {
+                    "uci": "e5g6",
+                    "san": "Ng6",
+                    "fen": "4k3/8/6N1/N7/8/8/8/N3K3 b - - 1 1"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "4k3/8/5N2/8/8/8/4R3/4K3 b - - 0 1",
+            "epd": "4k3/8/5N2/8/8/8/4R3/4K3 b - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "e8d8",
+                    "san": "Kd8",
+                    "fen": "3k4/8/5N2/8/8/8/4R3/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "e8f7",
+                    "san": "Kf7",
+                    "fen": "8/5k2/5N2/8/8/8/4R3/4K3 w - - 1 2"
+                },
+                {
+                    "uci": "e8f8",
+                    "san": "Kf8",
+                    "fen": "5k2/8/5N2/8/8/8/4R3/4K3 w - - 1 2"
+                }
+            ]
+        },
+        {
+            "kind": "moves",
+            "fen": "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3",
+            "epd": "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq -",
+            "end": "checkmate",
+            "moves": []
+        },
+        {
+            "kind": "moves",
+            "fen": "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1",
+            "epd": "7k/5Q2/6K1/8/8/8/8/8 b - -",
+            "end": "stalemate",
+            "moves": []
+        },
+        {
+            "kind": "moves",
+            "fen": "8/8/8/5p2/5P2/pP3Pk1/P1P3P1/3K4 b - - 0 1",
+            "epd": "8/8/8/5p2/5P2/pP3Pk1/P1P3P1/3K4 b - -",
+            "end": null,
+            "moves": [
+                {
+                    "uci": "g3f2",
+                    "san": "Kf2",
+                    "fen": "8/8/8/5p2/5P2/pP3P2/P1P2kP1/3K4 w - - 1 2"
+                },
+                {
+                    "uci": "g3f4",
+                    "san": "Kxf4",
+                    "fen": "8/8/8/5p2/5k2/pP3P2/P1P3P1/3K4 w - - 0 2"
+                },
+                {
+                    "uci": "g3g2",
+                    "san": "Kxg2",
+                    "fen": "8/8/8/5p2/5P2/pP3P2/P1P3k1/3K4 w - - 0 2"
+                },
+                {
+                    "uci": "g3h2",
+                    "san": "Kh2",
+                    "fen": "8/8/8/5p2/5P2/pP3P2/P1P3Pk/3K4 w - - 1 2"
+                },
+                {
+                    "uci": "g3h4",
+                    "san": "Kh4",
+                    "fen": "8/8/8/5p2/5P1k/pP3P2/P1P3P1/3K4 w - - 1 2"
+                }
+            ]
+        },
+        {
+            "kind": "perft",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "depth": 1,
+            "count": 20
+        },
+        {
+            "kind": "perft",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "depth": 2,
+            "count": 400
+        },
+        {
+            "kind": "perft",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "depth": 3,
+            "count": 8902
+        },
+        {
+            "kind": "perft",
+            "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            "depth": 1,
+            "count": 48
+        },
+        {
+            "kind": "perft",
+            "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+            "depth": 2,
+            "count": 2039
+        },
+        {
+            "kind": "perft",
+            "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+            "depth": 1,
+            "count": 14
+        },
+        {
+            "kind": "perft",
+            "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+            "depth": 2,
+            "count": 191
+        },
+        {
+            "kind": "perft",
+            "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+            "depth": 3,
+            "count": 2812
+        },
+        {
+            "kind": "perft",
+            "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+            "depth": 1,
+            "count": 6
+        },
+        {
+            "kind": "perft",
+            "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+            "depth": 2,
+            "count": 264
+        },
+        {
+            "kind": "perft",
+            "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+            "depth": 3,
+            "count": 9467
+        },
+        {
+            "kind": "perft",
+            "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+            "depth": 1,
+            "count": 44
+        },
+        {
+            "kind": "perft",
+            "fen": "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+            "depth": 2,
+            "count": 1486
+        },
+        {
+            "kind": "setup",
+            "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+            "turn": "white",
+            "castling": "KQkq",
+            "possible": "KQkq",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",
+            "turn": "black",
+            "castling": "KQkq",
+            "possible": "KQkq",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "r3k2r/8/8/8/8/8/8/R3K1R1",
+            "turn": "white",
+            "castling": "KQkq",
+            "possible": "Qkq",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K1R1 w Qkq - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "r3k2r/8/8/8/8/8/8/R3K1R1",
+            "turn": "black",
+            "castling": "KQkq",
+            "possible": "Qkq",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K1R1 b Qkq - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "r3k2r/8/8/8/8/8/8/R3K2R",
+            "turn": "white",
+            "castling": "Kq",
+            "possible": "KQkq",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R w Kq - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "r3k2r/8/8/8/8/8/8/R3K2R",
+            "turn": "black",
+            "castling": "Kq",
+            "possible": "KQkq",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R b Kq - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "r3k2r/8/8/8/8/8/8/R3K2R",
+            "turn": "white",
+            "castling": "",
+            "possible": "KQkq",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "r3k2r/8/8/8/8/8/8/R3K2R",
+            "turn": "black",
+            "castling": "",
+            "possible": "KQkq",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R b - - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/8",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/8 w - - 0 1",
+            "problem": "noWhiteKing"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/8",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/8 b - - 0 1",
+            "problem": "noWhiteKing"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/8/8/8/8/8/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/8/8/8/8/8/4K3 w - - 0 1",
+            "problem": "noBlackKing"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/8/8/8/8/8/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/8/8/8/8/8/4K3 b - - 0 1",
+            "problem": "noBlackKing"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/8/8/8/8/8/8",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+            "problem": "noWhiteKing"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/8/8/8/8/8/8",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/8/8/8/8/8/8 b - - 0 1",
+            "problem": "noWhiteKing"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/K3K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/K3K3 w - - 0 1",
+            "problem": "twoWhiteKings"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/K3K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/K3K3 b - - 0 1",
+            "problem": "twoWhiteKings"
+        },
+        {
+            "kind": "setup",
+            "placement": "k3k3/8/8/8/8/8/8/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "k3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+            "problem": "twoBlackKings"
+        },
+        {
+            "kind": "setup",
+            "placement": "k3k3/8/8/8/8/8/8/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "k3k3/8/8/8/8/8/8/4K3 b - - 0 1",
+            "problem": "twoBlackKings"
+        },
+        {
+            "kind": "setup",
+            "placement": "P3k3/8/8/8/8/8/8/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "P3k3/8/8/8/8/8/8/4K3 w - - 0 1",
+            "problem": "endRankPawn"
+        },
+        {
+            "kind": "setup",
+            "placement": "P3k3/8/8/8/8/8/8/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "P3k3/8/8/8/8/8/8/4K3 b - - 0 1",
+            "problem": "endRankPawn"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/p3K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/p3K3 w - - 0 1",
+            "problem": "endRankPawn"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/p3K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/p3K3 b - - 0 1",
+            "problem": "endRankPawn"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/P7/PPPPPPPP/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/P7/PPPPPPPP/4K3 w - - 0 1",
+            "problem": "tooManyWhite"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/P7/PPPPPPPP/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/P7/PPPPPPPP/4K3 b - - 0 1",
+            "problem": "tooManyWhite"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/pppppppp/p7/8/8/8/8/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/pppppppp/p7/8/8/8/8/4K3 w - - 0 1",
+            "problem": "tooManyBlack"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/pppppppp/p7/8/8/8/8/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/pppppppp/p7/8/8/8/8/4K3 b - - 0 1",
+            "problem": "tooManyBlack"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/NNNNNNNN/8/PPPPPPPP/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/NNNNNNNN/8/PPPPPPPP/4K3 w - - 0 1",
+            "problem": "tooManyWhite"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/NNNNNNNN/8/PPPPPPPP/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/NNNNNNNN/8/PPPPPPPP/4K3 b - - 0 1",
+            "problem": "tooManyWhite"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/8/3kK3/8/8/8/8",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/8/3kK3/8/8/8/8 w - - 0 1",
+            "problem": "kingsTouch"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/8/3kK3/8/8/8/8",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/8/3kK3/8/8/8/8 b - - 0 1",
+            "problem": "kingsTouch"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/3k4/4K3/8/8/8/8",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/3k4/4K3/8/8/8/8 w - - 0 1",
+            "problem": "kingsTouch"
+        },
+        {
+            "kind": "setup",
+            "placement": "8/8/3k4/4K3/8/8/8/8",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "8/8/3k4/4K3/8/8/8/8 b - - 0 1",
+            "problem": "kingsTouch"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/4K2r",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/4K2r w - - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/8/8/8/8/8/8/4K2r",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/8/8/8/8/8/8/4K2r b - - 0 1",
+            "problem": "whiteInCheck"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k2R/8/8/8/8/8/8/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k2R/8/8/8/8/8/8/4K3 w - - 0 1",
+            "problem": "blackInCheck"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k2R/8/8/8/8/8/8/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k2R/8/8/8/8/8/8/4K3 b - - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "4k2R/8/8/8/8/8/8/4K2r",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k2R/8/8/8/8/8/8/4K2r w - - 0 1",
+            "problem": "bothInCheck"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k2R/8/8/8/8/8/8/4K2r",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k2R/8/8/8/8/8/8/4K2r b - - 0 1",
+            "problem": "bothInCheck"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/3P4/8/8/8/8/3p4/4K3",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/3P4/8/8/8/8/3p4/4K3 w - - 0 1",
+            "problem": "bothInCheck"
+        },
+        {
+            "kind": "setup",
+            "placement": "4k3/3P4/8/8/8/8/3p4/4K3",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "4k3/3P4/8/8/8/8/3p4/4K3 b - - 0 1",
+            "problem": "bothInCheck"
+        },
+        {
+            "kind": "setup",
+            "placement": "7k/5Q2/6K1/8/8/8/8/8",
+            "turn": "white",
+            "castling": "",
+            "possible": "",
+            "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "setup",
+            "placement": "7k/5Q2/6K1/8/8/8/8/8",
+            "turn": "black",
+            "castling": "",
+            "possible": "",
+            "fen": "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1",
+            "problem": null
+        },
+        {
+            "kind": "line",
+            "name": "steps back and forward, repeats the next move, then leaves the line",
+            "start": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "ops": [
+                {
+                    "play": "e2e4"
+                },
+                {
+                    "play": "e7e5"
+                },
+                {
+                    "play": "g1f3"
+                },
+                {
+                    "to": 1
+                },
+                {
+                    "play": "e7e5"
+                },
+                {
+                    "to": 1
+                },
+                {
+                    "play": "c7c5"
+                },
+                {
+                    "to": 9
+                },
+                {
+                    "to": -1
+                },
+                {
+                    "play": "e2e4"
+                },
+                {
+                    "play": "e4e5"
+                },
+                {
+                    "play": "zz"
+                }
+            ],
+            "expect": [
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                    "sans": [
+                        "e4"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 2,
+                    "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                    "sans": [
+                        "e4",
+                        "e5"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 3,
+                    "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+                    "sans": [
+                        "e4",
+                        "e5",
+                        "Nf3"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                    "sans": [
+                        "e4",
+                        "e5",
+                        "Nf3"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 2,
+                    "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                    "sans": [
+                        "e4",
+                        "e5",
+                        "Nf3"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                    "sans": [
+                        "e4",
+                        "e5",
+                        "Nf3"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 2,
+                    "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                    "sans": [
+                        "e4",
+                        "c5"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 2,
+                    "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                    "sans": [
+                        "e4",
+                        "c5"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 0,
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "sans": [
+                        "e4",
+                        "c5"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                    "sans": [
+                        "e4",
+                        "c5"
+                    ]
+                },
+                {
+                    "ok": false,
+                    "at": 1,
+                    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                    "sans": [
+                        "e4",
+                        "c5"
+                    ]
+                },
+                {
+                    "ok": false,
+                    "at": 1,
+                    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                    "sans": [
+                        "e4",
+                        "c5"
+                    ]
+                }
+            ]
+        },
+        {
+            "kind": "line",
+            "name": "from a diagram, Black to move, with a promotion",
+            "start": "8/8/8/5p2/5P2/pP3Pk1/P1P3P1/3K4 b - - 0 1",
+            "ops": [
+                {
+                    "play": "g3g2"
+                },
+                {
+                    "play": "d1d2"
+                },
+                {
+                    "play": "g2f3"
+                },
+                {
+                    "to": 0
+                },
+                {
+                    "play": "g3f4"
+                }
+            ],
+            "expect": [
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "8/8/8/5p2/5P2/pP3P2/P1P3k1/3K4 w - - 0 2",
+                    "sans": [
+                        "Kxg2"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 2,
+                    "fen": "8/8/8/5p2/5P2/pP3P2/P1PK2k1/8 b - - 1 2",
+                    "sans": [
+                        "Kxg2",
+                        "Kd2"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 3,
+                    "fen": "8/8/8/5p2/5P2/pP3k2/P1PK4/8 w - - 0 3",
+                    "sans": [
+                        "Kxg2",
+                        "Kd2",
+                        "Kxf3"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 0,
+                    "fen": "8/8/8/5p2/5P2/pP3Pk1/P1P3P1/3K4 b - - 0 1",
+                    "sans": [
+                        "Kxg2",
+                        "Kd2",
+                        "Kxf3"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "8/8/8/5p2/5k2/pP3P2/P1P3P1/3K4 w - - 0 2",
+                    "sans": [
+                        "Kxf4"
+                    ]
+                }
+            ]
+        },
+        {
+            "kind": "line",
+            "name": "a promotion needs its piece",
+            "start": "7k/P5pp/8/8/8/8/8/K7 w - - 0 1",
+            "ops": [
+                {
+                    "play": "a7a8"
+                },
+                {
+                    "play": "a7a8n"
+                },
+                {
+                    "to": 0
+                },
+                {
+                    "play": "a7a8q"
+                }
+            ],
+            "expect": [
+                {
+                    "ok": false,
+                    "at": 0,
+                    "fen": "7k/P5pp/8/8/8/8/8/K7 w - - 0 1",
+                    "sans": []
+                },
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "N6k/6pp/8/8/8/8/8/K7 b - - 0 1",
+                    "sans": [
+                        "a8=N"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 0,
+                    "fen": "7k/P5pp/8/8/8/8/8/K7 w - - 0 1",
+                    "sans": [
+                        "a8=N"
+                    ]
+                },
+                {
+                    "ok": true,
+                    "at": 1,
+                    "fen": "Q6k/6pp/8/8/8/8/8/K7 b - - 0 1",
+                    "sans": [
+                        "a8=Q#"
+                    ]
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "a read: marked squares, corrected and looked at",
+            "read": {
+                "placement": "r3k2r/8/8/8/8/8/8/R3K2R",
+                "fromBlack": false,
+                "sure": {
+                    "0": 0.2,
+                    "9": 0.699,
+                    "63": 0.7
+                }
+            },
+            "ops": [
+                {
+                    "put": "q",
+                    "at": 9
+                },
+                {
+                    "checked": 0
+                },
+                {
+                    "checked": 0
+                },
+                {
+                    "put": "",
+                    "at": 9
+                },
+                {
+                    "put": "",
+                    "at": 63
+                },
+                {
+                    "put": "R",
+                    "at": 63
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [
+                        0,
+                        9
+                    ],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/1q6/8/8/8/8/8/R3K2R w KQkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [
+                        0
+                    ],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/1q6/8/8/8/8/8/R3K2R w KQkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/1q6/8/8/8/8/8/R3K2R w KQkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K3 w Qkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "a read drawn from Black's side, turned round and back with its marks",
+            "read": {
+                "placement": "6k1/5ppp/8/8/3N4/8/5PPP/6K1",
+                "fromBlack": true,
+                "sure": {
+                    "6": 0.5,
+                    "35": 0
+                }
+            },
+            "ops": [
+                {
+                    "do": "turnAround"
+                },
+                {
+                    "put": "n",
+                    "at": 0
+                },
+                {
+                    "do": "turnAround"
+                },
+                {
+                    "do": "flip"
+                },
+                {
+                    "do": "clear"
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "6k1/5ppp/8/8/3N4/8/5PPP/6K1 w - - 0 1",
+                    "orientation": "black",
+                    "unsure": [
+                        6,
+                        35
+                    ],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "1K6/PPP5/8/4N3/8/8/ppp5/1k6 w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [
+                        28,
+                        57
+                    ],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "nK6/PPP5/8/4N3/8/8/ppp5/1k6 w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [
+                        28,
+                        57
+                    ],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "6k1/5ppp/8/8/3N4/8/5PPP/6Kn w - - 0 1",
+                    "orientation": "black",
+                    "unsure": [
+                        6,
+                        35
+                    ],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "6k1/5ppp/8/8/3N4/8/5PPP/6Kn w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [
+                        6,
+                        35
+                    ],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "noWhiteKing"
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "a read with Black in check: Black to move",
+            "read": {
+                "placement": "4k3/8/8/8/8/8/4R3/4K3",
+                "fromBlack": false,
+                "sure": {}
+            },
+            "ops": [
+                {
+                    "turn": "white"
+                },
+                {
+                    "put": "",
+                    "at": 52
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "4k3/8/8/8/8/8/4R3/4K3 b - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "4k3/8/8/8/8/8/4R3/4K3 w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "blackInCheck"
+                },
+                {
+                    "fen": "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": null
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "a read with White in check: White to move",
+            "read": {
+                "placement": "4k3/4r3/8/8/8/8/8/4K3",
+                "fromBlack": false,
+                "sure": {}
+            },
+            "ops": [
+                {
+                    "turn": "black"
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "4k3/4r3/8/8/8/8/8/4K3 w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "4k3/4r3/8/8/8/8/8/4K3 b - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "whiteInCheck"
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "a read with both kings in check, and one without kings",
+            "read": {
+                "placement": "4k2R/8/8/8/8/8/8/4K2r",
+                "fromBlack": false,
+                "sure": {}
+            },
+            "ops": [
+                {
+                    "put": "",
+                    "at": 4
+                },
+                {
+                    "put": "",
+                    "at": 60
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "4k2R/8/8/8/8/8/8/4K2r w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "bothInCheck"
+                },
+                {
+                    "fen": "7R/8/8/8/8/8/8/4K2r w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "noBlackKing"
+                },
+                {
+                    "fen": "7R/8/8/8/8/8/8/7r w - - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "noWhiteKing"
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "castling switched off stays off when the rook leaves and comes back",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+            "orientation": "white",
+            "ops": [
+                {
+                    "toggle": "Q"
+                },
+                {
+                    "toggle": "k"
+                },
+                {
+                    "put": "",
+                    "at": 56
+                },
+                {
+                    "put": "R",
+                    "at": 56
+                },
+                {
+                    "toggle": "Q"
+                },
+                {
+                    "turn": "black"
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w Kkq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q-k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w Kq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q-k-q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/4K2R w Kq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+k-q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w Kq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q-k-q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k-q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R b KQq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k-q+",
+                    "problem": null
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "a position that has lost rights keeps them switched off, until they're asked for",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R b Kq - 7 31",
+            "orientation": "black",
+            "ops": [
+                {
+                    "toggle": "Q"
+                },
+                {
+                    "do": "flip"
+                },
+                {
+                    "do": "turnAround"
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R b Kq - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "K+Q-k-q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R b KQq - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "K+Q+k-q+",
+                    "problem": null
+                },
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R b KQq - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "K+Q+k-q+",
+                    "problem": null
+                },
+                {
+                    "fen": "R2K3R/8/8/8/8/8/8/r2k3r b - - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": null
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "Black at the bottom without a picture: the same position from the other side",
+            "fen": "4k3/8/8/8/8/8/4P3/R3K3 b Q - 0 1",
+            "orientation": "white",
+            "ops": [
+                {
+                    "do": "flip"
+                },
+                {
+                    "do": "flip"
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "4k3/8/8/8/8/8/4P3/R3K3 b Q - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "Q+",
+                    "problem": null
+                },
+                {
+                    "fen": "4k3/8/8/8/8/8/4P3/R3K3 b Q - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "Q+",
+                    "problem": null
+                },
+                {
+                    "fen": "4k3/8/8/8/8/8/4P3/R3K3 b Q - 0 1",
+                    "orientation": "white",
+                    "unsure": [],
+                    "rights": "Q+",
+                    "problem": null
+                }
+            ]
+        },
+        {
+            "kind": "drafts",
+            "name": "clearing and the usual start keep the side at the bottom, and forget the rest",
+            "fen": "r3k2r/8/8/8/8/8/8/R3K2R b - - 0 1",
+            "orientation": "black",
+            "ops": [
+                {
+                    "do": "clear"
+                },
+                {
+                    "put": "K",
+                    "at": 60
+                },
+                {
+                    "put": "k",
+                    "at": 0
+                },
+                {
+                    "do": "start"
+                },
+                {
+                    "put": "P",
+                    "at": 3
+                },
+                {
+                    "put": "K",
+                    "at": 40
+                }
+            ],
+            "expect": [
+                {
+                    "fen": "r3k2r/8/8/8/8/8/8/R3K2R b - - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "K-Q-k-q-",
+                    "problem": null
+                },
+                {
+                    "fen": "8/8/8/8/8/8/8/8 w - - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "noWhiteKing"
+                },
+                {
+                    "fen": "8/8/8/8/8/8/8/4K3 w - - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": "noBlackKing"
+                },
+                {
+                    "fen": "k7/8/8/8/8/8/8/4K3 w - - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "",
+                    "problem": null
+                },
+                {
+                    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": null
+                },
+                {
+                    "fen": "rnbPkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": "endRankPawn"
+                },
+                {
+                    "fen": "rnbPkbnr/pppppppp/8/8/8/K7/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+                    "orientation": "black",
+                    "unsure": [],
+                    "rights": "K+Q+k+q+",
+                    "problem": "twoWhiteKings"
+                }
+            ]
+        },
+        {
+            "kind": "corners",
+            "name": "in order",
+            "points": [
+                [
+                    100,
+                    100
+                ],
+                [
+                    400,
+                    100
+                ],
+                [
+                    400,
+                    400
+                ],
+                [
+                    100,
+                    400
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "starting elsewhere",
+            "points": [
+                [
+                    400,
+                    400
+                ],
+                [
+                    100,
+                    400
+                ],
+                [
+                    100,
+                    100
+                ],
+                [
+                    400,
+                    100
+                ]
+            ],
+            "order": [
+                2,
+                3,
+                0,
+                1
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "the other way round",
+            "points": [
+                [
+                    100,
+                    100
+                ],
+                [
+                    100,
+                    400
+                ],
+                [
+                    400,
+                    400
+                ],
+                [
+                    400,
+                    100
+                ]
+            ],
+            "order": [
+                0,
+                3,
+                2,
+                1
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "two dragged past each other",
+            "points": [
+                [
+                    400,
+                    110
+                ],
+                [
+                    100,
+                    90
+                ],
+                [
+                    390,
+                    400
+                ],
+                [
+                    95,
+                    410
+                ]
+            ],
+            "order": [
+                1,
+                0,
+                2,
+                3
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "a board seen at an angle",
+            "points": [
+                [
+                    210,
+                    130
+                ],
+                [
+                    420,
+                    155
+                ],
+                [
+                    480,
+                    390
+                ],
+                [
+                    120,
+                    340
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "standing on a corner",
+            "points": [
+                [
+                    250,
+                    100
+                ],
+                [
+                    400,
+                    250
+                ],
+                [
+                    250,
+                    400
+                ],
+                [
+                    100,
+                    250
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "low on a tall page",
+            "points": [
+                [
+                    60,
+                    1500
+                ],
+                [
+                    300,
+                    1250
+                ],
+                [
+                    310,
+                    1490
+                ],
+                [
+                    55,
+                    1260
+                ]
+            ],
+            "order": [
+                3,
+                1,
+                2,
+                0
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "one pushed in",
+            "points": [
+                [
+                    100,
+                    100
+                ],
+                [
+                    400,
+                    100
+                ],
+                [
+                    180,
+                    170
+                ],
+                [
+                    100,
+                    400
+                ]
+            ],
+            "order": [
+                0,
+                2,
+                1,
+                3
+            ],
+            "shaped": false
+        },
+        {
+            "kind": "corners",
+            "name": "three in a line",
+            "points": [
+                [
+                    100,
+                    100
+                ],
+                [
+                    250,
+                    100
+                ],
+                [
+                    400,
+                    100
+                ],
+                [
+                    250,
+                    400
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": false
+        },
+        {
+            "kind": "corners",
+            "name": "all in one place",
+            "points": [
+                [
+                    50,
+                    50
+                ],
+                [
+                    50,
+                    50
+                ],
+                [
+                    50,
+                    50
+                ],
+                [
+                    50,
+                    50
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": false
+        },
+        {
+            "kind": "corners",
+            "name": "the shortest side",
+            "points": [
+                [
+                    10,
+                    10
+                ],
+                [
+                    42,
+                    10
+                ],
+                [
+                    42,
+                    42
+                ],
+                [
+                    10,
+                    42
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "a side too short",
+            "points": [
+                [
+                    10,
+                    10
+                ],
+                [
+                    41.9,
+                    10
+                ],
+                [
+                    41.9,
+                    200
+                ],
+                [
+                    10,
+                    200
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": false
+        },
+        {
+            "kind": "corners",
+            "name": "the flattest",
+            "points": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    100,
+                    0
+                ],
+                [
+                    140,
+                    16
+                ],
+                [
+                    40,
+                    16
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": true
+        },
+        {
+            "kind": "corners",
+            "name": "too flat",
+            "points": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    100,
+                    0
+                ],
+                [
+                    140,
+                    15.9
+                ],
+                [
+                    40,
+                    15.9
+                ]
+            ],
+            "order": [
+                0,
+                1,
+                2,
+                3
+            ],
+            "shaped": false
+        },
+        {
+            "kind": "corners",
+            "name": "freely",
+            "points": [
+                [
+                    100,
+                    50
+                ],
+                [
+                    300,
+                    60
+                ],
+                [
+                    310,
+                    200
+                ],
+                [
+                    90,
+                    210
+                ]
+            ],
+            "by": [
+                25,
+                -30
+            ],
+            "width": 400,
+            "height": 300,
+            "inside": [
+                [
+                    100,
+                    50
+                ],
+                [
+                    300,
+                    60
+                ],
+                [
+                    310,
+                    200
+                ],
+                [
+                    90,
+                    210
+                ]
+            ],
+            "together": [
+                [
+                    125,
+                    20
+                ],
+                [
+                    325,
+                    30
+                ],
+                [
+                    335,
+                    170
+                ],
+                [
+                    115,
+                    180
+                ]
+            ]
+        },
+        {
+            "kind": "corners",
+            "name": "to the top left edge",
+            "points": [
+                [
+                    100,
+                    50
+                ],
+                [
+                    300,
+                    60
+                ],
+                [
+                    310,
+                    200
+                ],
+                [
+                    90,
+                    210
+                ]
+            ],
+            "by": [
+                -500,
+                -500
+            ],
+            "width": 400,
+            "height": 300,
+            "inside": [
+                [
+                    100,
+                    50
+                ],
+                [
+                    300,
+                    60
+                ],
+                [
+                    310,
+                    200
+                ],
+                [
+                    90,
+                    210
+                ]
+            ],
+            "together": [
+                [
+                    10,
+                    0
+                ],
+                [
+                    210,
+                    10
+                ],
+                [
+                    220,
+                    150
+                ],
+                [
+                    0,
+                    160
+                ]
+            ]
+        },
+        {
+            "kind": "corners",
+            "name": "to the bottom right edge",
+            "points": [
+                [
+                    100,
+                    50
+                ],
+                [
+                    300,
+                    60
+                ],
+                [
+                    310,
+                    200
+                ],
+                [
+                    90,
+                    210
+                ]
+            ],
+            "by": [
+                500,
+                500
+            ],
+            "width": 400,
+            "height": 300,
+            "inside": [
+                [
+                    100,
+                    50
+                ],
+                [
+                    300,
+                    60
+                ],
+                [
+                    310,
+                    200
+                ],
+                [
+                    90,
+                    210
+                ]
+            ],
+            "together": [
+                [
+                    190,
+                    140
+                ],
+                [
+                    390,
+                    150
+                ],
+                [
+                    400,
+                    290
+                ],
+                [
+                    180,
+                    300
+                ]
+            ]
+        },
+        {
+            "kind": "corners",
+            "name": "along an edge",
+            "points": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    200,
+                    0
+                ],
+                [
+                    200,
+                    200
+                ],
+                [
+                    0,
+                    200
+                ]
+            ],
+            "by": [
+                40,
+                -40
+            ],
+            "width": 400,
+            "height": 300,
+            "inside": [
+                [
+                    0,
+                    0
+                ],
+                [
+                    200,
+                    0
+                ],
+                [
+                    200,
+                    200
+                ],
+                [
+                    0,
+                    200
+                ]
+            ],
+            "together": [
+                [
+                    40,
+                    0
+                ],
+                [
+                    240,
+                    0
+                ],
+                [
+                    240,
+                    200
+                ],
+                [
+                    40,
+                    200
+                ]
+            ]
+        },
+        {
+            "kind": "corners",
+            "name": "from outside",
+            "points": [
+                [
+                    -20,
+                    10
+                ],
+                [
+                    200,
+                    -5
+                ],
+                [
+                    410,
+                    310
+                ],
+                [
+                    30,
+                    200
+                ]
+            ],
+            "by": [
+                0,
+                0
+            ],
+            "width": 400,
+            "height": 300,
+            "inside": [
+                [
+                    0,
+                    10
+                ],
+                [
+                    200,
+                    0
+                ],
+                [
+                    400,
+                    300
+                ],
+                [
+                    30,
+                    200
+                ]
+            ],
+            "together": [
+                [
+                    -30,
+                    0
+                ],
+                [
+                    190,
+                    -15
+                ],
+                [
+                    400,
+                    300
+                ],
+                [
+                    20,
+                    190
+                ]
+            ]
+        }
+    ]
+}

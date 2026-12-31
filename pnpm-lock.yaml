@@ -37,6 +37,9 @@ importers:
       '@chesshouse/openings':
         specifier: workspace:^
         version: link:../../packages/openings
+      '@chesshouse/scan':
+        specifier: workspace:^
+        version: link:../../packages/scan
       '@chesshouse/shared':
         specifier: workspace:^
         version: link:../../packages/shared
@@ -105,6 +108,12 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
+  packages/scan:
+    devDependencies:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

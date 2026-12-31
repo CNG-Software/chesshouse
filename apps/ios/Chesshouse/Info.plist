@@ -12,6 +12,8 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Chesshouse uses the camera to read chess diagrams. Pictures aren't saved.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

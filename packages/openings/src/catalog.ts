@@ -1,4 +1,4 @@
-// The Lichess chess-openings catalog (CC0): ~3,600 named positions. Only /explore loads it.
+// The Lichess chess-openings catalog (CC0): ~3,600 named positions. Only /analysis loads it.
 import data from "../generated/catalog.json";
 import type { CatalogEntry } from "./types";
 

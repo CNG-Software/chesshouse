@@ -1,5 +1,5 @@
 // The lessons, as built by src/build.ts. Import the catalog from "./catalog" instead: it's
-// large, and only /explore needs it.
+// large, and only /analysis needs it.
 import data from "../generated/openings.json";
 import type { Line, Opening } from "./types";
 

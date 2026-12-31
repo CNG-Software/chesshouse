@@ -38,7 +38,6 @@ struct BoardView: View {
     @AppStorage("board") private var boardId = GeneratedTheme.defaultBoard
     @AppStorage("pieces") private var pieceSet = GeneratedTheme.defaultPieces
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
 
     // The pieces on screen, with stable identities so a move slides the piece that moved.
     @State private var pieces: [PieceItem]
@@ -50,9 +49,7 @@ struct BoardView: View {
     @State private var flashShown: BoardFlash?
     @State private var flashOpacity: Double = 0
 
-    // The frame (globals.css --shadow-board): a 2pt inlay, the frame wood out to 11pt, then a
-    // 1pt edge, around a board with 4pt corners.
-    static let rim: CGFloat = 12
+    static let rim: CGFloat = BoardFrame.rim
 
     var body: some View {
         let theme = Boards.theme(boardId)
@@ -60,7 +57,7 @@ struct BoardView: View {
             let total = min(geo.size.width, geo.size.height)
             let side = max(total - 2 * Self.rim, 0)
             ZStack {
-                frame(theme)
+                BoardFrame(theme: theme)
                 surface(theme, side: side)
                     .frame(width: side, height: side)
             }
@@ -82,24 +79,6 @@ struct BoardView: View {
         }
         .onChange(of: fen) { old, new in positionChanged(from: old, to: new) }
         .task(id: flash?.id) { await runFlash() }
-    }
-
-    // MARK: - Frame
-
-    private func frame(_ theme: BoardTheme) -> some View {
-        ZStack {
-            // The board is the one object on the page that casts a shadow (0 30px 60px -20px):
-            // a shrunken, offset, blurred copy stands in for CSS's negative spread.
-            RoundedRectangle(cornerRadius: 16)
-                .fill(BoardColors.shadow(colorScheme))
-                .padding(14)
-                .offset(y: 22)
-                .blur(radius: 20)
-            RoundedRectangle(cornerRadius: 16).fill(theme.frameEdge.color)
-            RoundedRectangle(cornerRadius: 15).fill(theme.frame.color).padding(1)
-            RoundedRectangle(cornerRadius: 6).fill(theme.frameInlay.color).padding(Self.rim - 2)
-        }
-        .accessibilityHidden(true)
     }
 
     // MARK: - Surface
@@ -212,25 +191,7 @@ struct BoardView: View {
                 x: CGFloat(c.x) * square, y: CGFloat(c.y) * square, width: square, height: square)
         }
 
-        // Coordinates in the corner squares, each in the opposite square colour so it suits
-        // every board: ranks top-left of the left file, files bottom-right of the bottom rank.
-        let fontSize = min(max(square * 0.22, 8), 14)
-        let font = Font.custom("Inter", size: fontSize).weight(.semibold)
-        for i in 0..<8 {
-            let rankSquare = Squares.at(x: 0, y: i, orientation)
-            let rankColor =
-                Squares.isLight(x: 0, y: i) ? theme.squareDark.color : theme.squareLight.color
-            context.draw(
-                Text(String(rankSquare.last!)).font(font).foregroundStyle(rankColor),
-                at: CGPoint(x: 2.5, y: CGFloat(i) * square + 1.5), anchor: .topLeading)
-            let fileSquare = Squares.at(x: i, y: 7, orientation)
-            let fileColor =
-                Squares.isLight(x: i, y: 7) ? theme.squareDark.color : theme.squareLight.color
-            context.draw(
-                Text(String(fileSquare.first!)).font(font).foregroundStyle(fileColor),
-                at: CGPoint(x: CGFloat(i + 1) * square - 3, y: 8 * square - 0.5),
-                anchor: .bottomTrailing)
-        }
+        BoardCoordinates.draw(in: context, square: square, orientation: orientation, theme: theme)
 
         // Lesson highlights: an inset 4pt ring (Y in the board's highlight at 90%).
         let ring: CGFloat = max(3, min(4, square * 0.07))
@@ -464,6 +425,60 @@ struct BoardView: View {
             flashShown = nil
         } else {
             withAnimation(.easeOut(duration: 0.55).delay(0.15)) { flashOpacity = 0 }
+        }
+    }
+}
+
+// MARK: - Frame
+
+// The wooden frame round a board, shared with the position editor (Screens/PositionBoard.swift).
+// As in globals.css --shadow-board: a 2pt inlay, the frame wood out to 11pt, then a 1pt edge,
+// around a board with 4pt corners.
+struct BoardFrame: View {
+    let theme: BoardTheme
+    @Environment(\.colorScheme) private var colorScheme
+
+    static let rim: CGFloat = 12
+
+    var body: some View {
+        ZStack {
+            // The board is the one object on the page that casts a shadow (0 30px 60px -20px):
+            // a shrunken, offset, blurred copy stands in for CSS's negative spread.
+            RoundedRectangle(cornerRadius: 16)
+                .fill(BoardColors.shadow(colorScheme))
+                .padding(14)
+                .offset(y: 22)
+                .blur(radius: 20)
+            RoundedRectangle(cornerRadius: 16).fill(theme.frameEdge.color)
+            RoundedRectangle(cornerRadius: 15).fill(theme.frame.color).padding(1)
+            RoundedRectangle(cornerRadius: 6).fill(theme.frameInlay.color).padding(Self.rim - 2)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+// Coordinates in the edge squares, each in the opposite square colour so it suits every board:
+// ranks top-left of the left file, files bottom-right of the bottom rank.
+enum BoardCoordinates {
+    static func draw(
+        in context: GraphicsContext, square: CGFloat, orientation: Side, theme: BoardTheme
+    ) {
+        let fontSize = min(max(square * 0.22, 8), 14)
+        let font = Font.custom("Inter", size: fontSize).weight(.semibold)
+        for i in 0..<8 {
+            let rankSquare = Squares.at(x: 0, y: i, orientation)
+            let rankColor =
+                Squares.isLight(x: 0, y: i) ? theme.squareDark.color : theme.squareLight.color
+            context.draw(
+                Text(String(rankSquare.last!)).font(font).foregroundStyle(rankColor),
+                at: CGPoint(x: 2.5, y: CGFloat(i) * square + 1.5), anchor: .topLeading)
+            let fileSquare = Squares.at(x: i, y: 7, orientation)
+            let fileColor =
+                Squares.isLight(x: i, y: 7) ? theme.squareDark.color : theme.squareLight.color
+            context.draw(
+                Text(String(fileSquare.first!)).font(font).foregroundStyle(fileColor),
+                at: CGPoint(x: CGFloat(i + 1) * square - 3, y: 8 * square - 0.5),
+                anchor: .bottomTrailing)
         }
     }
 }

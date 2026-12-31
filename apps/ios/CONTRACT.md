@@ -4,7 +4,7 @@ The native app's shared interfaces. Teammates build against this file and the le
 
 ## Ground rules
 
-- **No chess rules in Swift, with one exception.** The legality of a learner move is `step.legal.contains(uci)`, where `legal` is computed by the content build with chess.js. The opponent's moves are the line's next step. The board needs only FEN parsing (placing pieces) and UCI square maths, both trivial and allowed. The exception is `Games/GameReplay.swift`: it turns a recorded Chess.com game's SAN into positions for the game viewer, and Lichess's evaluation lines (UCI, castling as king-takes-rook) into standard UCI and SAN, never judges a learner's move, and must reproduce chess.js on the `replay` and `line` parity vectors (including chess.js's en-passant FEN field, written only when a capture is possible).
+- **No chess rules in Swift for lessons and drills.** The legality of a learner move is `step.legal.contains(uci)`, where `legal` is computed by the content build with chess.js. The opponent's moves are the line's next step. The board needs only FEN parsing (placing pieces) and UCI square maths, both trivial and allowed. Two places know the rules, and both must reproduce chess.js on the vectors. The free Analysis board (`Analysis/BoardPosition.swift`, below) lets both sides play any legal move. `Games/GameReplay.swift` turns a recorded Chess.com game's SAN into positions for the game viewer, and Lichess's evaluation lines (UCI, castling as king-takes-rook) into standard UCI and SAN, never judges a learner's move, and must reproduce chess.js on the `replay` and `line` parity vectors (including chess.js's en-passant FEN field, written only when a capture is possible).
 - **`ProgressStore` is the only code that reads or writes learner state** (the twin of `apps/web/lib/progress.ts`). `ProgressSync` is private to it.
 - **Colours** come only from `Color.ch(_:)`, `Boards` and `PieceSets` (`Design/Palette.swift`), which read the generated theme. No raw hex in views.
 - **Licences:** only MIT, BSD, Apache-2.0, CC0, CC BY or OFL. No GPL.
@@ -221,3 +221,54 @@ struct RemindersSettingsSection: View { } // a Section for the Settings Form
 - **`Games/GamesLoad.swift`:** when saved games are shown, and the workers that name and analyse games across a refresh. Only leaving or unlinking cancels them.
 - **`Games/OpeningReview.swift`:** the viewer's mistake stops and its "no evaluations after" and "no mistakes found up to" rules; the web's are in `components/games/judgements.ts`.
 - **App-only:** `App/Prefs.swift`, `App/Site.swift`, `App/Spotlight.swift`; screens `WelcomeView`, `SearchView`, `RepertoireDrillView`, `ShareCard`.
+
+## Analysis and scanning (v1.08)
+
+The free Analysis board and the diagram reader. `apps/web/lib/analysis.ts`, `packages/shared/src/chess.ts` and `packages/scan` are the reference; the Swift twins reproduce `fixtures/analysis-vectors.json` and `fixtures/scan/`. Rules and reading are pure Foundation (Linux-safe, listed in `Package.swift`).
+
+```swift
+// Analysis/BoardPosition.swift (chess rules shared with GameReplay's position)
+struct BoardPosition: Equatable, Sendable {
+    static let start: BoardPosition
+    init?(fen: String)                       // any well-formed FEN; nil otherwise
+    var fen: String                          // as chess.js writes it
+    var epd: String
+    var turn: Side
+    func legalUcis() -> [String]             // sorted
+    func play(uci: String) -> (move: ReplayPly, next: BoardPosition)?   // san with + and #
+    var end: PositionEnd?                    // .checkmate, .stalemate, nil
+}
+enum PositionEnd { case checkmate, stalemate }
+enum PositionProblem: String { case noWhiteKing, noBlackKing /* … the web's names */; var text: String }
+enum PositionSetup {
+    static func possibleCastling(_ placement: String) -> String
+    static func fen(placement: String, turn: Side, castling: String) -> String
+    static func problem(_ fen: String) -> PositionProblem?
+}
+// Analysis/AnalysisLine.swift
+struct AnalysisLine: Equatable, Sendable {
+    let start: String
+    private(set) var moves: [ReplayPly]
+    private(set) var at: Int
+    init(start: String = GameReplay.startFen)
+    var fen: String
+    func played(uci: String) -> AnalysisLine?   // nil: illegal
+    func stepped(to: Int) -> AnalysisLine
+}
+// Scan/TileNet.swift, Scan/BoardFinder.swift, Scan/BoardReader.swift
+struct GrayPicture: Sendable { var data: [Float]; let width: Int; let height: Int }  // 0...255
+struct ScanPoint: Equatable, Sendable { var x: Double; var y: Double }
+struct BoardRead: Sendable {
+    let found: Bool; let corners: [ScanPoint]; let placement: String; let fromBlack: Bool
+    let sure: [Double]; let reliable: Bool
+}
+struct TileModel: Sendable { init?(data: Data) }   // any number of networks
+enum BoardReader {
+    static let pictureSize = 1600
+    static let sure = 0.7
+    static func read(_ model: TileModel, _ picture: GrayPicture, corners: [ScanPoint]? = nil) -> BoardRead
+    static func flatten(_ picture: GrayPicture, _ corners: [ScanPoint], size: Int = 256) -> [Float]
+}
+```
+
+`generate` copies the weights to `Resources/Generated/tiles.bin` and their licence to `Resources/Generated/ScanLicenses/fenshot.txt`. The camera, the photo picker and turning a `UIImage` into a `GrayPicture` are app-only files (`Scan/Camera…`, `Scan/PictureLoader.swift`), kept out of `Package.swift`. A picture is never written to disk.

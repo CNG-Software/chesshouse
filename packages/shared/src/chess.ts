@@ -112,3 +112,64 @@ export const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0
 export function isSquare(s: string): boolean {
     return /^[a-h][1-8]$/.test(s);
 }
+
+// --- Positions set up by hand or read from a picture (Analysis) ---
+
+// Why a position can't be played from. The screens put these into words (lib/analysis.ts).
+export type PositionProblem =
+    | "noWhiteKing"
+    | "noBlackKing"
+    | "twoWhiteKings"
+    | "twoBlackKings"
+    | "endRankPawn" // a pawn on the first or last rank
+    | "tooManyWhite" // more than 8 pawns or 16 pieces
+    | "tooManyBlack"
+    | "kingsTouch"
+    | "bothInCheck"
+    | "whiteInCheck" // White is in check but it's Black's move
+    | "blackInCheck";
+
+// The castling rights a placement leaves possible (king and rook at home), in FEN order.
+export function possibleCastling(placement: string): string {
+    const rows = placement.split("/").map((r) => r.replace(/\d/g, (n) => "1".repeat(+n)));
+    const [top, bottom] = [rows[0] ?? "", rows[7] ?? ""];
+    return [
+        bottom[4] === "K" && bottom[7] === "R" ? "K" : "",
+        bottom[4] === "K" && bottom[0] === "R" ? "Q" : "",
+        top[4] === "k" && top[7] === "r" ? "k" : "",
+        top[4] === "k" && top[0] === "r" ? "q" : "",
+    ].join("");
+}
+
+// The FEN of a set-up position: move 1, no en passant, and of the castling rights asked for
+// ("KQkq", any part of it) only those the pieces allow.
+export function fenOf(placement: string, turn: Color, castling = ""): string {
+    const rights = [...possibleCastling(placement)].filter((r) => castling.includes(r)).join("");
+    return `${placement} ${turn === "white" ? "w" : "b"} ${rights || "-"} - 0 1`;
+}
+
+// The first thing that makes a position impossible, or null when it can be played from
+// (checkmate and stalemate included: a book may show the end). Expects a well-formed FEN.
+export function positionProblem(fen: string): PositionProblem | null {
+    const [placement = "", turn] = fen.split(" ");
+    const count = (piece: RegExp) => placement.match(piece)?.length ?? 0;
+    if (count(/K/g) === 0) return "noWhiteKing";
+    if (count(/k/g) === 0) return "noBlackKing";
+    if (count(/K/g) > 1) return "twoWhiteKings";
+    if (count(/k/g) > 1) return "twoBlackKings";
+    const rows = placement.split("/");
+    if (/p/i.test(`${rows[0]}${rows[7]}`)) return "endRankPawn";
+    if (count(/P/g) > 8 || count(/[KQRBNP]/g) > 16) return "tooManyWhite";
+    if (count(/p/g) > 8 || count(/[kqrbnp]/g) > 16) return "tooManyBlack";
+    const game = new Chess(fen);
+    const [white] = game.findPiece({ type: "k", color: "w" });
+    const [black] = game.findPiece({ type: "k", color: "b" });
+    const apart = (i: number) => Math.abs(white!.charCodeAt(i) - black!.charCodeAt(i));
+    if (apart(0) < 2 && apart(1) < 2) return "kingsTouch";
+    const whiteInCheck = game.isAttacked(white!, "b");
+    const blackInCheck = game.isAttacked(black!, "w");
+    if (whiteInCheck && blackInCheck) return "bothInCheck";
+    if (turn === "b" && whiteInCheck) return "whiteInCheck";
+    if (turn === "w" && blackInCheck) return "blackInCheck";
+    return null;
+}

@@ -11,6 +11,7 @@
     },
     "dependencies": {
         "@chesshouse/openings": "workspace:^",
+        "@chesshouse/scan": "workspace:^",
         "@chesshouse/shared": "workspace:^",
         "@supabase/supabase-js": "^2.120.0",
         "class-variance-authority": "^0.7.1",

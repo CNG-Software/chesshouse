@@ -75,7 +75,7 @@ export function Board({
     highlights?: Highlight[];
     // A square to flash red (a wrong drill move), or green (correct).
     flash?: { square: string; good: boolean } | null;
-    // Explore mode: whoever is to move may move (both sides are played from one board).
+    // Analysis: whoever is to move may move (both sides are played from one board).
     anySide?: boolean;
     // Squares to mark as suggested destinations, with no piece selected (the landing demo).
     hints?: string[];

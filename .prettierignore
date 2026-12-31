@@ -15,3 +15,5 @@ apps/ios/**/*.xcassets
 
 # Parity vectors, written by pnpm vectors (2-space JSON; check-progress compares bytes)
 fixtures/progress-vectors.json
+fixtures/analysis-vectors.json
+fixtures/scan/

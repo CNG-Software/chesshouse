@@ -23,7 +23,7 @@ History: Chesshouse began as a real-money head-to-head chess platform (Phase 0 a
 - [x] Tests: parity vectors and unit tests on Linux in CI; board and core-flow UI tests in Xcode
 - [x] UX round: first run with a starter repertoire, Progress tab (removed in v1.05), Search tab, Settings as a sheet, zoom and long-press previews, Learn swipe and scrub, repertoire drill, hide moves while drilling, Spotlight, share after a perfect drill
 - [ ] Owner: Supabase email templates carry `{{ .Token }}`, custom SMTP; run it on the iPhone; two-device sync test with the website
-- [ ] v1.1: Explore (needs move generation: a licence decision)
+- [x] Explore: arrived as the Analysis tab in v1.08
 - [ ] Home-screen widget with the due count (owner deferred it)
 - [x] Your games (Chess.com): holes in the learner's own games become trouble spots, on the web and the iPhone
 - [x] Your games: the game list and a board replay of each game
@@ -59,5 +59,6 @@ Review every explanation (start with the lines flagged in the pivot summary), ad
     - [ ] Sideline lessons for the other 32 openings, after the owner reviews the pilot
     - [x] Review pages fetch lessons on demand, so the page size doesn't grow with the catalog
 - Opening puzzles: built in v1.06, removed in v1.07 at the owner's request (recoverable from `78787df`)
+- [x] Analysis board that reads a diagram from a picture, on the web and the iPhone (v1.08; replaces Explore)
 - Sidelines: what to do when the opponent leaves the book early
 - Whole-game analysis: Lichess's cloud covers only about the first 8-10 moves of an ordinary game, so anything past the opening needs an engine. Decide the licence first: Stockfish is GPL-3.0, and the Lichess explorer API has its own terms.

@@ -1,0 +1,16 @@
+{
+    "name": "@chesshouse/scan",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./model": "./model/tiles.bin"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "typescript": "^7.0.2"
+    }
+}

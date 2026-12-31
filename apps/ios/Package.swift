@@ -18,13 +18,19 @@ let package = Package(
             dependencies: [.product(name: "FSRS", package: "swift-fsrs")],
             path: "Chesshouse",
             exclude: [
-                "Account", "App", "Assets.xcassets", "Board", "Design", "Info.plist",
-                "Resources", "Screens", "Games/ChessComClient.swift",
-                "Games/CloudEvalClient.swift", "Games/Generated",
-                "Notify/ReminderScheduler.swift",
-                "Notify/RemindersSettingsSection.swift",
+                "Account", "Analysis/AnalysisModel.swift", "App", "Assets.xcassets",
+                "Board/BoardArrows.swift", "Board/BoardHarness.swift", "Board/BoardModel.swift",
+                "Board/BoardView.swift", "Board/Haptics.swift", "Board/MiniBoard.swift",
+                "Board/Sound.swift", "Design", "Info.plist", "Resources", "Screens",
+                "Games/ChessComClient.swift", "Games/CloudEvalClient.swift", "Games/Generated",
+                "Notify/ReminderScheduler.swift", "Notify/RemindersSettingsSection.swift",
+                "Scan/CameraView.swift", "Scan/PictureLoader.swift",
             ],
             sources: [
+                "Analysis/AnalysisLine.swift",
+                "Analysis/BoardPosition.swift",
+                "Analysis/PositionDraft.swift",
+                "Board/Squares.swift",
                 "Content/Content.swift",
                 "Content/OpeningSearch.swift",
                 "Content/StarterRepertoire.swift",
@@ -34,6 +40,7 @@ let package = Package(
                 "Games/MoveVerdict.swift",
                 "Games/OpeningNames.swift",
                 "Games/OpeningReview.swift",
+                "Games/ReplayPosition.swift",
                 "Notify/Reminders.swift",
                 "Progress/JSONValue.swift",
                 "Progress/ProgressRules.swift",
@@ -41,6 +48,18 @@ let package = Package(
                 "Progress/ProgressStore.swift",
                 "Progress/ProgressSync.swift",
                 "Progress/RepertoireDrill.swift",
+                "Scan/BoardFinder.swift",
+                "Scan/BoardReader.swift",
+                "Scan/CameraGuide.swift",
+                "Scan/ScanCorners.swift",
+                "Scan/TileNet.swift",
+                "Scan/VectorMath.swift",
+            ],
+            // The diagram reader has no Accelerate on Linux, and its plain loops take minutes
+            // over the test pictures without the optimiser. Apple's builds keep the usual
+            // Debug, as the app has.
+            swiftSettings: [
+                .unsafeFlags(["-O"], .when(platforms: [.linux], configuration: .debug))
             ]
         ),
         .testTarget(

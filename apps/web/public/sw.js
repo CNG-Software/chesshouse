@@ -7,28 +7,34 @@
 //   for /openings/<slug>/..., that opening's lessons JSON (Review needs every due opening's).
 // - /_next/static/* and /icon?<hash>, /apple-icon?<hash>: cache first (hashed).
 // - /manifest.webmanifest, /icons/*, /pieces/*, /data/openings/*: stale-while-revalidate.
+// - /data/scan/<version>.bin, the diagram reader's weights: cache first (the version names the
+//   file). Saved the first time a scan asks for them, never at install, in a cache of their own
+//   that the sweep and a new VERSION leave alone, which holds the last two versions.
 // - RSC requests (client-side navigation payloads): network only. Offline they fail with a
 //   network error, Next falls back to a full navigation, and that is served from the cache.
 // - Never touched: other methods, other origins (Supabase), /auth/* (the old sign-in callback)
 //   and /sign-in.
 //
 // Saving a page saves the assets its HTML references and, recursively, the chunks those
-// chunks load lazily (the board, the explore catalog). Install saves the core pages. The
+// chunks load lazily (the board, the openings catalog). Install saves the core pages. The
 // "cache-openings" message (lib/pwa.ts, type SwMessage) saves each starred opening's page and
 // all of its lines' learn and drill pages, re-saving any page from an older build. Afterwards,
 // and on activate, a sweep deletes hashed assets no saved page needs any more.
 //
-// Bump VERSION whenever this file's logic changes: activate then deletes the old caches.
-const VERSION = "v3";
+// Bump VERSION whenever this file's logic changes: activate then deletes the old caches
+// (all but the diagram reader's).
+const VERSION = "v4";
 const PAGES = `ch-pages-${VERSION}`;
 const STATIC = `ch-static-${VERSION}`;
 const DATA = `ch-data-${VERSION}`;
+const SCAN_VERSIONS = 2;
+const SCAN = "ch-scan"; // no VERSION: the weights are large and their URLs carry their own
 const STATIC_BACKSTOP = 1500; // the sweep keeps the cache tight; this only guards runaway growth
 const MAX_IN_FLIGHT = 4;
 const MAX_SLUGS = 50;
 const NAV_TIMEOUT_MS = 4000;
 const BUILD_HEADER = "X-Chesshouse-Build";
-const CORE = ["/", "/openings", "/review", "/review/repertoire", "/explore", "/offline"];
+const CORE = ["/", "/openings", "/review", "/review/repertoire", "/analysis", "/offline"];
 const ORIGIN = self.location.origin;
 const MATCH = { ignoreVary: true }; // Next sends Vary: RSC, ...; keys here are plain URLs
 
@@ -49,7 +55,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         (async () => {
-            const keep = new Set([PAGES, STATIC, DATA]);
+            const keep = new Set([PAGES, STATIC, DATA, SCAN]);
             const names = await caches.keys();
             await Promise.all(
                 names
@@ -90,6 +96,23 @@ function isHashed(url) {
     );
 }
 
+// A cached asset's name: its URL without the #fragment. The diagram reader's worker is opened as
+// turbopack-worker-<hash>.js#params=..., and must be the file that saving a page saves.
+function assetKey(href) {
+    const url = new URL(href, ORIGIN);
+    url.hash = "";
+    return url.href;
+}
+
+// A worker's script takes its address from the response, and a cached response's address has no
+// #fragment, where Turbopack puts what the worker needs to start ("Missing worker bootstrap
+// config"). A response made here has no address, so the browser uses the one it asked for.
+function nameless(response) {
+    if (response.type === "error") return response;
+    const { status, statusText, headers } = response;
+    return new Response(response.body, { status, statusText, headers });
+}
+
 // Same URL across deploys.
 function isUnhashed(url) {
     const p = url.pathname;
@@ -113,11 +136,14 @@ self.addEventListener("fetch", (event) => {
     } else if (request.mode === "navigate") {
         event.respondWith(navigate(event, url));
     } else if (isHashed(url)) {
-        event.respondWith(cacheFirst(event));
+        const response = cacheFirst(event);
+        event.respondWith(request.destination === "worker" ? response.then(nameless) : response);
     } else if (isUnhashed(url)) {
         event.respondWith(staleWhileRevalidate(event, STATIC, url.href));
     } else if (url.pathname.startsWith("/data/openings/")) {
         event.respondWith(staleWhileRevalidate(event, DATA, url.pathname));
+    } else if (url.pathname.startsWith("/data/scan/")) {
+        event.respondWith(scanWeights(event, url.pathname));
     }
     // Anything else goes to the network untouched.
 });
@@ -193,16 +219,16 @@ async function navigate(event, url) {
 }
 
 async function cacheFirst(event) {
-    const request = event.request;
-    const hit = await match(STATIC, request.url);
+    const key = assetKey(event.request.url);
+    const hit = await match(STATIC, key);
     if (hit) return hit;
     let response;
     try {
-        response = await fetch(request);
+        response = await fetch(event.request);
     } catch {
         return Response.error();
     }
-    if (cacheable(response)) event.waitUntil(put(STATIC, request.url, response.clone()));
+    if (cacheable(response)) event.waitUntil(put(STATIC, key, response.clone()));
     return response;
 }
 
@@ -217,6 +243,27 @@ async function staleWhileRevalidate(event, cacheName, key) {
         return hit;
     }
     return network.catch(() => Response.error());
+}
+
+// Cache first. The version before stays too: a page saved before the last deploy still asks for it.
+async function scanWeights(event, key) {
+    const hit = await match(SCAN, key);
+    if (hit) return hit;
+    let response;
+    try {
+        response = await fetch(event.request);
+    } catch {
+        return Response.error();
+    }
+    if (cacheable(response)) event.waitUntil(saveScanWeights(key, response.clone()));
+    return response;
+}
+
+async function saveScanWeights(key, response) {
+    if (!(await put(SCAN, key, response))) return;
+    const cache = await caches.open(SCAN);
+    const saved = await cache.keys(); // oldest first
+    for (const request of saved.slice(0, -SCAN_VERSIONS)) await cache.delete(request);
 }
 
 // Oldest first past the backstop. Cache keys come back in insertion order.
@@ -283,7 +330,8 @@ function assetUrls(candidates) {
         } catch {
             continue;
         }
-        if (url.origin === ORIGIN && (isHashed(url) || isUnhashed(url))) urls.add(url.href);
+        if (url.origin === ORIGIN && (isHashed(url) || isUnhashed(url)))
+            urls.add(assetKey(url.href));
     }
     return [...urls];
 }
@@ -457,9 +505,9 @@ async function sweep() {
     }
     const statics = await caches.open(STATIC);
     for (const request of await statics.keys()) {
-        if (isHashed(new URL(request.url)) && !live.has(request.url)) {
+        if (isHashed(new URL(request.url)) && !live.has(assetKey(request.url))) {
             await statics.delete(request);
-            refsByUrl.delete(request.url);
+            refsByUrl.delete(assetKey(request.url));
         }
     }
     await trimStatic();

@@ -195,7 +195,27 @@ function Settings() {
             </fieldset>
 
             <InstallApp />
-            <p className="mt-4 text-sm tabular-nums text-faint-foreground">
+            <p className="mt-4 text-sm text-muted-foreground">
+                Diagrams are read with{" "}
+                <a
+                    href="https://github.com/scoriiu/fenshot"
+                    target="_blank"
+                    rel="noopener"
+                    className="underline underline-offset-2 hover:text-foreground"
+                >
+                    fenshot
+                </a>{" "}
+                by Danubian Research AG,{" "}
+                <a
+                    href="/data/licences/fenshot.txt"
+                    target="_blank"
+                    rel="noopener"
+                    className="underline underline-offset-2 hover:text-foreground"
+                >
+                    MIT
+                </a>
+            </p>
+            <p className="mt-1 text-sm tabular-nums text-faint-foreground">
                 Version {process.env.NEXT_PUBLIC_APP_VERSION}
             </p>
         </>

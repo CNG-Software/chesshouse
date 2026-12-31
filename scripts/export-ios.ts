@@ -10,6 +10,8 @@
 //   - Chesshouse/Resources/Generated/catalog-names.json: {epd: full Lichess name} from
 //     packages/openings/generated/catalog.json (CC0), for naming a game's positions
 //     (Games/OpeningNames.swift; later entries win, as catalog.ts's nameOf does)
+//   - Chesshouse/Resources/Generated/tiles.bin and ScanLicenses/fenshot.txt: the diagram reader's
+//     weights and their licence, from packages/scan/model/ (Scan/TileNet.swift reads them)
 //   - Chesshouse/Account/Generated/SupabaseConfig.generated.swift: the Supabase URL and
 //     publishable key, from the environment or apps/web/.env.local (nil when unset, so the app
 //     is guest-only). The key is public by design; this script never prints either value.
@@ -47,6 +49,7 @@ const ACCOUNT_OUT = join(IOS, "Chesshouse/Account/Generated");
 const GAMES_OUT = join(IOS, "Chesshouse/Games/Generated");
 const APP_JSON = join(ROOT, "packages/openings/generated/app/openings.json");
 const CATALOG_JSON = join(ROOT, "packages/openings/generated/catalog.json");
+const SCAN_MODEL = join(ROOT, "packages/scan/model");
 
 // Palette.swift's Token raw values: the CSS variables the app uses, without "--".
 const TOKENS = [
@@ -329,11 +332,15 @@ const pieces = writePieces();
 copyFileSync(APP_JSON, join(RESOURCES_OUT, "openings.json"));
 const names = catalogNames();
 writeFileSync(join(RESOURCES_OUT, "catalog-names.json"), names.json);
+copyFileSync(join(SCAN_MODEL, "tiles.bin"), join(RESOURCES_OUT, "tiles.bin"));
+mkdirSync(join(RESOURCES_OUT, "ScanLicenses"));
+copyFileSync(join(SCAN_MODEL, "LICENSE"), join(RESOURCES_OUT, "ScanLicenses/fenshot.txt"));
 const kb = Math.round(readFileSync(APP_JSON).length / 1024);
+const scanKb = Math.round(readFileSync(join(SCAN_MODEL, "tiles.bin")).length / 1024);
 console.log(
     `export-ios: theme (${TOKENS.length} tokens x 2 modes, ${BOARDS.length} boards, ` +
         `${PIECE_SETS.length} piece sets), ${pieces} piece images, openings.json (${kb} KB), ` +
-        `catalog-names.json (${names.count} positions), ` +
+        `catalog-names.json (${names.count} positions), tiles.bin (${scanKb} KB), ` +
         `accounts ${supabase.configured ? "on" : "off (no Supabase config)"}, ` +
         `your games ${games.enabled ? "on" : "off"}`,
 );

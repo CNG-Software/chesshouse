@@ -1,5 +1,6 @@
-// The tab bar: Openings, Review (badged with the due count), Games (only while GamesConfig.enabled)
-// and iOS 26's separate Search tab, each its own NavigationStack. iOS 26 draws the tab bar in
+// The tab bar: Openings, Review (badged with the due count), Games (only while GamesConfig.enabled),
+// Analysis and iOS 26's separate Search tab, each its own NavigationStack. Five is the most an
+// iPhone's tab bar holds: a sixth would fold the last ones into "More". iOS 26 draws the bar in
 // Liquid Glass and shrinks it on scroll. Settings opens as a sheet from the profile button on each
 // tab's root screen, and the first run (WelcomeView) covers the app once, after the launch king.
 import SwiftUI
@@ -31,6 +32,9 @@ struct RootView: View {
                     TabStack(nav: router.games) { YourGamesView() }
                 }
             }
+            Tab("Analysis", systemImage: "arrow.triangle.branch", value: AppTab.analysis) {
+                TabStack(nav: router.analysis) { AnalysisView() }
+            }
             Tab(value: AppTab.search, role: .search) {
                 TabStack(nav: router.search) { SearchView() }
             }
@@ -57,6 +61,9 @@ struct RootView: View {
         // "Review done" is for the review just finished: leaving the tab clears it.
         .onChange(of: router.tab) { old, _ in
             if old == .review { router.reviewFinished = false }
+            // The camera and the check screen cover the whole app: a reminder tap or a Spotlight
+            // result must not open its screen underneath them.
+            if old == .analysis { AnalysisModel.shared.setup = nil }
         }
     }
 
